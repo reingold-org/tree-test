@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#FAF8F3; --surface:#FFFFFF; --surface-2:#F0ECE2; --surface-3:#E7E1D2;
-  --ink:#1D2420; --ink-dim:#5B655F; --ink-faint:#8A928B; --border:#DEDACB;
+  --ink:#1D2420; --ink-dim:#5B655F; --ink-faint:#8A928B; --border:#DEDACB; --control-border:#78807A;
   --accent:#2F6F62; --accent-ink:#FFFFFF; --accent-soft:#E3EEE9; --accent-strong:#1F5145;
   --success:#3D8361; --success-soft:#E5F2E9;
   --warn:#B9803B; --warn-soft:#FAEEDD;
@@ -20,7 +20,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#14181A; --surface:#1C2123; --surface-2:#242B2C; --surface-3:#2C3334;
-    --ink:#ECEEEA; --ink-dim:#A3ABA4; --ink-faint:#727B74; --border:#333B3B;
+    --ink:#ECEEEA; --ink-dim:#A3ABA4; --ink-faint:#727B74; --border:#333B3B; --control-border:#78817B;
     --accent:#63AB98; --accent-ink:#0B1613; --accent-soft:#1E2E2A; --accent-strong:#8AC4B2;
     --success:#63B583; --success-soft:#182A20;
     --warn:#DDA362; --warn-soft:#2B2015;
@@ -30,7 +30,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#14181A; --surface:#1C2123; --surface-2:#242B2C; --surface-3:#2C3334;
-  --ink:#ECEEEA; --ink-dim:#A3ABA4; --ink-faint:#727B74; --border:#333B3B;
+  --ink:#ECEEEA; --ink-dim:#A3ABA4; --ink-faint:#727B74; --border:#333B3B; --control-border:#78817B;
   --accent:#63AB98; --accent-ink:#0B1613; --accent-soft:#1E2E2A; --accent-strong:#8AC4B2;
   --success:#63B583; --success-soft:#182A20;
   --warn:#DDA362; --warn-soft:#2B2015;
@@ -81,7 +81,7 @@ main{flex:1;width:100%;}
 .btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
 .btn-ghost{border-color:transparent;background:none;}
 .btn-danger{color:var(--danger);}
-.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;}
 .btn-sm{padding:6px 11px;font-size:.78rem;}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
 .row.between{justify-content:space-between;}
@@ -99,19 +99,19 @@ textarea{resize:vertical;min-height:80px;font-family:"IBM Plex Mono";font-size:.
 .progress .dot{height:6px;flex:1;border-radius:3px;background:var(--surface-3);}
 .progress .dot.done{background:var(--accent);}
 .progress .dot.current{background:var(--accent-soft);border:1px solid var(--accent);}
-.task-label{font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px;}
+.task-label{display:block;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
 .task-text{font-size:1.25rem;font-family:"Fraunces",serif;font-weight:600;margin-bottom:22px;text-wrap:balance;}
 .crumbs{font-family:"IBM Plex Mono";font-size:.78rem;color:var(--ink-dim);background:var(--surface-2);border-radius:8px;padding:9px 12px;margin-bottom:16px;overflow-x:auto;white-space:nowrap;}
 .crumbs b{color:var(--ink);}
 .node-list{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px;}
-.node-btn{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);padding:13px 15px;border-radius:9px;cursor:pointer;font-size:.95rem;font-weight:500;color:var(--ink);}
+.node-btn{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--control-border);padding:13px 15px;border-radius:9px;cursor:pointer;font-size:.95rem;font-weight:500;color:var(--ink);}
 .node-btn:hover{border-color:var(--accent);background:var(--accent-soft);}
 .node-btn.selected{border-color:var(--accent-strong);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-strong) inset;}
 .node-btn .chev{color:var(--ink-faint);font-family:"IBM Plex Mono";font-size:1.5rem;line-height:1;flex:none;}
 .confirm-box{border-top:1px dashed var(--border);padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-.leaf-note{font-size:.82rem;color:var(--ink-faint);}
+.leaf-note{font-size:.82rem;color:var(--ink-dim);}
 .nav-links{display:flex;gap:16px;margin-bottom:14px;font-size:.82rem;}
-.nav-links button{background:none;border:none;color:var(--ink-dim);cursor:pointer;font-weight:600;padding:0;font-size:inherit;font-family:inherit;}
+.nav-links button{background:none;border:none;color:var(--ink-dim);cursor:pointer;font-weight:600;padding:4px 2px;min-height:28px;font-size:inherit;font-family:inherit;}
 .nav-links button:hover{color:var(--accent-strong);}
 
 /* results-of-one summary */
@@ -215,6 +215,17 @@ tr:last-child td{border-bottom:none;}
 .copy-box{position:relative;}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:.85rem;box-shadow:var(--shadow);z-index:50;}
 [hidden]{display:none!important;}
+
+/* --- accessibility (participant screens) --- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.task-heading{font-size:inherit;margin:0;font-family:inherit;}
+.task-heading .task-text{display:block;}
+.crumbs{margin-top:0;}
+[tabindex="-1"]:focus{outline:none;}
+/* participants never see the researcher tabs; the title is plain text */
+body.participant .topbar .tabs{display:none;}
+.brand{cursor:default;}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;}}
 </style>
 </head>
 <body class="shell">
@@ -266,19 +277,19 @@ function unlock(pass){
 
 /* ---------- rebuild the whole page as a downloadable static file ---------- */
 function buildFullDocument(){
-  var dataBlock = '<script type="application/json" id="study-data">' + JSON.stringify(STATE).replace(/</g,'\\u003c') + '<\/script>';
-  var snapshot = document.documentElement.outerHTML.replace(
-    /<script type="application\/json" id="study-data">[\s\S]*?<\/script>/,
-    dataBlock
-  );
-  // renderChrome() inserts the topbar into the DOM fresh on every page load —
-  // it must never be captured into the saved file, or reloading that file
-  // inserts a second copy on top of the one now baked into the static markup
-  // (and a third the next time someone downloads again, and so on). Strips
-  // any number of already-baked-in copies too, so a previously affected file
-  // self-heals the next time it's downloaded.
-  snapshot = snapshot.replace(/<div class="topbar">[\s\S]*?(?=<div id="app")/, '');
-  return '<!doctype html>\n' + snapshot;
+  // Work on a detached copy of the page so nothing live is disturbed, and remove
+  // runtime-only elements by DOM rather than by text pattern (a text pattern can
+  // also match this script's own source and corrupt the saved file).
+  // renderChrome() inserts the topbar fresh on every load, and srStatus() adds the
+  // screen-reader live region, so neither may be baked into the saved file. Removing
+  // every .topbar also self-heals files saved by older versions with stray copies.
+  var clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll('.topbar, #sr-status').forEach(function(el){ el.remove(); });
+  var body = clone.querySelector('body');
+  if(body) body.classList.remove('participant');
+  var dataEl = clone.querySelector('#study-data');
+  dataEl.textContent = JSON.stringify(STATE).replace(/</g,'\\u003c');
+  return '<!doctype html>\n' + clone.outerHTML;
 }
 function downloadUpdatedSite(){
   var blob = new Blob([buildFullDocument()], {type:'text/html'});
@@ -304,21 +315,47 @@ function newTestSession(){
   return { taskIndex: -1, path: [STATE.study.tree.id], startedAt: 0, backtracks: 0, answers: [], clickLog: [], selectedLeafId: null };
 }
 
+/* ---------- accessibility helpers (participant screens) ---------- */
+// One polite live region, kept outside #app so re-renders never wipe it.
+function srStatus(){
+  var el = document.getElementById('sr-status');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'sr-status';
+    el.className = 'sr-only';
+    el.setAttribute('role','status');
+    el.setAttribute('aria-live','polite');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+// Clear first, then set on the next tick, so the same message twice in a row is still read.
+function announce(msg){
+  var el = srStatus();
+  el.textContent = '';
+  setTimeout(function(){ el.textContent = msg; }, 60);
+}
+function focusEl(el){ if(el){ el.focus({preventScroll:false}); } }
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+
 function renderIntro(root){
   var s = STATE.study;
+  var n = s.tasks.length;
+  document.title = s.title;
   root.innerHTML =
     '<div class="wrap">' +
       '<div class="intro-hero"><span class="eyebrow">Tree Test</span><h1>' + esc(s.title) + '</h1><p>' + esc(s.intro).replace(/\\n/g,'<br>') + '</p></div>' +
       '<div class="card">' +
-        '<p style="margin-bottom:10px"><strong>Here\'s how it works:</strong></p>' +
+        '<h2 style="font-size:1rem;font-family:inherit;margin-bottom:10px">Here\'s how it works</h2>' +
         '<ul style="margin:0 0 16px 1.1em;padding:0;color:var(--ink-dim)">' +
-          '<li style="margin-bottom:6px">You will be asked to find a certain item and be presented with a list of links.</li>' +
-          '<li style="margin-bottom:6px">Click through the list until you arrive at one that you think helps you complete the task.</li>' +
-          '<li>If you take a wrong turn, you can go back by clicking one of the links above.</li>' +
+          '<li style="margin-bottom:6px">You\'ll get ' + plural(n, 'short task', 'short tasks') + '. Each one asks you to find something on a website, shown as a list of menu options.</li>' +
+          '<li style="margin-bottom:6px">Choose options to move through the menu until you reach the page where you think you\'d find the answer. Select that page, then choose “I\'d find my answer here.”</li>' +
+          '<li style="margin-bottom:6px">If you take a wrong turn, use <strong>Back</strong> or <strong>Start over</strong> above the list to try a different path.</li>' +
+          '<li>You can use a mouse, touch, or keyboard (Tab to move, Enter to choose). There\'s no time limit.</li>' +
         '</ul>' +
         '<p style="margin-bottom:10px">This is not a test of your ability, there are no right or wrong answers.</p>' +
         '<p style="margin-bottom:16px"><strong>That\'s it, let\'s get started!</strong></p>' +
-        '<button class="btn btn-primary" id="start-btn">Start' + (s.tasks.length? '' : '') + ' \u2192</button>' +
+        '<button type="button" class="btn btn-primary" id="start-btn">Start <span aria-hidden="true">→</span></button>' +
       '</div>' +
     '</div>';
   document.getElementById('start-btn').onclick = function(){
@@ -335,52 +372,67 @@ function nextTask(){
   testSession.selectedLeafId = null;
   testSession.clickLog = [{ id: STATE.study.tree.id, action: 'start' }];
   testSession.startedAt = performance.now();
-  renderTaskScreen();
+  if(testSession.taskIndex > 0) announce('Answer saved.');
+  renderTaskScreen({ focus: 'heading' });
 }
 
 function currentNode(){ return findNode(STATE.study.tree, testSession.path[testSession.path.length-1]); }
 
-function renderTaskScreen(){
+/* opts.focus: 'heading' | 'first' | 'back' | {id: nodeId}  — where keyboard focus goes after the
+   screen is rebuilt. Without this, every choice dropped focus to the page body. */
+function renderTaskScreen(opts){
+  opts = opts || {};
   var root = document.getElementById('app');
   var s = STATE.study;
   var t = s.tasks[testSession.taskIndex];
   var node = currentNode();
   var atRoot = testSession.path.length === 1;
+  var taskOf = 'Task ' + (testSession.taskIndex+1) + ' of ' + s.tasks.length;
+  document.title = taskOf + ' – ' + s.title;
   var dots = s.tasks.map(function(_,i){
     var cls = i < testSession.taskIndex ? 'done' : (i === testSession.taskIndex ? 'current' : '');
     return '<span class="dot ' + cls + '"></span>';
   }).join('');
   var crumbLabels = testSession.path.map(function(id){ return nodeLabel(s.tree, id); });
-  var crumbHtml = crumbLabels.map(function(l,i){ return (i===crumbLabels.length-1? '<b>'+esc(l)+'</b>' : esc(l)); }).join(' <span style="opacity:.5">\u203A</span> ');
+  var crumbHtml = crumbLabels.map(function(l,i){ return (i===crumbLabels.length-1? '<b>'+esc(l)+'</b>' : esc(l)); })
+    .join('<span aria-hidden="true" style="opacity:.5"> › </span><span class="sr-only">, </span>');
   var kids = node.children || [];
   var selectedId = testSession.selectedLeafId;
   var kidsHtml = kids.length ? kids.map(function(c){
     var hasKids = c.children && c.children.length;
-    if(hasKids) return '<li><button class="node-btn" data-nav="'+c.id+'"><span>'+esc(c.label)+'</span><span class="chev">\u203A</span></button></li>';
+    if(hasKids) return '<li><button type="button" class="node-btn" data-nav="'+c.id+'" data-node="'+c.id+'"><span>'+esc(c.label)+'<span class="sr-only">, opens section</span></span><span class="chev" aria-hidden="true">›</span></button></li>';
     var isSelected = c.id === selectedId;
-    return '<li><button class="node-btn'+(isSelected?' selected':'')+'" data-select="'+c.id+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" style="color:var(--accent-strong)">\u2713</span>':'')+'</button></li>';
+    return '<li><button type="button" class="node-btn'+(isSelected?' selected':'')+'" data-select="'+c.id+'" data-node="'+c.id+'" aria-pressed="'+(isSelected?'true':'false')+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" aria-hidden="true" style="color:var(--accent-strong)">✓</span>':'')+'</button></li>';
   }).join('') : '';
 
   var leafNote = atRoot
-    ? 'Pick a category above to begin exploring.'
-    : (selectedId ? 'Ready to submit that as your answer?' : 'Click an item above to select it as your answer.');
+    ? 'Choose a category above to begin exploring.'
+    : (selectedId ? 'Ready to submit that as your answer?' : 'Select a page above, then confirm it as your answer.');
 
   root.innerHTML =
     '<div class="wrap">' +
-      '<div class="progress">' + dots + '</div>' +
-      '<div class="task-label">Task ' + (testSession.taskIndex+1) + ' of ' + s.tasks.length + '</div>' +
-      '<div class="task-text">' + esc(t.text) + '</div>' +
+      '<div class="progress" aria-hidden="true">' + dots + '</div>' +
+      '<h1 class="task-heading" id="task-heading" tabindex="-1"><span class="task-label">' + taskOf + '</span><span class="task-text">' + esc(t.text) + '</span></h1>' +
       '<div class="nav-links">' +
-        (atRoot ? '' : '<button id="back-btn">\u2190 Back</button>') +
-        (atRoot ? '' : '<button id="restart-btn">Start over</button>') +
+        (atRoot ? '' : '<button type="button" id="back-btn"><span aria-hidden="true">← </span>Back</button>') +
+        (atRoot ? '' : '<button type="button" id="restart-btn">Start over</button>') +
       '</div>' +
-      '<div class="crumbs">' + crumbHtml + '</div>' +
-      (kids.length ? '<ul class="node-list">'+kidsHtml+'</ul>' : '<p style="font-style:italic">There\'s nothing more under here \u2014 use Back to try a different path.</p>') +
+      '<p class="crumbs"><span class="sr-only">You are in: </span>' + crumbHtml + '</p>' +
+      (kids.length ? '<ul class="node-list" aria-label="Options in ' + esc(node.label) + '">'+kidsHtml+'</ul>' : '<p style="font-style:italic">There\'s nothing more under here — use Back to try a different path.</p>') +
       '<div class="confirm-box">' +
-        '<span class="leaf-note">' + leafNote + '</span>' +
-        '<button class="btn btn-primary" id="confirm-btn" ' + (selectedId?'':'disabled') + '>\u2713 I\'d find my answer here</button>' +
+        '<span class="leaf-note" id="leaf-note">' + leafNote + '</span>' +
+        '<button type="button" class="btn btn-primary" id="confirm-btn" aria-describedby="leaf-note" aria-disabled="' + (selectedId?'false':'true') + '"><span aria-hidden="true">✓ </span>I\'d find my answer here</button>' +
       '</div>' +
     '</div>';
+
+  // ---- put keyboard / screen reader focus somewhere sensible ----
+  var firstOpt = root.querySelector('.node-btn');
+  var target = null;
+  if(opts.focus === 'heading') target = document.getElementById('task-heading');
+  else if(opts.focus && opts.focus.id) target = root.querySelector('[data-node="'+opts.focus.id+'"]');
+  else if(opts.focus === 'first') target = firstOpt;
+  if(opts.focus && !target) target = firstOpt || document.getElementById('back-btn') || document.getElementById('task-heading');
+  focusEl(target);
 
   root.querySelectorAll('[data-nav]').forEach(function(b){
     b.onclick = function(){
@@ -388,25 +440,31 @@ function renderTaskScreen(){
       testSession.path.push(id);
       testSession.selectedLeafId = null;
       testSession.clickLog.push({ id: id, action: 'nav' });
-      renderTaskScreen();
+      var opened = findNode(s.tree, id);
+      announce('Opened ' + opened.label + '. ' + plural((opened.children||[]).length, 'option', 'options') + '.');
+      renderTaskScreen({ focus: 'first' });
     };
   });
   root.querySelectorAll('[data-select]').forEach(function(b){
     b.onclick = function(){
       var id = b.getAttribute('data-select');
-      // selecting only highlights the item and arms the confirm button \u2014
+      // selecting only highlights the item and arms the confirm button —
       // it does not submit the task by itself
       testSession.selectedLeafId = (testSession.selectedLeafId === id) ? null : id;
-      renderTaskScreen();
+      announce(testSession.selectedLeafId
+        ? nodeLabel(s.tree, id) + ' selected. To submit it, choose “I\'d find my answer here.”'
+        : 'Selection cleared.');
+      renderTaskScreen({ focus: { id: id } });
     };
   });
   var backBtn = document.getElementById('back-btn');
   if(backBtn) backBtn.onclick = function(){
-    testSession.path.pop();
+    var leaving = testSession.path.pop();
     testSession.backtracks++;
     testSession.selectedLeafId = null;
     testSession.clickLog.push({ id: testSession.path[testSession.path.length-1], action: 'back' });
-    renderTaskScreen();
+    announce('Back to ' + nodeLabel(s.tree, testSession.path[testSession.path.length-1]) + '.');
+    renderTaskScreen({ focus: { id: leaving } }); // land on the section you just left
   };
   var restartBtn = document.getElementById('restart-btn');
   if(restartBtn) restartBtn.onclick = function(){
@@ -414,11 +472,12 @@ function renderTaskScreen(){
     testSession.path = [s.tree.id];
     testSession.selectedLeafId = null;
     testSession.clickLog.push({ id: s.tree.id, action: 'restart' });
-    renderTaskScreen();
+    announce('Started over at ' + s.tree.label + '.');
+    renderTaskScreen({ focus: 'first' });
   };
   var confirmBtn = document.getElementById('confirm-btn');
   if(confirmBtn) confirmBtn.onclick = function(){
-    if(!testSession.selectedLeafId) return; // guard \u2014 button should be disabled anyway
+    if(!testSession.selectedLeafId){ announce('Select a page first, then confirm it as your answer.'); return; }
     testSession.clickLog.push({ id: testSession.selectedLeafId, action: 'select' });
     recordAnswer(testSession.selectedLeafId, false);
   };
@@ -471,10 +530,12 @@ function renderSaving(root){
     '<div class="wrap">' +
       '<div class="card">' +
         '<span class="eyebrow">Almost done</span>' +
-        '<h1 style="font-size:1.6rem">Saving your responses…</h1>' +
+        '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Saving your responses…</h1>' +
         '<p>Just a moment — please don\'t close this tab yet.</p>' +
       '</div>' +
     '</div>';
+  document.title = 'Saving \u2013 ' + STATE.study.title;
+  focusEl(document.getElementById('end-heading'));
 }
 
 function renderThankYou(root){
@@ -482,10 +543,12 @@ function renderThankYou(root){
     '<div class="wrap">' +
       '<div class="card">' +
         '<span class="eyebrow">All done</span>' +
-        '<h1 style="font-size:1.6rem">Thank you!</h1>' +
-        '<p>Your responses have been recorded. We appreciate you taking the time to help us improve this experience.</p>' +
+        '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Thank you!</h1>' +
+        '<p>Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.</p>' +
       '</div>' +
     '</div>';
+  document.title = 'Thank you \u2013 ' + STATE.study.title;
+  focusEl(document.getElementById('end-heading'));
 }
 
 function renderSaveError(root, endpointUrl, resultRecord, attempt){
@@ -493,11 +556,13 @@ function renderSaveError(root, endpointUrl, resultRecord, attempt){
     '<div class="wrap">' +
       '<div class="card">' +
         '<span class="eyebrow">One more try</span>' +
-        '<h1 style="font-size:1.6rem">We had trouble saving that</h1>' +
+        '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">We had trouble saving that</h1>' +
         '<p>Your connection may have dropped. Please tap Retry below before closing this tab — your answers are still here and nothing has been lost yet.</p>' +
-        '<button class="btn btn-primary" id="retry-save-btn">Retry</button>' +
+        '<button type="button" class="btn btn-primary" id="retry-save-btn">Retry</button>' +
       '</div>' +
     '</div>';
+  document.title = 'Problem saving \u2013 ' + STATE.study.title;
+  focusEl(document.getElementById('end-heading'));
   document.getElementById('retry-save-btn').onclick = function(){
     renderSaving(root);
     attemptSubmit(root, endpointUrl, resultRecord, attempt + 1);
@@ -1499,6 +1564,9 @@ function renderResultsBody(body, rows){
 function render(){
   var root = document.getElementById('app');
   var r = route();
+  var participant = (r !== 'setup' && r !== 'results');
+  document.body.classList.toggle('participant', participant);
+  if(!participant) document.title = 'Researcher tools \u2013 Wayfinder';
   if(r === 'setup'){
     if(!isUnlocked()) return renderGate(root, function(){ render(); }, 'Set up the study');
     return renderSetup(root);
@@ -1514,32 +1582,32 @@ function render(){
 function renderChrome(){
   var bar = document.createElement('div');
   bar.className = 'topbar';
-  var treeMark = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L8 8H16L12 2Z M12 6L6 13H18L12 6Z M12 10L4 18H20L12 10Z M10 18H14V22H10V18Z" fill="currentColor"/></svg>';
-  bar.innerHTML = '<button type="button" class="brand" id="brand-home-btn" title="Back to the start"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study.title) + '</span></button>' +
-    '<div class="tabs">' +
-      '<button class="tab" data-r="test">Take the test</button>' +
-      '<button class="tab" data-r="setup">Researcher tools</button>' +
-    '</div>';
+  bar.setAttribute('role','banner');
+  var treeMark = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L8 8H16L12 2Z M12 6L6 13H18L12 6Z M12 10L4 18H20L12 10Z M10 18H14V22H10V18Z" fill="currentColor"/></svg>';
+  bar.innerHTML = '<div class="brand"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study.title) + '</span></div>' +
+    '<nav class="tabs" aria-label="Researcher">' +
+      '<button type="button" class="tab" data-r="test">Take the test</button>' +
+      '<button type="button" class="tab" data-r="setup">Researcher tools</button>' +
+    '</nav>';
   document.body.insertBefore(bar, document.getElementById('app'));
   function syncTabs(){
     var r = route();
     bar.querySelectorAll('.tab').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-r') === r || (r==='results' && b.getAttribute('data-r')==='setup'));
+      var on = b.getAttribute('data-r') === r || (r==='results' && b.getAttribute('data-r')==='setup');
+      b.classList.toggle('active', on);
+      if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
   }
   bar.querySelectorAll('.tab').forEach(function(b){ b.onclick = function(){ location.hash = '#'+b.getAttribute('data-r'); }; });
-  // clicking the logo/title always jumps back to the survey's start screen —
-  // forces it via render() too, since re-clicking while already on #test
-  // (e.g. mid-task) wouldn't otherwise fire a hashchange to reset the view
-  document.getElementById('brand-home-btn').onclick = function(){
-    location.hash = '#test';
-    render();
-  };
+  // The title is plain text now (it used to be a button that silently reset a
+  // participant's test mid-task). Researchers get back via the "Take the test" tab.
   window.addEventListener('hashchange', syncTabs);
   syncTabs();
 }
 
 document.body.classList.add('shell');
+document.getElementById('app').setAttribute('role','main');
+srStatus().textContent = '';
 renderChrome();
 render();
 
