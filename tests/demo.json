@@ -1,0 +1,128 @@
+{
+  "slug": "demo",
+  "title": "Cedar Grove Library — Website Navigation",
+  "intro": "We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.",
+  "thankYou": "",
+  "closed": false,
+  "tree": {
+    "id": "root",
+    "label": "Home",
+    "children": [
+      {
+        "id": "n_e3snmj",
+        "label": "Books & Media",
+        "children": [
+          {
+            "id": "n_eskmu3",
+            "label": "Search the Catalog",
+            "children": []
+          },
+          {
+            "id": "n_n5w0fe",
+            "label": "eBooks & Audiobooks",
+            "children": []
+          },
+          {
+            "id": "n_1npmul5",
+            "label": "Renew or Return Items",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_1exzh8r",
+        "label": "Programs & Events",
+        "children": [
+          {
+            "id": "n_10jyc8r",
+            "label": "Story Time for Kids",
+            "children": []
+          },
+          {
+            "id": "n_1bcs38p",
+            "label": "Adult Classes & Workshops",
+            "children": []
+          },
+          {
+            "id": "n_6sddil",
+            "label": "Event Calendar",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_1064cj",
+        "label": "Library Card & Account",
+        "children": [
+          {
+            "id": "n_1l0wfgd",
+            "label": "Apply for a Card",
+            "children": []
+          },
+          {
+            "id": "n_1olvteo",
+            "label": "Manage Your Account",
+            "children": []
+          },
+          {
+            "id": "n_v2ygh7",
+            "label": "Fines & Fees",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_14utyre",
+        "label": "Locations & Hours",
+        "children": [
+          {
+            "id": "n_t68br0",
+            "label": "Branch Locations",
+            "children": []
+          },
+          {
+            "id": "n_1h7papf",
+            "label": "Holiday Hours",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_k9golq",
+        "label": "About the Library",
+        "children": [
+          {
+            "id": "n_3elx3c",
+            "label": "Mission & History",
+            "children": []
+          },
+          {
+            "id": "n_96l0y2",
+            "label": "Board Meetings",
+            "children": []
+          },
+          {
+            "id": "n_65y49z",
+            "label": "Careers",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "recLYVbDjtLyr0FWU",
+      "text": "You want to know if the library is open on Thanksgiving."
+    },
+    {
+      "id": "recyub5tJya7nwaTc",
+      "text": "Your child wants to go to a weekend story time. Where would you look to find out when it happens?"
+    }
+  ],
+  "repeatProtection": {
+    "mode": "open"
+  },
+  "adminHash": "f18f38cb0ec2bdc6bfdb671d53ab5b283bc3a0ef3210a417df254473a79985c4",
+  "legacyStudyTitle": "Cedar Grove Library — Website Navigation"
+}

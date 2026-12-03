@@ -1,0 +1,52 @@
+# Wayfinder tree test: notes for Claude
+
+One static page (`index.html`) runs every tree test. A test's link is
+`https://reingold-research.github.io/tree-test/?test=<slug>`; with no `?test=` the page
+loads `demo`. The page loads `tests/<slug>.json`, which is built from Airtable. Don't edit
+`tests/*.json` by hand.
+
+Airtable base: **Wayfinder Tree Test Results** (`appIT5nBvbDXS8Qzj`), Reingold DX workspace.
+People follow its **How to** table; this file is the same process for an agent.
+
+| Table | ID | What it holds |
+| --- | --- | --- |
+| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Tree, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
+| Tasks | `tbl5DuZiZ9nv7Yv8a` | Linked Test, Order, Task wording, Correct answers (one `A > B > C` path per line), Team notes |
+| Invites | `tblkA0T2iJHifghoL` | Linked Test, Invitee; formulas Token, Invite link |
+| Sessions | `tbllB9ejvuV3RnGCP` | Written only by the automation "Save tree test session (multi-test)" (`wflILgYD9iMNlX323`) |
+| How to | `tbldN0VNtHAOsAILI` | Human directions |
+
+The automation's script is kept in `airtable/save-session.js` for reference; the live copy is
+in Airtable. It links the session to its test and invite, scores answers against Tasks, and
+flags repeats (same browser ID, invite token or panel ID on the same test). It never rejects.
+
+## Publishing a test ("publish the X tree test", "generate the link for X")
+
+1. Read the test record, its Tasks and (for Invite tokens) its Invites with the Airtable
+   connector. Confirm with the user before changing Status.
+2. Write a dump of **all** Tests, Tasks and Invites records, outside the repo:
+   `{"tests":[{id, fields}], "tasks":[...], "invites":[...]}`, using field names, linked
+   fields as arrays of record IDs and select fields as their option names.
+3. From the repo root run `node scripts/publish-tests.mjs --from <dump.json>`. It refuses to
+   publish if anything is wrong (bad slug, a correct answer that isn't a leaf page in the
+   Tree, no invites for a token test, etc.) and prints why: pass that on in plain words.
+   On success it writes `tests/<slug>.json` for every Live/Closed test and removes the rest.
+4. Commit only `tests/` on a new branch and open a pull request. The user merges it; Pages
+   updates in a minute or two. (People can do the same with the "Publish tests from
+   Airtable" GitHub Action, which needs the `AIRTABLE_TOKEN` repo secret.)
+5. Give the user the Test URL (or say to mail-merge the Invites' Invite link column) and the
+   Admin URL for their own trial run.
+
+## Rules
+- Correct answers never go into the repo. The admin code and invite tokens are published
+  only as SHA-256 hashes (`sha256(slug + ":admin:" + code)`, and
+  `sha256(slug + ":" + token)` cut to 24 hex characters). Keep `publish-tests.mjs` and the
+  page's `checkAccess()` in step if either changes.
+- Don't change a Live test's slug or delete its tasks once it has responses: results are
+  tied to the slug and to task record IDs.
+- Results dashboard: Test URL + `#results`, unlocked with the researcher's own Airtable
+  personal access token (kept in sessionStorage only). Admin runs are left out of results.
+- Sessions are posted form-encoded in `no-cors` mode because Airtable's webhook doesn't answer
+  CORS preflight. Don't switch to JSON POSTs.
+- Accessibility (WCAG 2.1 AA) was verified on the participant screens; keep focus handling,
+  the `#sr-status` live region and contrast tokens intact.
