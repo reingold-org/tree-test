@@ -229,7 +229,7 @@ body.participant .topbar .tabs{display:none;}
 </style>
 </head>
 <body class="shell">
-<script type="application/json" id="study-data">{"study":{"title":"Cedar Grove Library — Website Navigation","intro":"We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.","contactEmail":"abikowski@reingold.com","isExample":true,"endpointUrl":"https://script.google.com/macros/s/AKfycbznxig4KxXQZYiGj2vxBOPBc1QFNhTAftn3YI4dKVbqGk5aK5HcX6JsyEmt-N8tKtfG/exec","sheetUrl":"https://docs.google.com/spreadsheets/d/1Tn-SZyDsf0jvXfWtU9DjK4ieQCi25SuHSeN91_ru3rY/edit?usp=sharing","tree":{"id":"root_home","label":"Home","children":[{"id":"n_books","label":"Books & Media","children":[{"id":"n_catalog","label":"Search the Catalog","children":[]},{"id":"n_ebooks","label":"eBooks & Audiobooks","children":[]},{"id":"n_renew","label":"Renew or Return Items","children":[]}]},{"id":"n_programs","label":"Programs & Events","children":[{"id":"n_storytime","label":"Story Time for Kids","children":[]},{"id":"n_classes","label":"Adult Classes & Workshops","children":[]},{"id":"n_calendar","label":"Event Calendar","children":[]}]},{"id":"n_account","label":"Library Card & Account","children":[{"id":"n_apply","label":"Apply for a Card","children":[]},{"id":"n_manage","label":"Manage Your Account","children":[]},{"id":"n_fines","label":"Fines & Fees","children":[]}]},{"id":"n_locations","label":"Locations & Hours","children":[{"id":"n_branches","label":"Branch Locations","children":[]},{"id":"n_holidayhours","label":"Holiday Hours","children":[]}]},{"id":"n_about","label":"About the Library","children":[{"id":"n_mission","label":"Mission & History","children":[]},{"id":"n_board","label":"Board Meetings","children":[]},{"id":"n_careers","label":"Careers","children":[]}]}]},"tasks":[{"id":"t1","text":"You want to know if the library is open on Thanksgiving.","correctIds":["n_holidayhours"]},{"id":"t2","text":"Your child wants to go to a weekend story time. Where would you look to find out when it happens?","correctIds":["n_storytime","n_calendar"]}]},"results":[]}</script>
+<script type="application/json" id="study-data">{"study":{"title":"Cedar Grove Library — Website Navigation","intro":"We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.","contactEmail":"abikowski@reingold.com","isExample":true,"tree":{"id":"root_home","label":"Home","children":[{"id":"n_books","label":"Books & Media","children":[{"id":"n_catalog","label":"Search the Catalog","children":[]},{"id":"n_ebooks","label":"eBooks & Audiobooks","children":[]},{"id":"n_renew","label":"Renew or Return Items","children":[]}]},{"id":"n_programs","label":"Programs & Events","children":[{"id":"n_storytime","label":"Story Time for Kids","children":[]},{"id":"n_classes","label":"Adult Classes & Workshops","children":[]},{"id":"n_calendar","label":"Event Calendar","children":[]}]},{"id":"n_account","label":"Library Card & Account","children":[{"id":"n_apply","label":"Apply for a Card","children":[]},{"id":"n_manage","label":"Manage Your Account","children":[]},{"id":"n_fines","label":"Fines & Fees","children":[]}]},{"id":"n_locations","label":"Locations & Hours","children":[{"id":"n_branches","label":"Branch Locations","children":[]},{"id":"n_holidayhours","label":"Holiday Hours","children":[]}]},{"id":"n_about","label":"About the Library","children":[{"id":"n_mission","label":"Mission & History","children":[]},{"id":"n_board","label":"Board Meetings","children":[]},{"id":"n_careers","label":"Careers","children":[]}]}]},"tasks":[{"id":"t1","text":"You want to know if the library is open on Thanksgiving.","correctIds":["n_holidayhours"]},{"id":"t2","text":"Your child wants to go to a weekend story time. Where would you look to find out when it happens?","correctIds":["n_storytime","n_calendar"]}],"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflHjthEgfpkrVyIc/wtr2xZV8MWrZ23AjK","airtableBaseId":"appIT5nBvbDXS8Qzj","airtableTableId":"tbllB9ejvuV3RnGCP"},"results":[]}</script>
 <div id="app"></div>
 <script>
 (function(){
@@ -238,11 +238,14 @@ body.participant .topbar .tabs{display:none;}
 /* ---------- state ---------- */
 var raw = document.getElementById('study-data').textContent;
 var STATE = JSON.parse(raw);
-// STATE = { study: {title, intro, tree, tasks, endpointUrl, sheetUrl}, results: [] }
+// STATE = { study: {title, intro, tree, tasks, webhookUrl, airtableBaseId, airtableTableId}, results: [] }
 // Secrets never live in the page. Older versions saved the results key and a
 // passphrase into this public file; discard them so the next save can't carry them.
 delete STATE.study.resultsKey;
 delete STATE.study.adminPass;
+// Results used to go to a Google Apps Script + Sheet; that connection is retired.
+delete STATE.study.endpointUrl;
+delete STATE.study.sheetUrl;
 
 function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
 
@@ -272,25 +275,79 @@ function nodeLabel(tree, id){ var n = findNode(tree, id); return n ? n.label : '
 function route(){ return (location.hash || '#test').replace('#',''); }
 window.addEventListener('hashchange', render);
 
-/* ---------- researcher gate ----------
-   The only secret is the results key (RESULTS_KEY in Code.gs). It is typed in by
-   the researcher, checked by the Apps Script itself, and kept in sessionStorage for
-   this browser tab only. It is never written into the published file, so viewing
-   the page source reveals nothing that can read or delete responses. */
-function resultsKey(){ try{ return sessionStorage.getItem('wf_results_key') || ''; }catch(e){ return ''; } }
-function setResultsKey(k){ try{ if(k) sessionStorage.setItem('wf_results_key', k); else sessionStorage.removeItem('wf_results_key'); }catch(e){} }
+/* ---------- researcher gate + Airtable connection ----------
+   Results live in an Airtable base. Participants' sessions arrive through the
+   base's "Save tree test session" automation (its webhook URL is the only
+   Airtable detail in the published page, and it can only add sessions).
+   Reading and deleting results needs an Airtable personal access token, which each
+   researcher types in; it is kept in sessionStorage for this browser tab only and
+   is never written into the published file. */
+function accessToken(){ try{ return sessionStorage.getItem('wf_airtable_token') || ''; }catch(e){ return ''; } }
+function setAccessToken(k){ try{ if(k) sessionStorage.setItem('wf_airtable_token', k); else sessionStorage.removeItem('wf_airtable_token'); }catch(e){} }
+function airtableReady(){ return !!(STATE.study.airtableBaseId && STATE.study.airtableTableId); }
 function isUnlocked(){
   // With no results connection yet there is nothing private to protect: the editor
   // only holds the tree and tasks, which participants already see.
-  if(!STATE.study.endpointUrl) return true;
-  try{ return sessionStorage.getItem('wf_unlocked') === '1' && !!resultsKey(); }catch(e){ return false; }
+  if(!airtableReady()) return true;
+  try{ return sessionStorage.getItem('wf_unlocked') === '1' && !!accessToken(); }catch(e){ return false; }
+}
+function airtableApiUrl(query){
+  var s = STATE.study;
+  return 'https://api.airtable.com/v0/' + encodeURIComponent(s.airtableBaseId) + '/' + encodeURIComponent(s.airtableTableId) + (query ? '?' + query : '');
+}
+function airtableFetch(query, opts, token){
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Authorization': 'Bearer ' + (token || accessToken()) }, opts.headers || {});
+  return fetch(airtableApiUrl(query), opts);
 }
 // Resolves to 'ok' | 'wrong' | 'unreachable'
-function checkResultsKey(key){
-  return fetch(STATE.study.endpointUrl + '?key=' + encodeURIComponent(key))
-    .then(function(r){ return r.json(); })
-    .then(function(d){ return (d && d.ok) ? 'ok' : (d && d.error === 'unauthorized' ? 'wrong' : 'unreachable'); })
+function checkAccessToken(token){
+  return airtableFetch('pageSize=1', {}, token)
+    .then(function(r){ return r.ok ? 'ok' : ((r.status === 401 || r.status === 403 || r.status === 404) ? 'wrong' : 'unreachable'); })
     .catch(function(){ return 'unreachable'; });
+}
+// Every Sessions record for this study, following Airtable's 100-per-page paging.
+function fetchAllSessionRecords(){
+  var out = [];
+  function page(offset){
+    return airtableFetch('pageSize=100' + (offset ? '&offset=' + encodeURIComponent(offset) : ''))
+      .then(function(r){
+        if(!r.ok){ var e = new Error('http'); e.status = r.status; throw e; }
+        return r.json();
+      })
+      .then(function(d){
+        out = out.concat(d.records || []);
+        return d.offset ? page(d.offset) : out;
+      });
+  }
+  return page(null).then(function(recs){
+    return recs.filter(function(rec){ return (rec.fields || {})['Study'] === STATE.study.title; });
+  });
+}
+// One Airtable record per session -> the per-task rows every Results view reads.
+var resultsRecordIdsBySession = {};
+function sessionRecordsToRows(records){
+  var rows = [];
+  resultsRecordIdsBySession = {};
+  records.forEach(function(rec){
+    var f = rec.fields || {};
+    var sid = f['Session ID'] || rec.id;
+    (resultsRecordIdsBySession[sid] = resultsRecordIdsBySession[sid] || []).push(rec.id);
+    var answers = [];
+    try{ answers = JSON.parse(f['Answers JSON'] || '[]'); }catch(e){ answers = []; }
+    answers.forEach(function(a){
+      a.session_id = sid;
+      a.timestamp = f['Submitted'] || a.timestamp;
+      a.respondent = f['Respondent'] || a.respondent || '';
+      rows.push(a);
+    });
+  });
+  return rows;
+}
+function airtableErrorText(status){
+  if(status === 401 || status === 403 || status === 404) return 'Your Airtable token can’t read this base. Check it has the data.records:read and data.records:write scopes and access to this base, then re-enter it under Results connection in Researcher tools.';
+  if(status === 429) return 'Airtable is rate-limiting requests. Wait a few seconds and refresh.';
+  return 'Could not read results from Airtable. Your responses are still saved there; open the base directly.';
 }
 
 /* ---------- rebuild the whole page as a downloadable static file ---------- */
@@ -312,6 +369,8 @@ function buildFullDocument(){
   var data = JSON.parse(JSON.stringify(STATE));
   delete data.study.resultsKey;
   delete data.study.adminPass;
+  delete data.study.endpointUrl;
+  delete data.study.sheetUrl;
   var dataEl = clone.querySelector('#study-data');
   dataEl.textContent = JSON.stringify(data).replace(/</g,'\\u003c');
   return '<!doctype html>\n' + clone.outerHTML;
@@ -533,7 +592,7 @@ function renderTestDone(){
   var s = STATE.study;
 
   var resultRecord = {
-    id: uid('r'),
+    id: uid('s'),
     submittedAt: new Date().toISOString(),
     studyTitle: s.title,
     respondent: '',
@@ -541,13 +600,43 @@ function renderTestDone(){
   };
   window.__lastResult = resultRecord;
 
-  if(!s.endpointUrl){
+  if(!s.webhookUrl){
     renderThankYou(root);
     return;
   }
 
   renderSaving(root);
-  attemptSubmit(root, s.endpointUrl, resultRecord, 0);
+  attemptSubmit(root, s.webhookUrl, resultRecord, 0);
+}
+
+// The fields the Airtable automation maps into a Sessions record. Each task becomes
+// one row in "Answers JSON", in the same shape the Results views read.
+function sessionFormBody(rec){
+  var rows = rec.answers.map(function(a){
+    return {
+      task_id: a.taskId, task: a.taskText,
+      landed_on: a.destLabel || '',
+      correct: a.correct ? 'yes' : 'no',
+      direct: a.direct ? 'yes' : 'no',
+      skipped: a.skipped ? 'yes' : 'no',
+      time_seconds: Math.round((a.timeMs || 0) / 100) / 10,
+      backtracks: a.backtracks || 0,
+      path: a.path || '',
+      trail_json: JSON.stringify(a.trail || [])
+    };
+  });
+  var totalTime = rows.reduce(function(t, r){ return t + r.time_seconds; }, 0);
+  var p = new URLSearchParams();
+  p.set('session_id', rec.id);
+  p.set('submitted_at', rec.submittedAt);
+  p.set('study', rec.studyTitle || '');
+  p.set('respondent', rec.respondent || '');
+  p.set('tasks', String(rows.length));
+  p.set('correct', String(rows.filter(function(r){ return r.correct === 'yes'; }).length));
+  p.set('direct', String(rows.filter(function(r){ return r.direct === 'yes'; }).length));
+  p.set('total_time_s', String(Math.round(totalTime * 10) / 10));
+  p.set('answers_json', JSON.stringify(rows));
+  return p.toString();
 }
 
 function renderSaving(root){
@@ -595,23 +684,16 @@ function renderSaveError(root, endpointUrl, resultRecord, attempt){
 }
 
 /**
- * Sends the finished session to the results endpoint and actually waits to
- * find out whether it worked, instead of declaring success before we know.
+ * Sends the finished session to the Airtable automation's webhook.
  *
- * IMPORTANT: this deliberately does NOT use navigator.sendBeacon(). A Google
- * Apps Script /exec URL responds with an HTTP redirect to a
- * script.googleusercontent.com execution URL before your code actually runs
- * — sendBeacon does not follow redirects (by spec), so a beacon request to
- * this kind of endpoint silently vanishes before doPost ever sees it, even
- * though sendBeacon() itself reports success. (Confirmed via the Apps
- * Script Executions log: zero doPost invocations arrived after switching to
- * sendBeacon, despite the page reporting every submission as sent.) Plain
- * fetch follows redirects by default, so that's what's used here, with
- * keepalive so the browser keeps trying to deliver it even if the
- * participant closes the tab right after this call returns.
+ * Airtable's webhook does not answer browser CORS checks, so a normal JSON POST
+ * from this page would be blocked before it is sent. A form-encoded POST in
+ * "no-cors" mode is a plain request that needs no such check: the browser delivers
+ * it, and we simply can't read Airtable's reply. keepalive lets delivery finish
+ * even if the participant closes the tab (browsers cap keepalive bodies at 64 KB).
  */
 function attemptSubmit(root, endpointUrl, resultRecord, attempt){
-  var body = JSON.stringify(resultRecord);
+  var body = sessionFormBody(resultRecord);
   var settled = false;
 
   function succeed(){
@@ -623,8 +705,8 @@ function attemptSubmit(root, endpointUrl, resultRecord, attempt){
   fetch(endpointUrl, {
     method: 'POST',
     mode: 'no-cors',
-    keepalive: true,
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    keepalive: body.length < 60000,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     body: body
   }).then(succeed).catch(function(){
     if(settled) return;
@@ -647,8 +729,8 @@ function renderGate(root, onOk, label){
     '<div class="wrap"><div class="gate card">' +
       '<span class="eyebrow">Researcher tools</span>' +
       '<h2 style="font-size:1.3rem">' + label + '</h2>' +
-      '<p>This area is for the people running the study. Enter the results key (the RESULTS_KEY value in your Apps Script) to continue. It stays in this browser tab only and is never saved into the published page.</p>' +
-      '<div class="field"><label for="pass-input">Results key</label><input type="password" id="pass-input" autocomplete="current-password"></div>' +
+      '<p>This area is for the people running the study. Enter your Airtable personal access token to continue. It stays in this browser tab only and is never saved into the published page.</p>' +
+      '<div class="field"><label for="pass-input">Airtable personal access token</label><input type="password" id="pass-input" autocomplete="off"><div class="hint">No token yet? Create one at <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> with the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to the results base.</div></div>' +
       '<button type="button" class="btn btn-primary" id="gate-btn">Continue</button>' +
       '<p class="hint" id="gate-err" role="alert" style="color:var(--danger)"></p>' +
     '</div></div>';
@@ -656,18 +738,18 @@ function renderGate(root, onOk, label){
   var err = document.getElementById('gate-err');
   btn.onclick = function(){
     var key = document.getElementById('pass-input').value.trim();
-    if(!key){ err.textContent = 'Enter the results key.'; return; }
+    if(!key){ err.textContent = 'Enter your Airtable token.'; return; }
     btn.disabled = true; err.textContent = ''; btn.textContent = 'Checking\u2026';
-    checkResultsKey(key).then(function(res){
+    checkAccessToken(key).then(function(res){
       btn.disabled = false; btn.textContent = 'Continue';
       if(res === 'ok'){
-        setResultsKey(key);
+        setAccessToken(key);
         try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){}
         onOk();
       } else if(res === 'wrong'){
-        err.textContent = 'That key doesn\u2019t match RESULTS_KEY in your Apps Script.';
+        err.textContent = 'That token can\u2019t read the results base. Check its scopes and that it has access to this base.';
       } else {
-        err.textContent = 'Couldn\u2019t reach your Apps Script to check the key. Check your connection and try again.';
+        err.textContent = 'Couldn\u2019t reach Airtable to check the token. Check your connection and try again.';
       }
     });
   };
@@ -738,10 +820,13 @@ function renderSetup(root){
 
       '<details class="card drawer" style="margin-bottom:16px">' +
         '<summary><span class="eyebrow">Results connection</span></summary>' +
-        '<p style="margin:10px 0 10px">Paste in the Google Apps Script Web app URL (see the setup guide) so each finished session saves straight to your Google Sheet.</p>' +
-        '<div class="field"><label>Results endpoint (Apps Script web app URL)</label><input type="text" id="f-endpoint" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(s.endpointUrl||'')+'"></div>' +
-        '<div class="field"><label for="f-key">Results key (must match RESULTS_KEY in the script)</label><input type="password" id="f-key" autocomplete="off" value="'+esc(resultsKey())+'"><div class="hint">Kept in this browser tab only. It is never saved into the published page, so you\u2019ll enter it again in a new tab.</div></div>' +
-        '<div class="field"><label>Link to the Google Sheet itself (optional, for "open the sheet" button)</label><input type="text" id="f-sheet" placeholder="https://docs.google.com/spreadsheets/..." value="'+esc(s.sheetUrl||'')+'"></div>' +
+        '<p style="margin:10px 0 10px">Each finished session is saved as one record in your Airtable base by its \u201cSave tree test session\u201d automation. Results are read back here with your own Airtable token.</p>' +
+        '<div class="field"><label for="f-webhook">Webhook URL (from the automation\u2019s \u201cWhen webhook received\u201d trigger)</label><input type="text" id="f-webhook" placeholder="https://hooks.airtable.com/workflows/v1/genericWebhook/..." value="'+esc(s.webhookUrl||'')+'"></div>' +
+        '<div class="row" style="gap:12px;align-items:flex-start">' +
+          '<div class="field" style="flex:1;min-width:180px"><label for="f-base">Base ID</label><input type="text" id="f-base" placeholder="app\u2026" value="'+esc(s.airtableBaseId||'')+'"></div>' +
+          '<div class="field" style="flex:1;min-width:180px"><label for="f-table">Table</label><input type="text" id="f-table" placeholder="Sessions" value="'+esc(s.airtableTableId||'')+'"></div>' +
+        '</div>' +
+        '<div class="field"><label for="f-key">Your Airtable personal access token</label><input type="password" id="f-key" autocomplete="off" value="'+esc(accessToken())+'"><div class="hint">Kept in this browser tab only and never saved into the published page. Needs the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to this base.</div></div>' +
         '<div class="row"><button class="btn" id="test-endpoint-btn">Test connection</button><span class="hint" id="endpoint-test-hint"></span></div>' +
       '</details>' +
 
@@ -840,22 +925,22 @@ function renderSetup(root){
   document.getElementById('f-title').addEventListener('input', function(e){ s.title = e.target.value; });
   document.getElementById('f-intro').addEventListener('input', function(e){ s.intro = e.target.value; });
   document.getElementById('f-email').addEventListener('input', function(e){ s.contactEmail = e.target.value; });
-  document.getElementById('f-endpoint').addEventListener('input', function(e){ s.endpointUrl = e.target.value.trim(); });
-  document.getElementById('f-key').addEventListener('input', function(e){ setResultsKey(e.target.value.trim()); });
-  document.getElementById('f-sheet').addEventListener('input', function(e){ s.sheetUrl = e.target.value.trim(); });
+  document.getElementById('f-webhook').addEventListener('input', function(e){ s.webhookUrl = e.target.value.trim(); });
+  document.getElementById('f-base').addEventListener('input', function(e){ s.airtableBaseId = e.target.value.trim(); });
+  document.getElementById('f-table').addEventListener('input', function(e){ s.airtableTableId = e.target.value.trim(); });
+  document.getElementById('f-key').addEventListener('input', function(e){ setAccessToken(e.target.value.trim()); });
 
   document.getElementById('test-endpoint-btn').onclick = async function(){
     var hint = document.getElementById('endpoint-test-hint');
-    if(!s.endpointUrl){ hint.textContent = 'Add a results endpoint URL first.'; return; }
+    if(!airtableReady()){ hint.textContent = 'Add the base ID and table first.'; return; }
+    if(!accessToken()){ hint.textContent = 'Add your Airtable token first.'; return; }
     hint.textContent = 'Testing\u2026';
     try{
-      var resp = await fetch(s.endpointUrl + '?key=' + encodeURIComponent(resultsKey()));
-      var data = await resp.json();
-      if(data && data.ok){ try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){} hint.textContent = '\u2713 Connected — found ' + (data.rows?data.rows.length:0) + ' saved response(s).'; }
-      else if(data && data.error === 'unauthorized'){ hint.textContent = 'Reached the script, but the results key doesn\'t match RESULTS_KEY in Code.gs.'; }
-      else { hint.textContent = 'Reached the script but got an unexpected reply.'; }
+      var recs = await fetchAllSessionRecords();
+      try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){}
+      hint.textContent = '\u2713 Connected \u2014 found ' + recs.length + ' saved session(s) for this study.' + (s.webhookUrl ? '' : ' Add the webhook URL so new sessions are saved.');
     }catch(e){
-      hint.textContent = 'Could not reach that URL. Check it was deployed with "Who has access: Anyone" and try again.';
+      hint.textContent = e && e.status ? airtableErrorText(e.status) : 'Could not reach Airtable. Check your connection and try again.';
     }
   };
 
@@ -1066,11 +1151,16 @@ function groupRowsBySession(rows){
   return { groups: groups, order: order };
 }
 
-function deleteSessionRows(endpointUrl, resultsKey, sessionId, onDone){
-  fetch(endpointUrl + '?key=' + encodeURIComponent(resultsKey||'') + '&action=delete&session_id=' + encodeURIComponent(sessionId))
-    .then(function(r){ return r.json(); })
-    .then(function(data){ onDone(!!(data && data.ok), data); })
-    .catch(function(){ onDone(false); });
+function deleteSessionRows(sessionId, onDone){
+  var ids = resultsRecordIdsBySession[sessionId] || [];
+  if(!ids.length){ onDone(false); return; }
+  // Airtable deletes at most 10 records per request.
+  var batches = [];
+  for(var i = 0; i < ids.length; i += 10) batches.push(ids.slice(i, i + 10));
+  Promise.all(batches.map(function(batch){
+    return airtableFetch(batch.map(function(id){ return 'records[]=' + encodeURIComponent(id); }).join('&'), { method: 'DELETE' })
+      .then(function(r){ return r.ok; });
+  })).then(function(oks){ onDone(oks.every(Boolean)); }).catch(function(){ onDone(false); });
 }
 
 function sessionsHtml(rows, tasks){
@@ -1465,21 +1555,22 @@ function ancestorChain(tree, targetId){
 function renderResults(root){
   var s = STATE.study;
 
-  if(!s.endpointUrl){
+  if(!airtableReady()){
     root.innerHTML =
       '<div class="wrap-wide">' +
         '<div class="row between" style="margin-bottom:18px"><div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Results</h1></div><a href="#setup" class="btn">← Edit study</a></div>' +
-        '<div class="banner warn"><span>⚠️</span><span>No results endpoint is configured yet — connect one in <a href="#setup">Researcher tools</a> to start collecting responses.</span></div>' +
+        '<div class="banner warn"><span>⚠️</span><span>No Airtable base is connected yet — add it under Results connection in <a href="#setup">Researcher tools</a> to start collecting responses.</span></div>' +
       '</div>';
     return;
   }
 
+  var baseLink = 'https://airtable.com/' + encodeURIComponent(s.airtableBaseId) + '/' + encodeURIComponent(s.airtableTableId);
   root.innerHTML =
     '<div class="wrap-wide">' +
       '<div class="row between" style="margin-bottom:18px">' +
         '<div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Results</h1></div>' +
         '<div class="row">' +
-          (s.sheetUrl ? '<a href="'+esc(s.sheetUrl)+'" target="_blank" rel="noopener" class="btn">Open the Google Sheet ↗</a>' : '') +
+          '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' +
           '<a href="#setup" class="btn">← Edit study</a>' +
         '</div>' +
       '</div>' +
@@ -1488,21 +1579,12 @@ function renderResults(root){
 
   var body = document.getElementById('results-body');
 
-  fetch(s.endpointUrl + '?key=' + encodeURIComponent(resultsKey()))
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      if(!data || !data.ok){
-        body.innerHTML = '<div class="banner warn"><span>⚠️</span><span>' +
-          (data && data.error === 'unauthorized'
-            ? 'The results key for this tab doesn’t match RESULTS_KEY in your Apps Script. Re-enter it under Results connection in Researcher tools.'
-            : 'Could not read results from the endpoint. The Google Sheet is still the source of truth — open it directly.') +
-          '</span></div>';
-        return;
-      }
-      renderResultsBody(body, data.rows || []);
-    })
-    .catch(function(){
-      body.innerHTML = '<div class="banner warn"><span>⚠️</span><span>Could not reach the results endpoint from here. If your Sheet link is set above, open it directly — your data is still being saved there.</span></div>';
+  fetchAllSessionRecords()
+    .then(function(records){ renderResultsBody(body, sessionRecordsToRows(records)); })
+    .catch(function(e){
+      body.innerHTML = '<div class="banner warn"><span>⚠️</span><span>' +
+        esc(e && e.status ? airtableErrorText(e.status) : 'Could not reach Airtable from here. Your responses are still saved there; open the base directly.') +
+        '</span></div>';
     });
 }
 
@@ -1567,9 +1649,9 @@ function renderResultsBody(body, rows){
       var sid = btn.getAttribute('data-delete-session');
       if(!window.confirm('Delete all responses for session '+sid+'? This cannot be undone.')) return;
       btn.disabled = true; btn.textContent = 'Deleting…';
-      deleteSessionRows(s.endpointUrl, resultsKey(), sid, function(ok){
+      deleteSessionRows(sid, function(ok){
         if(ok){ toast('Deleted.'); renderResults(document.getElementById('app')); }
-        else { toast('Could not delete — check your connection and results key.'); btn.disabled = false; btn.textContent = 'Delete'; }
+        else { toast('Could not delete — check your connection and Airtable token.'); btn.disabled = false; btn.textContent = 'Delete'; }
       });
     };
   });
