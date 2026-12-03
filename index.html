@@ -229,8 +229,8 @@ body.participant .topbar .tabs{display:none;}
 </style>
 </head>
 <body class="shell">
-<script type="application/json" id="study-data">{"study":{"title":"Cedar Grove Library — Website Navigation","intro":"We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.","contactEmail":"abikowski@reingold.com","adminPass":"reingold","isExample":true,"endpointUrl":"https://script.google.com/macros/s/AKfycbznxig4KxXQZYiGj2vxBOPBc1QFNhTAftn3YI4dKVbqGk5aK5HcX6JsyEmt-N8tKtfG/exec","resultsKey":"reingold","sheetUrl":"https://docs.google.com/spreadsheets/d/1Tn-SZyDsf0jvXfWtU9DjK4ieQCi25SuHSeN91_ru3rY/edit?usp=sharing","tree":{"id":"root_home","label":"Home","children":[{"id":"n_books","label":"Books & Media","children":[{"id":"n_catalog","label":"Search the Catalog","children":[]},{"id":"n_ebooks","label":"eBooks & Audiobooks","children":[]},{"id":"n_renew","label":"Renew or Return Items","children":[]}]},{"id":"n_programs","label":"Programs & Events","children":[{"id":"n_storytime","label":"Story Time for Kids","children":[]},{"id":"n_classes","label":"Adult Classes & Workshops","children":[]},{"id":"n_calendar","label":"Event Calendar","children":[]}]},{"id":"n_account","label":"Library Card & Account","children":[{"id":"n_apply","label":"Apply for a Card","children":[]},{"id":"n_manage","label":"Manage Your Account","children":[]},{"id":"n_fines","label":"Fines & Fees","children":[]}]},{"id":"n_locations","label":"Locations & Hours","children":[{"id":"n_branches","label":"Branch Locations","children":[]},{"id":"n_holidayhours","label":"Holiday Hours","children":[]}]},{"id":"n_about","label":"About the Library","children":[{"id":"n_mission","label":"Mission & History","children":[]},{"id":"n_board","label":"Board Meetings","children":[]},{"id":"n_careers","label":"Careers","children":[]}]}]},"tasks":[{"id":"t1","text":"You want to know if the library is open on Thanksgiving.","correctIds":["n_holidayhours"]},{"id":"t2","text":"Your child wants to go to a weekend story time. Where would you look to find out when it happens?","correctIds":["n_storytime","n_calendar"]}]},"results":[]}</script>
-<div id="app"><div class="wrap-wide"><div class="row between" style="margin-bottom:18px"><div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Set up your tree test</h1></div><a href="#results" class="btn">View results →</a></div><div class="card" style="margin-bottom:16px;background:var(--warn-soft)"><span class="eyebrow">Share with participants</span><p style="margin-bottom:10px">Anyone with this link can take the test — no account or login needed.</p><div class="row"><input type="text" readonly="" value="file:///Users/abikowski/Downloads/index_3.html" style="flex:1;min-width:220px"><button class="btn" id="copy-link-btn">Copy link</button></div></div><details class="card drawer" style="margin-bottom:16px" open=""><summary><span class="eyebrow">Results connection</span></summary><p style="margin:10px 0 10px">Paste in the Google Apps Script Web app URL (see the setup guide) so each finished session saves straight to your Google Sheet.</p><div class="field"><label>Results endpoint (Apps Script web app URL)</label><input type="text" id="f-endpoint" placeholder="https://script.google.com/macros/s/.../exec" value=""></div><div class="field"><label>Results key (must match RESULTS_KEY in the script — used to view results here)</label><input type="text" id="f-key" value=""></div><div class="field"><label>Link to the Google Sheet itself (optional, for "open the sheet" button)</label><input type="text" id="f-sheet" placeholder="https://docs.google.com/spreadsheets/..." value=""></div><div class="row"><button class="btn" id="test-endpoint-btn">Test connection</button><span class="hint" id="endpoint-test-hint"></span></div></details><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start" class="setup-grid"><div class="card"><span class="eyebrow">Study details</span><div class="field"><label>Title</label><input type="text" id="f-title" value="Cedar Grove Library — Website Navigation"></div><div class="field"><label>Introduction shown to participants</label><textarea id="f-intro" rows="4" style="font-family:inherit">We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.</textarea></div><div class="field"><label>Your contact email (used in the "email results" link)</label><input type="text" id="f-email" value="abikowski@reingold.com"></div><div class="field"><label>Researcher passphrase (protects this tab and Results)</label><input type="text" id="f-pass" value="reingold"></div><div class="divider"></div><span class="eyebrow">Navigation tree</span><div class="banner warn"><span>⚠️</span><span><button class="btn btn-sm" id="clear-example-btn">Clear example &amp; start fresh</button></span></div><div class="tree-editor" id="tree-editor"><ul><li><div class="tree-node" data-id="root_home"><div class="tree-node-row"><span class="mono" style="font-size:.78rem;color:var(--ink-faint);padding:6px 4px">home →</span><input type="text" value="Home" data-rename="root_home" placeholder="Site / study name"><div class="node-actions"><button class="icon-btn" data-addchild="root_home" title="Add sub-item">+</button></div></div><ul><li><div class="tree-node" data-id="n_books"><div class="tree-node-row"><input type="text" value="Books &amp; Media" data-rename="n_books"><div class="node-actions"><button class="icon-btn" data-addchild="n_books" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_books" title="Delete">✕</button></div></div><ul><li><div class="tree-node" data-id="n_catalog"><div class="tree-node-row"><input type="text" value="Search the Catalog" data-rename="n_catalog"><div class="node-actions"><button class="icon-btn" data-addchild="n_catalog" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_catalog" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_ebooks"><div class="tree-node-row"><input type="text" value="eBooks &amp; Audiobooks" data-rename="n_ebooks"><div class="node-actions"><button class="icon-btn" data-addchild="n_ebooks" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_ebooks" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_renew"><div class="tree-node-row"><input type="text" value="Renew or Return Items" data-rename="n_renew"><div class="node-actions"><button class="icon-btn" data-addchild="n_renew" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_renew" title="Delete">✕</button></div></div></div></li></ul></div></li><li><div class="tree-node" data-id="n_programs"><div class="tree-node-row"><input type="text" value="Programs &amp; Events" data-rename="n_programs"><div class="node-actions"><button class="icon-btn" data-addchild="n_programs" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_programs" title="Delete">✕</button></div></div><ul><li><div class="tree-node" data-id="n_storytime"><div class="tree-node-row"><input type="text" value="Story Time for Kids" data-rename="n_storytime"><div class="node-actions"><button class="icon-btn" data-addchild="n_storytime" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_storytime" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_classes"><div class="tree-node-row"><input type="text" value="Adult Classes &amp; Workshops" data-rename="n_classes"><div class="node-actions"><button class="icon-btn" data-addchild="n_classes" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_classes" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_calendar"><div class="tree-node-row"><input type="text" value="Event Calendar" data-rename="n_calendar"><div class="node-actions"><button class="icon-btn" data-addchild="n_calendar" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_calendar" title="Delete">✕</button></div></div></div></li></ul></div></li><li><div class="tree-node" data-id="n_account"><div class="tree-node-row"><input type="text" value="Library Card &amp; Account" data-rename="n_account"><div class="node-actions"><button class="icon-btn" data-addchild="n_account" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_account" title="Delete">✕</button></div></div><ul><li><div class="tree-node" data-id="n_apply"><div class="tree-node-row"><input type="text" value="Apply for a Card" data-rename="n_apply"><div class="node-actions"><button class="icon-btn" data-addchild="n_apply" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_apply" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_manage"><div class="tree-node-row"><input type="text" value="Manage Your Account" data-rename="n_manage"><div class="node-actions"><button class="icon-btn" data-addchild="n_manage" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_manage" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_fines"><div class="tree-node-row"><input type="text" value="Fines &amp; Fees" data-rename="n_fines"><div class="node-actions"><button class="icon-btn" data-addchild="n_fines" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_fines" title="Delete">✕</button></div></div></div></li></ul></div></li><li><div class="tree-node" data-id="n_locations"><div class="tree-node-row"><input type="text" value="Locations &amp; Hours" data-rename="n_locations"><div class="node-actions"><button class="icon-btn" data-addchild="n_locations" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_locations" title="Delete">✕</button></div></div><ul><li><div class="tree-node" data-id="n_branches"><div class="tree-node-row"><input type="text" value="Branch Locations" data-rename="n_branches"><div class="node-actions"><button class="icon-btn" data-addchild="n_branches" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_branches" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_holidayhours"><div class="tree-node-row"><input type="text" value="Holiday Hours" data-rename="n_holidayhours"><div class="node-actions"><button class="icon-btn" data-addchild="n_holidayhours" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_holidayhours" title="Delete">✕</button></div></div></div></li></ul></div></li><li><div class="tree-node" data-id="n_about"><div class="tree-node-row"><input type="text" value="About the Library" data-rename="n_about"><div class="node-actions"><button class="icon-btn" data-addchild="n_about" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_about" title="Delete">✕</button></div></div><ul><li><div class="tree-node" data-id="n_mission"><div class="tree-node-row"><input type="text" value="Mission &amp; History" data-rename="n_mission"><div class="node-actions"><button class="icon-btn" data-addchild="n_mission" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_mission" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_board"><div class="tree-node-row"><input type="text" value="Board Meetings" data-rename="n_board"><div class="node-actions"><button class="icon-btn" data-addchild="n_board" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_board" title="Delete">✕</button></div></div></div></li><li><div class="tree-node" data-id="n_careers"><div class="tree-node-row"><input type="text" value="Careers" data-rename="n_careers"><div class="node-actions"><button class="icon-btn" data-addchild="n_careers" title="Add sub-item">+</button><button class="icon-btn" data-delete="n_careers" title="Delete">✕</button></div></div></div></li></ul></div></li></ul></div></li></ul></div></div><div class="card"><span class="eyebrow">Tasks</span><p>Write a short scenario for each task, then mark which item(s) in the tree count as a correct answer.</p><div class="task-editor-card"><div class="field"><label>Task 1</label><textarea data-task-text="0" rows="2" placeholder="e.g. Where would you go to find out if the library is open on a holiday?">You want to know if the library is open on Thanksgiving.</textarea></div><label>Correct answer(s)</label><div style="margin-bottom:8px"><span class="chip">Holiday Hours<button data-unmark="0:n_holidayhours">✕</button></span></div><details><summary class="hint" style="cursor:pointer">Choose correct item(s) in the tree</summary><div class="node-picker" style="margin-top:8px"><label><input type="checkbox" data-mark="0:n_books"> Books &amp; Media</label><label><input type="checkbox" data-mark="0:n_catalog">  Search the Catalog</label><label><input type="checkbox" data-mark="0:n_ebooks">  eBooks &amp; Audiobooks</label><label><input type="checkbox" data-mark="0:n_renew">  Renew or Return Items</label><label><input type="checkbox" data-mark="0:n_programs"> Programs &amp; Events</label><label><input type="checkbox" data-mark="0:n_storytime">  Story Time for Kids</label><label><input type="checkbox" data-mark="0:n_classes">  Adult Classes &amp; Workshops</label><label><input type="checkbox" data-mark="0:n_calendar">  Event Calendar</label><label><input type="checkbox" data-mark="0:n_account"> Library Card &amp; Account</label><label><input type="checkbox" data-mark="0:n_apply">  Apply for a Card</label><label><input type="checkbox" data-mark="0:n_manage">  Manage Your Account</label><label><input type="checkbox" data-mark="0:n_fines">  Fines &amp; Fees</label><label><input type="checkbox" data-mark="0:n_locations"> Locations &amp; Hours</label><label><input type="checkbox" data-mark="0:n_branches">  Branch Locations</label><label><input type="checkbox" data-mark="0:n_holidayhours" checked="">  Holiday Hours</label><label><input type="checkbox" data-mark="0:n_about"> About the Library</label><label><input type="checkbox" data-mark="0:n_mission">  Mission &amp; History</label><label><input type="checkbox" data-mark="0:n_board">  Board Meetings</label><label><input type="checkbox" data-mark="0:n_careers">  Careers</label></div></details><div class="row" style="margin-top:10px"><button class="btn btn-sm btn-danger" data-del-task="0">Delete task</button></div></div><div class="task-editor-card"><div class="field"><label>Task 2</label><textarea data-task-text="1" rows="2" placeholder="e.g. Where would you go to find out if the library is open on a holiday?">Your child wants to go to a weekend story time. Where would you look to find out when it happens?</textarea></div><label>Correct answer(s)</label><div style="margin-bottom:8px"><span class="chip">Story Time for Kids<button data-unmark="1:n_storytime">✕</button></span><span class="chip">Event Calendar<button data-unmark="1:n_calendar">✕</button></span></div><details><summary class="hint" style="cursor:pointer">Choose correct item(s) in the tree</summary><div class="node-picker" style="margin-top:8px"><label><input type="checkbox" data-mark="1:n_books"> Books &amp; Media</label><label><input type="checkbox" data-mark="1:n_catalog">  Search the Catalog</label><label><input type="checkbox" data-mark="1:n_ebooks">  eBooks &amp; Audiobooks</label><label><input type="checkbox" data-mark="1:n_renew">  Renew or Return Items</label><label><input type="checkbox" data-mark="1:n_programs"> Programs &amp; Events</label><label><input type="checkbox" data-mark="1:n_storytime" checked="">  Story Time for Kids</label><label><input type="checkbox" data-mark="1:n_classes">  Adult Classes &amp; Workshops</label><label><input type="checkbox" data-mark="1:n_calendar" checked="">  Event Calendar</label><label><input type="checkbox" data-mark="1:n_account"> Library Card &amp; Account</label><label><input type="checkbox" data-mark="1:n_apply">  Apply for a Card</label><label><input type="checkbox" data-mark="1:n_manage">  Manage Your Account</label><label><input type="checkbox" data-mark="1:n_fines">  Fines &amp; Fees</label><label><input type="checkbox" data-mark="1:n_locations"> Locations &amp; Hours</label><label><input type="checkbox" data-mark="1:n_branches">  Branch Locations</label><label><input type="checkbox" data-mark="1:n_holidayhours">  Holiday Hours</label><label><input type="checkbox" data-mark="1:n_about"> About the Library</label><label><input type="checkbox" data-mark="1:n_mission">  Mission &amp; History</label><label><input type="checkbox" data-mark="1:n_board">  Board Meetings</label><label><input type="checkbox" data-mark="1:n_careers">  Careers</label></div></details><div class="row" style="margin-top:10px"><button class="btn btn-sm btn-danger" data-del-task="1">Delete task</button></div></div><button class="btn" id="add-task-btn">+ Add task</button></div></div><div class="card" style="margin-top:16px;background:var(--accent-soft);border-color:var(--accent)"><span class="eyebrow">Publish your changes</span><p style="margin-bottom:10px">This page is a static file, so saving means downloading the updated file and replacing it in your GitHub repository (or wherever you host it). Participants using the old file won't see your edits until you do this.</p><button class="btn btn-primary" id="save-btn">Download updated site file</button></div><style>@media(max-width:800px){.setup-grid{grid-template-columns:1fr!important}}</style></div></div>
+<script type="application/json" id="study-data">{"study":{"title":"Cedar Grove Library — Website Navigation","intro":"We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.","contactEmail":"abikowski@reingold.com","isExample":true,"endpointUrl":"https://script.google.com/macros/s/AKfycbznxig4KxXQZYiGj2vxBOPBc1QFNhTAftn3YI4dKVbqGk5aK5HcX6JsyEmt-N8tKtfG/exec","sheetUrl":"https://docs.google.com/spreadsheets/d/1Tn-SZyDsf0jvXfWtU9DjK4ieQCi25SuHSeN91_ru3rY/edit?usp=sharing","tree":{"id":"root_home","label":"Home","children":[{"id":"n_books","label":"Books & Media","children":[{"id":"n_catalog","label":"Search the Catalog","children":[]},{"id":"n_ebooks","label":"eBooks & Audiobooks","children":[]},{"id":"n_renew","label":"Renew or Return Items","children":[]}]},{"id":"n_programs","label":"Programs & Events","children":[{"id":"n_storytime","label":"Story Time for Kids","children":[]},{"id":"n_classes","label":"Adult Classes & Workshops","children":[]},{"id":"n_calendar","label":"Event Calendar","children":[]}]},{"id":"n_account","label":"Library Card & Account","children":[{"id":"n_apply","label":"Apply for a Card","children":[]},{"id":"n_manage","label":"Manage Your Account","children":[]},{"id":"n_fines","label":"Fines & Fees","children":[]}]},{"id":"n_locations","label":"Locations & Hours","children":[{"id":"n_branches","label":"Branch Locations","children":[]},{"id":"n_holidayhours","label":"Holiday Hours","children":[]}]},{"id":"n_about","label":"About the Library","children":[{"id":"n_mission","label":"Mission & History","children":[]},{"id":"n_board","label":"Board Meetings","children":[]},{"id":"n_careers","label":"Careers","children":[]}]}]},"tasks":[{"id":"t1","text":"You want to know if the library is open on Thanksgiving.","correctIds":["n_holidayhours"]},{"id":"t2","text":"Your child wants to go to a weekend story time. Where would you look to find out when it happens?","correctIds":["n_storytime","n_calendar"]}]},"results":[]}</script>
+<div id="app"></div>
 <script>
 (function(){
 "use strict";
@@ -238,7 +238,11 @@ body.participant .topbar .tabs{display:none;}
 /* ---------- state ---------- */
 var raw = document.getElementById('study-data').textContent;
 var STATE = JSON.parse(raw);
-// STATE = { study: {title, intro, tree, tasks, adminPass}, results: [] }
+// STATE = { study: {title, intro, tree, tasks, endpointUrl, sheetUrl}, results: [] }
+// Secrets never live in the page. Older versions saved the results key and a
+// passphrase into this public file; discard them so the next save can't carry them.
+delete STATE.study.resultsKey;
+delete STATE.study.adminPass;
 
 function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
 
@@ -268,11 +272,25 @@ function nodeLabel(tree, id){ var n = findNode(tree, id); return n ? n.label : '
 function route(){ return (location.hash || '#test').replace('#',''); }
 window.addEventListener('hashchange', render);
 
-/* ---------- gate (lightweight, not real security) ---------- */
-function isUnlocked(){ return sessionStorage.getItem('wf_unlocked') === '1'; }
-function unlock(pass){
-  if(pass === (STATE.study.adminPass || '')){ sessionStorage.setItem('wf_unlocked','1'); return true; }
-  return false;
+/* ---------- researcher gate ----------
+   The only secret is the results key (RESULTS_KEY in Code.gs). It is typed in by
+   the researcher, checked by the Apps Script itself, and kept in sessionStorage for
+   this browser tab only. It is never written into the published file, so viewing
+   the page source reveals nothing that can read or delete responses. */
+function resultsKey(){ try{ return sessionStorage.getItem('wf_results_key') || ''; }catch(e){ return ''; } }
+function setResultsKey(k){ try{ if(k) sessionStorage.setItem('wf_results_key', k); else sessionStorage.removeItem('wf_results_key'); }catch(e){} }
+function isUnlocked(){
+  // With no results connection yet there is nothing private to protect: the editor
+  // only holds the tree and tasks, which participants already see.
+  if(!STATE.study.endpointUrl) return true;
+  try{ return sessionStorage.getItem('wf_unlocked') === '1' && !!resultsKey(); }catch(e){ return false; }
+}
+// Resolves to 'ok' | 'wrong' | 'unreachable'
+function checkResultsKey(key){
+  return fetch(STATE.study.endpointUrl + '?key=' + encodeURIComponent(key))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ return (d && d.ok) ? 'ok' : (d && d.error === 'unauthorized' ? 'wrong' : 'unreachable'); })
+    .catch(function(){ return 'unreachable'; });
 }
 
 /* ---------- rebuild the whole page as a downloadable static file ---------- */
@@ -287,8 +305,15 @@ function buildFullDocument(){
   clone.querySelectorAll('.topbar, #sr-status').forEach(function(el){ el.remove(); });
   var body = clone.querySelector('body');
   if(body) body.classList.remove('participant');
+  // #app is rebuilt by render() on every load; the researcher screen it holds at
+  // download time must not be baked in (its form fields carry values).
+  var appEl = clone.querySelector('#app');
+  if(appEl) appEl.innerHTML = '';
+  var data = JSON.parse(JSON.stringify(STATE));
+  delete data.study.resultsKey;
+  delete data.study.adminPass;
   var dataEl = clone.querySelector('#study-data');
-  dataEl.textContent = JSON.stringify(STATE).replace(/</g,'\\u003c');
+  dataEl.textContent = JSON.stringify(data).replace(/</g,'\\u003c');
   return '<!doctype html>\n' + clone.outerHTML;
 }
 function downloadUpdatedSite(){
@@ -622,16 +647,32 @@ function renderGate(root, onOk, label){
     '<div class="wrap"><div class="gate card">' +
       '<span class="eyebrow">Researcher tools</span>' +
       '<h2 style="font-size:1.3rem">' + label + '</h2>' +
-      '<p>This area is for the person running the study. Enter the researcher passphrase to continue.</p>' +
-      '<div class="field"><label>Passphrase</label><input type="password" id="pass-input"></div>' +
-      '<button class="btn btn-primary" id="gate-btn">Continue</button>' +
-      '<p class="hint" id="gate-err" style="color:var(--danger)"></p>' +
+      '<p>This area is for the people running the study. Enter the results key (the RESULTS_KEY value in your Apps Script) to continue. It stays in this browser tab only and is never saved into the published page.</p>' +
+      '<div class="field"><label for="pass-input">Results key</label><input type="password" id="pass-input" autocomplete="current-password"></div>' +
+      '<button type="button" class="btn btn-primary" id="gate-btn">Continue</button>' +
+      '<p class="hint" id="gate-err" role="alert" style="color:var(--danger)"></p>' +
     '</div></div>';
-  document.getElementById('gate-btn').onclick = function(){
-    if(unlock(document.getElementById('pass-input').value)) onOk();
-    else document.getElementById('gate-err').textContent = 'That passphrase is not correct.';
+  var btn = document.getElementById('gate-btn');
+  var err = document.getElementById('gate-err');
+  btn.onclick = function(){
+    var key = document.getElementById('pass-input').value.trim();
+    if(!key){ err.textContent = 'Enter the results key.'; return; }
+    btn.disabled = true; err.textContent = ''; btn.textContent = 'Checking\u2026';
+    checkResultsKey(key).then(function(res){
+      btn.disabled = false; btn.textContent = 'Continue';
+      if(res === 'ok'){
+        setResultsKey(key);
+        try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){}
+        onOk();
+      } else if(res === 'wrong'){
+        err.textContent = 'That key doesn\u2019t match RESULTS_KEY in your Apps Script.';
+      } else {
+        err.textContent = 'Couldn\u2019t reach your Apps Script to check the key. Check your connection and try again.';
+      }
+    });
   };
-  document.getElementById('pass-input').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('gate-btn').click(); });
+  document.getElementById('pass-input').addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
+  document.getElementById('pass-input').focus();
 }
 
 function esc(str){
@@ -699,7 +740,7 @@ function renderSetup(root){
         '<summary><span class="eyebrow">Results connection</span></summary>' +
         '<p style="margin:10px 0 10px">Paste in the Google Apps Script Web app URL (see the setup guide) so each finished session saves straight to your Google Sheet.</p>' +
         '<div class="field"><label>Results endpoint (Apps Script web app URL)</label><input type="text" id="f-endpoint" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(s.endpointUrl||'')+'"></div>' +
-        '<div class="field"><label>Results key (must match RESULTS_KEY in the script — used to view results here)</label><input type="text" id="f-key" value="'+esc(s.resultsKey||'')+'"></div>' +
+        '<div class="field"><label for="f-key">Results key (must match RESULTS_KEY in the script)</label><input type="password" id="f-key" autocomplete="off" value="'+esc(resultsKey())+'"><div class="hint">Kept in this browser tab only. It is never saved into the published page, so you\u2019ll enter it again in a new tab.</div></div>' +
         '<div class="field"><label>Link to the Google Sheet itself (optional, for "open the sheet" button)</label><input type="text" id="f-sheet" placeholder="https://docs.google.com/spreadsheets/..." value="'+esc(s.sheetUrl||'')+'"></div>' +
         '<div class="row"><button class="btn" id="test-endpoint-btn">Test connection</button><span class="hint" id="endpoint-test-hint"></span></div>' +
       '</details>' +
@@ -710,7 +751,6 @@ function renderSetup(root){
           '<div class="field"><label>Title</label><input type="text" id="f-title" value="'+esc(s.title)+'"></div>' +
           '<div class="field"><label>Introduction shown to participants</label><textarea id="f-intro" rows="4" style="font-family:inherit">'+esc(s.intro)+'</textarea></div>' +
           '<div class="field"><label>Your contact email (used in the "email results" link)</label><input type="text" id="f-email" value="'+esc(s.contactEmail||'')+'"></div>' +
-          '<div class="field"><label>Researcher passphrase (protects this tab and Results)</label><input type="text" id="f-pass" value="'+esc(s.adminPass||'')+'"></div>' +
 
           '<div class="divider"></div>' +
           '<span class="eyebrow">Navigation tree</span>' +
@@ -800,9 +840,8 @@ function renderSetup(root){
   document.getElementById('f-title').addEventListener('input', function(e){ s.title = e.target.value; });
   document.getElementById('f-intro').addEventListener('input', function(e){ s.intro = e.target.value; });
   document.getElementById('f-email').addEventListener('input', function(e){ s.contactEmail = e.target.value; });
-  document.getElementById('f-pass').addEventListener('input', function(e){ s.adminPass = e.target.value; });
   document.getElementById('f-endpoint').addEventListener('input', function(e){ s.endpointUrl = e.target.value.trim(); });
-  document.getElementById('f-key').addEventListener('input', function(e){ s.resultsKey = e.target.value.trim(); });
+  document.getElementById('f-key').addEventListener('input', function(e){ setResultsKey(e.target.value.trim()); });
   document.getElementById('f-sheet').addEventListener('input', function(e){ s.sheetUrl = e.target.value.trim(); });
 
   document.getElementById('test-endpoint-btn').onclick = async function(){
@@ -810,9 +849,9 @@ function renderSetup(root){
     if(!s.endpointUrl){ hint.textContent = 'Add a results endpoint URL first.'; return; }
     hint.textContent = 'Testing\u2026';
     try{
-      var resp = await fetch(s.endpointUrl + '?key=' + encodeURIComponent(s.resultsKey||''));
+      var resp = await fetch(s.endpointUrl + '?key=' + encodeURIComponent(resultsKey()));
       var data = await resp.json();
-      if(data && data.ok){ hint.textContent = '\u2713 Connected — found ' + (data.rows?data.rows.length:0) + ' saved response(s).'; }
+      if(data && data.ok){ try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){} hint.textContent = '\u2713 Connected — found ' + (data.rows?data.rows.length:0) + ' saved response(s).'; }
       else if(data && data.error === 'unauthorized'){ hint.textContent = 'Reached the script, but the results key doesn\'t match RESULTS_KEY in Code.gs.'; }
       else { hint.textContent = 'Reached the script but got an unexpected reply.'; }
     }catch(e){
@@ -1449,13 +1488,13 @@ function renderResults(root){
 
   var body = document.getElementById('results-body');
 
-  fetch(s.endpointUrl + '?key=' + encodeURIComponent(s.resultsKey||''))
+  fetch(s.endpointUrl + '?key=' + encodeURIComponent(resultsKey()))
     .then(function(r){ return r.json(); })
     .then(function(data){
       if(!data || !data.ok){
         body.innerHTML = '<div class="banner warn"><span>⚠️</span><span>' +
           (data && data.error === 'unauthorized'
-            ? 'The results key in Researcher tools doesn’t match RESULTS_KEY in your Apps Script. Fix it there, or open the Sheet directly.'
+            ? 'The results key for this tab doesn’t match RESULTS_KEY in your Apps Script. Re-enter it under Results connection in Researcher tools.'
             : 'Could not read results from the endpoint. The Google Sheet is still the source of truth — open it directly.') +
           '</span></div>';
         return;
@@ -1528,7 +1567,7 @@ function renderResultsBody(body, rows){
       var sid = btn.getAttribute('data-delete-session');
       if(!window.confirm('Delete all responses for session '+sid+'? This cannot be undone.')) return;
       btn.disabled = true; btn.textContent = 'Deleting…';
-      deleteSessionRows(s.endpointUrl, s.resultsKey, sid, function(ok){
+      deleteSessionRows(s.endpointUrl, resultsKey(), sid, function(ok){
         if(ok){ toast('Deleted.'); renderResults(document.getElementById('app')); }
         else { toast('Could not delete — check your connection and results key.'); btn.disabled = false; btn.textContent = 'Delete'; }
       });
