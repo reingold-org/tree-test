@@ -406,11 +406,117 @@ select{max-width:100%;min-width:0;}
 
 .brand{cursor:default;}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;}}
+/* setup */
+.su-wrap{padding-bottom:110px;}
+.su-busy{color:var(--ink-dim);font-size:.9rem;}
+.su-back{display:inline-block;font-size:.84rem;font-weight:600;color:var(--accent-strong);text-decoration:none;margin-bottom:10px;}
+.su-back:hover{text-decoration:underline;}
+.su-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:14px;}
+.su-h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;}
+.su-h1 .badge{font-family:"IBM Plex Sans",sans-serif;font-size:.74rem;}
+.su-h2{font-size:1.1rem;margin:22px 0 8px;}
+.su-card .su-h2:first-child,.su-card > .su-tree-head .su-h2{margin-top:0;}
+.su-lede{margin:6px 0 0;color:var(--ink-dim);font-size:.92rem;max-width:62ch;}
+.su-note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:.88rem;border:1px solid;}
+.su-note > span:first-child{flex:1 1 280px;}
+.su-note-ok{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 35%,transparent);color:var(--ink);}
+.su-note-warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--ink);}
+.su-note-error{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 40%,transparent);color:var(--ink);}
+.su-x{border:none;background:none;font-size:1.2rem;line-height:1;cursor:pointer;color:var(--ink-dim);padding:2px 6px;border-radius:6px;}
+.su-x:hover{background:var(--surface-2);}
+.su-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;}
+.su-test{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);}
+.su-test:hover{border-color:var(--accent);}
+.su-test:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.su-test-name{font-weight:600;font-size:.98rem;}
+.su-test-meta{font-size:.8rem;color:var(--ink-dim);overflow-wrap:anywhere;}
+.su-test-nums{font-size:.78rem;color:var(--ink-faint);font-family:"IBM Plex Mono",monospace;}
+.su-new{margin-bottom:18px;}
+.su-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;}
+@media(max-width:640px){.su-grid2{grid-template-columns:minmax(0,1fr);}}
+.su-tabs{margin-top:4px;}
+.su-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--warn);color:#fff;font-size:.68rem;font-weight:700;margin-left:4px;}
+.su-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+@media(max-width:820px){.su-cols{grid-template-columns:minmax(0,1fr);}}
+.su-card{padding:20px 22px;}
+.su-card + .su-card{margin-top:0;}
+.su-panel > .su-card + .su-card,.su-panel > .su-note + .su-card{margin-top:16px;}
+.su-panel input[type=text],.su-panel select,.su-panel textarea,.su-new input[type=text],.su-new select{border-color:var(--control-border);font-size:16px;}
+.su-prose{font-family:"IBM Plex Sans",sans-serif!important;font-size:15px!important;line-height:1.5;min-height:0;}
+.su-pubstate{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink-dim);margin:0 0 12px;}
+.su-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ink-faint);}
+.su-dot-ok{background:var(--success);}
+.su-dot-bad{background:var(--danger);}
+.su-dot-busy{background:var(--warn);animation:supulse 1.2s ease-in-out infinite;}
+@keyframes supulse{50%{opacity:.35;}}
+@media (prefers-reduced-motion: reduce){.su-dot-busy{animation:none;}}
+.su-checks{list-style:none;margin:0;padding:0;}
+.su-checks li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.9rem;}
+.su-checks li:last-child{border-bottom:none;}
+.su-tick{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex:none;border:1.5px solid var(--control-border);}
+.su-checks li.ok .su-tick{background:var(--success);border-color:var(--success);color:#fff;}
+.su-checks li.todo{color:var(--ink);}
+.su-linkbtn{border:none;background:none;padding:0;font:inherit;color:var(--accent-strong);text-decoration:underline;cursor:pointer;}
+.su-probs{margin-top:10px;font-size:.84rem;}
+.su-probs summary{cursor:pointer;color:var(--warn);font-weight:600;}
+.su-probs ul{margin:6px 0 0;padding-left:20px;color:var(--ink-dim);}
+.su-link{padding:10px 0;border-bottom:1px solid var(--border);}
+.su-link-label{font-size:.8rem;font-weight:600;color:var(--ink-dim);margin-bottom:4px;}
+.su-link-row{display:flex;gap:8px;align-items:center;}
+.su-link-url{font-size:.8rem;overflow-wrap:anywhere;flex:1;min-width:0;}
+.su-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;font-size:.78rem;color:var(--ink-dim);}
+.su-stats b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.4rem;color:var(--ink);}
+@media(max-width:480px){.su-stats{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.su-tree-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.su-tree{list-style:none;margin:0;padding:0;}
+.su-tree .su-tree{margin-left:22px;border-left:1px dashed var(--control-border);padding-left:8px;}
+.su-node-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 0;}
+.su-node-input{flex:1 1 220px;max-width:420px;padding:6px 9px!important;font-size:.92rem!important;}
+.su-node-tools{display:inline-flex;gap:2px;margin-left:auto;}
+.su-ib{width:30px;height:30px;border:1px solid var(--border);background:var(--surface);border-radius:7px;cursor:pointer;color:var(--ink-dim);font-size:.85rem;line-height:1;}
+.su-ib:hover:not(:disabled){border-color:var(--control-border);color:var(--ink);}
+.su-ib:disabled{opacity:.35;cursor:default;}
+.su-ib:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.su-ib-del:hover:not(:disabled){color:var(--danger);border-color:var(--danger);}
+.su-warn-chip{font-size:.7rem;font-weight:700;color:var(--warn);}
+.su-inline-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.86rem;background:var(--danger-soft);border-radius:8px;padding:8px 10px;margin:4px 0 6px;}
+.su-outline{font-family:"IBM Plex Mono",monospace!important;font-size:14px!important;line-height:1.55;}
+.su-treecard > .btn{margin-top:10px;}
+.su-task-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.su-num{font-size:.78rem;font-weight:700;color:var(--ink-dim);}
+.su-tasks .su-card + .su-card{margin-top:12px;}
+.su-tasks{margin-bottom:14px;}
+.su-answers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;}
+.su-answers-label{font-size:.78rem;font-weight:600;color:var(--ink-dim);margin-right:4px;}
+.su-answers .chip{margin:0;}
+.su-chip-bad{background:var(--warn-soft)!important;color:var(--ink)!important;}
+.su-picker{margin-top:12px;border:1px solid var(--control-border);border-radius:10px;padding:12px 14px;background:var(--surface-2);max-height:420px;overflow:auto;}
+.su-picker-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:.84rem;color:var(--ink-dim);margin-bottom:8px;position:sticky;top:-12px;background:var(--surface-2);padding:4px 0;}
+.su-pick{list-style:none;margin:0;padding:0;}
+.su-pick .su-pick{margin-left:18px;}
+.su-pick li{padding:2px 0;}
+.su-pick-sec{display:block;font-size:.84rem;font-weight:600;color:var(--ink-dim);padding:3px 0;}
+.su-pick-page{border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:4px 10px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--ink);min-height:30px;}
+.su-pick-page:hover{border-color:var(--accent);}
+.su-pick-page[aria-pressed="true"]{background:var(--success-soft);border-color:var(--success);color:var(--ink);font-weight:600;}
+.su-pick-page:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.su-pick-util{font-size:.74rem;font-weight:700;color:var(--ink-faint);margin:10px 0 4px;}
+.su-qsec + .su-qsec{margin-top:8px;}
+.su-qsec .su-q{margin:12px 0;}
+.su-so{border:none;padding:0;margin:0;}
+.su-so legend{font-size:.8rem;font-weight:600;color:var(--ink-dim);margin-bottom:6px;}
+.su-check{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:400;color:var(--ink);margin-bottom:4px;}
+.su-check input{width:18px;height:18px;accent-color:var(--danger);}
+.su-savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;
+  padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -6px 20px -10px rgba(0,0,0,.25);}
+.su-savebar > span{margin-right:auto;font-size:.88rem;font-weight:600;color:var(--warn);}
+.su-preview-bar{position:relative;z-index:40;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px max(16px,4vw);background:var(--warn-soft);border-bottom:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:.88rem;}
+.su-quote{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;}
 </style>
 
 </head>
 <body class="shell">
-<script type="application/json" id="site-config">{"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflILgYD9iMNlX323/wtr0wU2MmGqjuSWE4","airtableBaseId":"appIT5nBvbDXS8Qzj","sessionsTableId":"tbllB9ejvuV3RnGCP","tasksTableId":"tbl5DuZiZ9nv7Yv8a","testsTableId":"tblGueFjb2sIQUIB4","defaultTest":"demo"}</script>
+<script type="application/json" id="site-config">{"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflILgYD9iMNlX323/wtr0wU2MmGqjuSWE4","airtableBaseId":"appIT5nBvbDXS8Qzj","sessionsTableId":"tbllB9ejvuV3RnGCP","tasksTableId":"tbl5DuZiZ9nv7Yv8a","testsTableId":"tblGueFjb2sIQUIB4","screenerTableId":"tblzTTrs13RCEzCJq","invitesTableId":"tblkA0T2iJHifghoL","defaultTest":"demo"}</script>
 <div id="app"></div>
 <script>
 (function(){
@@ -1014,6 +1120,7 @@ function recordAnswer(destId, skipped){
 
 function renderTestDone(){
   var root = document.getElementById('app');
+  if(PREVIEW && route() === 'preview') return renderPreviewDone(root);
   var s = STATE.study;
 
   var resultRecord = {
@@ -1199,12 +1306,12 @@ function attemptSubmit(root, endpointUrl, resultRecord, attempt){
   setTimeout(succeed, 8000);
 }
 /* ================= SETUP (admin) ================= */
-function renderGate(root, onOk, label){
+function renderGate(root, onOk, label, area){
   root.innerHTML =
     '<div class="wrap"><div class="gate card">' +
-      '<span class="eyebrow">Results</span>' +
+      '<span class="eyebrow">' + (area === 'setup' ? 'Setup' : 'Results') + '</span>' +
       '<h2 style="font-size:1.3rem">' + label + '</h2>' +
-      '<p>This area is for the people running the study. Enter your Airtable personal access token to see the results for <strong>' + esc(STATE.study.title) + '</strong>. It stays in this browser tab only and is never saved anywhere else.</p>' +
+      '<p>This area is for the people running the study. Enter your Airtable personal access token to ' + (area === 'setup' ? 'create and edit tree tests' : 'see the results for <strong>' + esc(STATE.study.title) + '</strong>') + '. It stays in this browser tab only and is never saved anywhere else.</p>' +
       '<div class="field"><label for="pass-input">Airtable personal access token</label><input type="password" id="pass-input" autocomplete="off"><div class="hint">No token yet? Create one at <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> with the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to the Wayfinder Tree Test Results base.</div></div>' +
       '<button type="button" class="btn btn-primary" id="gate-btn">Continue</button>' +
       '<p class="hint" id="gate-err" role="alert" style="color:var(--danger)"></p>' +
@@ -1230,6 +1337,941 @@ function renderGate(root, onOk, label){
   document.getElementById('pass-input').addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
   document.getElementById('pass-input').focus();
 }
+
+/* ================= SETUP: create and edit tests here, saved to Airtable =================
+   Everything still lives in Airtable (Tests, Tasks, Screener, Invites); this page is a nicer way to
+   edit it. It reads and writes with the researcher's own token, like Results. Nothing about a test is
+   ever written into this file. Participants load a published copy (tests/<slug>.json, no correct
+   answers), which the publish step builds from Airtable. */
+
+var SETUP_T = {
+  tests: CONFIG.testsTableId, tasks: CONFIG.tasksTableId,
+  screener: CONFIG.screenerTableId || 'tblzTTrs13RCEzCJq', invites: CONFIG.invitesTableId || 'tblkA0T2iJHifghoL'
+};
+var SETUP_SITE = location.origin + location.pathname;
+var SETUP_GITHUB_ACTION = 'https://github.com/reingold-org/tree-test/actions/workflows/publish-tests.yml';
+var SETUP_DEFAULT_INTRO = 'Thank you for taking the time to help us today. We are working to improve how information is organized on our website, and your feedback is very valuable.\n\nYou will be asked to find specific information by choosing from a list of menu options. Please pick the option you think best completes each task. There are no right or wrong answers. We want to understand how you naturally look for information.\n\nYour responses are confidential and will only be used for research.';
+
+var SETUP = {
+  list: null, listErr: '', newForm: null,
+  d: null,          // the open test, as an editable draft
+  saved: '',        // the draft as last loaded/saved, to spot unsaved changes
+  loaded: null,     // Airtable fields as loaded, to spot someone else's edits
+  tab: 'overview', busy: '', note: null, picker: null, textMode: {}, confirm: null, leaving: null
+};
+var setupSeq = 0;
+function setupKey(){ return 'k' + (++setupSeq); }
+
+/* ---------- small helpers ---------- */
+function setupStr(v){ return v == null ? '' : String(v); }
+function setupLines(v){ return setupStr(v).split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean); }
+function setupSelectName(v){ return v && typeof v === 'object' ? (v.name || '') : setupStr(v); }
+function setupSlugify(s){ return setupStr(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48); }
+function setupSlugOk(s){ return /^[a-z0-9][a-z0-9-]{0,63}$/.test(s); }
+function setupJson(method, table, body){
+  return airtableFetch(table, '', { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok){ var e = new Error((j.error && (j.error.message || j.error.type)) || 'http'); e.status = r.status; e.type = j.error && j.error.type; throw e; } return j; }); });
+}
+function setupChunks(list, n){ var out = []; for(var i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; }
+function setupWrite(method, table, records){
+  return Promise.all(setupChunks(records, 10).map(function(batch){ return setupJson(method, table, { records: batch, typecast: true }); }))
+    .then(function(res){ return res.reduce(function(all, r){ return all.concat(r.records || []); }, []); });
+}
+function setupDelete(table, ids){
+  return Promise.all(setupChunks(ids, 10).map(function(batch){
+    return airtableFetch(table, batch.map(function(id){ return 'records[]=' + encodeURIComponent(id); }).join('&'), { method: 'DELETE' })
+      .then(function(r){ if(!r.ok){ var e = new Error('delete'); e.status = r.status; throw e; } });
+  }));
+}
+function setupFetchIds(table, ids){
+  if(!ids || !ids.length) return Promise.resolve([]);
+  return Promise.all(setupChunks(ids, 25).map(function(batch){
+    return fetchAllRecords(table, 'OR(' + batch.map(function(id){ return 'RECORD_ID()=' + airtableString(id); }).join(',') + ')');
+  })).then(function(parts){ return parts.reduce(function(a, b){ return a.concat(b); }, []); });
+}
+function setupErrText(err){
+  if(err && err.status) return airtableErrorText(err.status) + (err.message && err.message !== 'http' ? ' (' + err.message + ')' : '');
+  return 'Couldn’t reach Airtable. Check your connection and try again.';
+}
+
+/* ---------- sitemap: outline text <-> editable nodes ---------- */
+function setupParseOutline(text){
+  var root = { k: 'root', label: 'Home', children: [] }, stack = [{ node: root, depth: -1 }];
+  setupStr(text).split(/\r?\n/).forEach(function(raw){
+    if(!raw.trim()) return;
+    var depth = Math.floor(raw.replace(/\t/g, '  ').match(/^ */)[0].length / 2);
+    var label = raw.trim().replace(/^[-*•]\s+/, '');
+    while(stack.length > 1 && stack[stack.length - 1].depth >= depth) stack.pop();
+    var node = { k: setupKey(), label: label, children: [] };
+    stack[stack.length - 1].node.children.push(node);
+    stack.push({ node: node, depth: Math.min(depth, stack[stack.length - 1].depth + 1) });
+  });
+  return root.children;
+}
+function setupOutline(nodes){
+  var out = [];
+  (function walk(list, depth){ list.forEach(function(n){ out.push(new Array(depth + 1).join('  ') + n.label.trim()); walk(n.children, depth + 1); }); })(nodes, 0);
+  return out.join('\n');
+}
+// Every node with its path, for answers and checks. Utility links come after the main tree.
+function setupAllNodes(d){
+  var out = [];
+  function walk(list, labels, util, parentList){
+    list.forEach(function(n, i){
+      var p = labels.concat([n.label.trim()]);
+      out.push({ node: n, path: p.join(' > '), util: util, list: list, index: i, depth: labels.length });
+      walk(n.children, p, util, list);
+    });
+  }
+  walk(d.tree, [], false); walk(d.utility, [], true);
+  return out;
+}
+function setupFindKey(d, k){ return setupAllNodes(d).filter(function(x){ return x.node.k === k; })[0] || null; }
+function setupPathKey(d, line){
+  var norm = setupStr(line).split(/\s*[>›]\s*/).map(function(x){ return x.trim().replace(/\s+/g, ' ').toLowerCase(); }).filter(Boolean);
+  if(norm.length && norm[0] === 'home') norm.shift();
+  var want = norm.join(' > ');
+  var hit = setupAllNodes(d).filter(function(x){ return x.path.toLowerCase() === want; })[0];
+  return hit ? hit.node.k : null;
+}
+function setupParentList(d, k){
+  var found = null;
+  (function walk(list, parent){ list.forEach(function(n){ if(found) return; if(n.k === k){ found = { list: list, parent: parent }; return; } walk(n.children, n); }); })(d.tree, null);
+  if(!found) (function walk(list, parent){ list.forEach(function(n){ if(found) return; if(n.k === k){ found = { list: list, parent: parent }; return; } walk(n.children, n); }); })(d.utility, null);
+  return found;
+}
+
+/* ---------- loading ---------- */
+function setupLoadList(){
+  SETUP.listErr = '';
+  return fetchAllRecords(SETUP_T.tests).then(function(recs){
+    SETUP.list = recs.map(function(r){
+      var f = r.fields || {};
+      return { id: r.id, name: f['Name'] || '(untitled test)', slug: setupStr(f['Slug']).trim(), status: setupSelectName(f['Status']) || 'Draft',
+        client: f['Client'] || '', responses: f['Responses'] || 0, tasks: (f['Tasks'] || []).length };
+    }).sort(function(a, b){ return a.name.localeCompare(b.name); });
+  }).catch(function(err){ SETUP.list = []; SETUP.listErr = setupErrText(err); });
+}
+
+function setupDraftFrom(rec, tasks, qs, invites){
+  var f = rec.fields || {};
+  var d = {
+    id: rec.id, name: setupStr(f['Name']), slug: setupStr(f['Slug']).trim(), status: setupSelectName(f['Status']) || 'Draft',
+    client: setupStr(f['Client']), title: setupStr(f['Participant title']), intro: setupStr(f['Intro']),
+    thankYou: setupStr(f['Thank-you message']), screenOut: setupStr(f['Screen-out message']), notes: setupStr(f['Notes']),
+    repeat: setupSelectName(f['Repeat protection']) || 'Open link', panelParam: setupStr(f['Panel ID parameter']),
+    testUrl: setupStr(f['Test URL']), adminUrl: setupStr(f['Admin URL']), responses: f['Responses'] || 0,
+    lastPublished: setupStr(f['Last published']), publishState: setupStr(f['Publish status']),
+    tree: setupParseOutline(f['Tree']), utility: setupParseOutline(f['Utility links']),
+    tasks: [], questions: [], invites: [], gone: { tasks: [], questions: [], invites: [] }
+  };
+  tasks.sort(function(a, b){ return (a.fields['Order'] || 1e9) - (b.fields['Order'] || 1e9); }).forEach(function(t){
+    var lines = setupLines(t.fields['Correct answers']);
+    var keys = [], missing = [];
+    lines.forEach(function(l){ var k = setupPathKey(d, l); if(k) keys.push(k); else missing.push(l); });
+    d.tasks.push({ rec: t.id, text: setupStr(t.fields['Task']), answers: keys, missing: missing });
+  });
+  qs.sort(function(a, b){ return (a.fields['Order'] || 1e9) - (b.fields['Order'] || 1e9); }).forEach(function(q){
+    var f2 = q.fields || {};
+    var screenOut = setupLines(f2['Screen out']);
+    d.questions.push({ rec: q.id, text: setupStr(f2['Question']), type: setupSelectName(f2['Answer type']) || 'Pick one',
+      section: setupSelectName(f2['Section']) || (screenOut.length ? 'Qualifying' : 'About you'),
+      options: setupLines(f2['Options']), screenOut: screenOut });
+  });
+  invites.forEach(function(v){ d.invites.push({ rec: v.id, invitee: setupStr(v.fields['Invitee']), link: setupStr(v.fields['Invite link']), used: v.fields['Times used'] || 0 }); });
+  return d;
+}
+// The draft in the shape Airtable stores it, so two drafts compare equal when Airtable would see no change.
+function setupSnapshot(d){
+  var keyPath = {};
+  setupAllNodes(d).forEach(function(x){ keyPath[x.node.k] = x.path; });
+  return JSON.stringify({
+    t: [d.name, d.slug, d.status, d.client, d.title, d.intro, d.thankYou, d.screenOut, d.notes, d.repeat, d.panelParam, setupOutline(d.tree), setupOutline(d.utility)],
+    tasks: d.tasks.map(function(t){ return [t.rec, t.text, t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n')]; }),
+    qs: d.questions.map(function(q){ return [q.rec, q.text, q.type, q.section, q.options.join('\n'), q.screenOut.join('\n')]; }),
+    inv: d.invites.map(function(v){ return [v.rec, v.invitee]; })
+  });
+}
+function setupDirty(){ return SETUP.d && setupSnapshot(SETUP.d) !== SETUP.saved; }
+
+function setupOpen(slugOrId){
+  SETUP.busy = 'Loading the test…'; SETUP.note = null; SETUP.picker = null; SETUP.confirm = null; setupRender();
+  var formula = 'OR({Slug}=' + airtableString(slugOrId) + ',RECORD_ID()=' + airtableString(slugOrId) + ')';
+  return fetchAllRecords(SETUP_T.tests, formula).then(function(recs){
+    var rec = recs[0];
+    if(!rec) throw Object.assign(new Error('That test isn’t in Airtable.'), { notFound: true });
+    var f = rec.fields || {};
+    return Promise.all([setupFetchIds(SETUP_T.tasks, f['Tasks']), setupFetchIds(SETUP_T.screener, f['Screener']), setupFetchIds(SETUP_T.invites, f['Invites'])])
+      .then(function(parts){
+        SETUP.d = setupDraftFrom(rec, parts[0], parts[1], parts[2]);
+        SETUP.saved = setupSnapshot(SETUP.d);
+        SETUP.loaded = JSON.stringify(setupManagedFields(f));
+        SETUP.busy = '';
+        if(!SETUP.tab) SETUP.tab = 'overview';
+      });
+  }).catch(function(err){ SETUP.busy = ''; SETUP.d = null; SETUP.note = { kind: 'error', text: err.notFound ? err.message : setupErrText(err) }; })
+    .then(setupRender);
+}
+function setupManagedFields(f){
+  return ['Name', 'Slug', 'Status', 'Client', 'Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Notes', 'Repeat protection', 'Panel ID parameter', 'Tree', 'Utility links']
+    .map(function(k){ return setupSelectName(f[k]); }).concat([(f['Tasks'] || []).slice().sort().join(','), (f['Screener'] || []).slice().sort().join(',')]);
+}
+
+/* ---------- checks ---------- */
+function setupProblems(d){
+  var blocking = [], launch = [];
+  var nodes = setupAllNodes(d);
+  if(!d.name.trim()) blocking.push({ tab: 'details', text: 'The test needs a name.' });
+  if(!setupSlugOk(d.slug)) blocking.push({ tab: 'details', text: 'The link ID can only use lowercase letters, numbers and dashes.' });
+  else if((SETUP.list || []).some(function(t){ return t.id !== d.id && t.slug === d.slug; })) blocking.push({ tab: 'details', text: 'Another test already uses the link ID “' + d.slug + '”.' });
+  nodes.forEach(function(x){
+    var l = x.node.label.trim();
+    if(!l) blocking.push({ tab: 'sitemap', text: 'A sitemap item has no name.' });
+    else if(/[>›]/.test(l)) blocking.push({ tab: 'sitemap', text: '“' + l + '” can’t contain > or ›.' });
+  });
+  nodes.forEach(function(x){
+    var dupes = x.list.filter(function(n){ return n.label.trim().toLowerCase() === x.node.label.trim().toLowerCase(); });
+    if(dupes.length > 1 && dupes[0] === x.node) blocking.push({ tab: 'sitemap', text: '“' + x.path + '” appears twice at the same level.' });
+  });
+  var topNames = d.tree.map(function(n){ return n.label.trim().toLowerCase(); });
+  d.utility.forEach(function(n){ if(topNames.indexOf(n.label.trim().toLowerCase()) !== -1) blocking.push({ tab: 'sitemap', text: '“' + n.label + '” is both a menu item and a utility link.' }); });
+
+  if(!d.title.trim()) launch.push({ tab: 'details', text: 'Add the title participants see.' });
+  if(!d.intro.trim()) launch.push({ tab: 'details', text: 'Add the intro participants read first.' });
+  if(!d.tree.length) launch.push({ tab: 'sitemap', text: 'Add the sitemap.' });
+  if(!d.tasks.length) launch.push({ tab: 'tasks', text: 'Add at least one task.' });
+  d.tasks.forEach(function(t, i){
+    var n = 'Task ' + (i + 1);
+    if(!t.text.trim()) launch.push({ tab: 'tasks', text: n + ' has no wording.' });
+    if(!t.answers.length) launch.push({ tab: 'tasks', text: n + ' has no correct answer.' });
+    t.answers.forEach(function(k){ var x = setupFindKey(d, k); if(x && x.node.children.length) launch.push({ tab: 'tasks', text: n + '’s answer “' + x.node.label + '” is a section. Pick a page under it.' }); });
+    if(t.missing.length) launch.push({ tab: 'tasks', text: n + ' has an answer that isn’t in the sitemap any more.' });
+  });
+  d.questions.forEach(function(q, i){
+    var n = 'Question ' + (i + 1);
+    if(!q.text.trim()) launch.push({ tab: 'questions', text: n + ' has no wording.' });
+    if(q.type !== 'Short answer' && q.options.length < 2) launch.push({ tab: 'questions', text: n + ' needs at least two options.' });
+    if(q.section === 'Qualifying' && q.type === 'Short answer') launch.push({ tab: 'questions', text: n + ' is a short answer, which can’t qualify anyone.' });
+    if(q.section === 'Qualifying' && q.options.length && q.screenOut.length === q.options.length) launch.push({ tab: 'questions', text: n + ' screens out every answer.' });
+  });
+  if(d.repeat === 'Panel ID' && !d.panelParam.trim()) launch.push({ tab: 'details', repeat: true, text: 'Panel ID needs the name of the panel’s URL parameter.' });
+  if(d.repeat === 'Invite tokens' && !d.invites.length) launch.push({ tab: 'invites', repeat: true, text: 'Add at least one invite.' });
+  return { blocking: blocking, launch: launch };
+}
+function setupAnswerUse(d){
+  var use = {};
+  d.tasks.forEach(function(t, i){ t.answers.forEach(function(k){ (use[k] = use[k] || []).push(i + 1); }); });
+  return use;
+}
+
+/* ---------- saving ---------- */
+function setupSave(){
+  var d = SETUP.d, probs = setupProblems(d);
+  if(probs.blocking.length){ SETUP.note = { kind: 'error', text: 'Fix these first: ' + probs.blocking.map(function(p){ return p.text; }).join(' ') }; setupRender(); return Promise.resolve(false); }
+  SETUP.busy = 'Saving…'; SETUP.note = null; setupRender();
+  var keyPath = {};
+  setupAllNodes(d).forEach(function(x){ keyPath[x.node.k] = x.path; });
+  return fetchAllRecords(SETUP_T.tests, 'RECORD_ID()=' + airtableString(d.id))
+    .then(function(recs){
+      var rec = recs[0] || {};
+      if(JSON.stringify(setupManagedFields(rec.fields || {})) !== SETUP.loaded){
+        var e = new Error('changed'); e.changed = true; throw e;
+      }
+      var testFields = {
+        'Name': d.name.trim(), 'Slug': d.slug, 'Status': d.status, 'Client': d.client, 'Participant title': d.title.trim(),
+        'Intro': d.intro, 'Thank-you message': d.thankYou, 'Screen-out message': d.screenOut, 'Notes': d.notes,
+        'Repeat protection': d.repeat, 'Panel ID parameter': d.panelParam.trim(),
+        'Tree': setupOutline(d.tree), 'Utility links': setupOutline(d.utility)
+      };
+      var taskRows = d.tasks.map(function(t, i){
+        return { rec: t.rec, fields: { 'Task': t.text.trim(), 'Order': i + 1, 'Correct answers': t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n'), 'Test': [d.id] } };
+      });
+      var order = { 'Qualifying': 0, 'About you': 1, 'After the tasks': 2 };
+      var qRows = d.questions.slice().sort(function(a, b){ return order[a.section] - order[b.section]; }).map(function(q, i){
+        return { rec: q.rec, fields: { 'Question': q.text.trim(), 'Order': i + 1, 'Section': q.section, 'Answer type': q.type,
+          'Options': q.type === 'Short answer' ? '' : q.options.join('\n'), 'Screen out': q.section === 'Qualifying' ? q.screenOut.join('\n') : '', 'Test': [d.id] } };
+      });
+      var newInv = d.invites.filter(function(v){ return !v.rec; }).map(function(v){ return { fields: { 'Invitee': v.invitee, 'Test': [d.id] } }; });
+      function split(rows){ return { upd: rows.filter(function(r){ return r.rec; }).map(function(r){ return { id: r.rec, fields: r.fields }; }), add: rows.filter(function(r){ return !r.rec; }).map(function(r){ return { fields: r.fields }; }) }; }
+      var ts = split(taskRows), qs = split(qRows);
+      return setupWrite('PATCH', SETUP_T.tests, [{ id: d.id, fields: testFields }])
+        .then(function(){ return Promise.all([
+          setupWrite('PATCH', SETUP_T.tasks, ts.upd), setupWrite('POST', SETUP_T.tasks, ts.add),
+          setupWrite('PATCH', SETUP_T.screener, qs.upd), setupWrite('POST', SETUP_T.screener, qs.add),
+          setupWrite('POST', SETUP_T.invites, newInv),
+          setupDelete(SETUP_T.tasks, d.gone.tasks), setupDelete(SETUP_T.screener, d.gone.questions), setupDelete(SETUP_T.invites, d.gone.invites)
+        ]); });
+    })
+    .then(function(){
+      var tab = SETUP.tab;
+      return setupLoadList().then(function(){ return setupOpen(d.id); }).then(function(){
+        SETUP.tab = tab;
+        if(SETUP.d && route() !== 'setup/' + SETUP.d.slug) history.replaceState(null, '', '#setup/' + SETUP.d.slug);
+        SETUP.note = { kind: 'ok', text: 'Saved to Airtable.' + (d.status !== 'Draft' ? ' Publish to show these changes to participants.' : '') }; setupRender(); return true; });
+    })
+    .catch(function(err){
+      SETUP.busy = '';
+      SETUP.note = err.changed
+        ? { kind: 'error', text: 'Someone changed this test in Airtable after you opened it, so nothing was saved. Copy anything you need, then reload the test to see their changes.', reload: true }
+        : { kind: 'error', text: 'Not everything saved. ' + setupErrText(err) + ' Reload the test to see what Airtable has.', reload: true };
+      setupRender();
+      return false;
+    });
+}
+
+/* ---------- publishing ----------
+   Publish ticks "Publish requested" on the test; an Airtable automation runs the GitHub publish step
+   and fills in "Publish status" and "Last published". If that isn't set up yet, the page says how to
+   publish by hand instead. */
+function setupPublish(newStatus){
+  var d = SETUP.d;
+  var go = setupDirty() ? setupSave() : Promise.resolve(true);
+  return go.then(function(ok){
+    if(!ok) return;
+    SETUP.busy = 'Publishing…'; setupRender();
+    var fields = { 'Publish requested': true, 'Publish status': 'Publishing…' };
+    if(newStatus) fields['Status'] = newStatus;
+    return setupWrite('PATCH', SETUP_T.tests, [{ id: d.id, fields: fields }]).then(function(){
+      return setupOpen(d.id).then(function(){
+        SETUP.note = { kind: 'ok', text: (newStatus === 'Closed' ? 'Closing the test.' : 'Publishing.') + ' Participants see the change in a minute or two.' };
+        setupRender(); setupWatchPublish(d.id);
+      });
+    }).catch(function(err){
+      SETUP.busy = '';
+      if(err.type === 'UNKNOWN_FIELD_NAME' || err.status === 422){
+        var statusOnly = newStatus ? setupWrite('PATCH', SETUP_T.tests, [{ id: d.id, fields: { 'Status': newStatus } }]) : Promise.resolve();
+        return statusOnly.then(function(){ return setupOpen(d.id); }).then(function(){
+          SETUP.note = { kind: 'warn', html: (newStatus ? 'Status set to ' + esc(newStatus) + '. ' : '') + 'One-click publishing isn’t connected yet, so publish by hand: run <a href="' + SETUP_GITHUB_ACTION + '" target="_blank" rel="noopener">Publish tests from Airtable ↗</a> on GitHub (or ask Claude). It updates the live site in a minute or two.' };
+          setupRender();
+        });
+      }
+      SETUP.note = { kind: 'error', text: 'Couldn’t start publishing. ' + setupErrText(err) }; setupRender();
+    });
+  });
+}
+var setupWatchTimer = null;
+function setupWatchPublish(id){
+  clearTimeout(setupWatchTimer);
+  var tries = 0;
+  (function poll(){
+    setupWatchTimer = setTimeout(function(){
+      if(!SETUP.d || SETUP.d.id !== id || route().indexOf('setup') !== 0) return;
+      fetchAllRecords(SETUP_T.tests, 'RECORD_ID()=' + airtableString(id)).then(function(recs){
+        var f = (recs[0] || {}).fields || {};
+        SETUP.d.publishState = setupStr(f['Publish status']); SETUP.d.lastPublished = setupStr(f['Last published']);
+        if(/publishing/i.test(SETUP.d.publishState) && ++tries < 24) poll();
+        if(SETUP.tab === 'overview' && !SETUP.busy){ var el = document.getElementById('setup-pubstate'); if(el) el.innerHTML = setupPubStateHtml(SETUP.d); }
+      }).catch(function(){ if(++tries < 24) poll(); });
+    }, 5000);
+  })();
+}
+function setupPubStateHtml(d){
+  if(/publishing/i.test(d.publishState)) return '<span class="su-dot su-dot-busy"></span>Publishing… usually a minute or two';
+  if(/fail|error/i.test(d.publishState)) return '<span class="su-dot su-dot-bad"></span>' + esc(d.publishState);
+  if(d.lastPublished) return '<span class="su-dot su-dot-ok"></span>Last published ' + esc(new Date(d.lastPublished).toLocaleString());
+  return d.status === 'Draft' ? 'Not published yet' : 'Publish status unknown';
+}
+
+/* ---------- new test ---------- */
+function setupCreate(form){
+  var src = form.copyFrom ? (SETUP.list || []).filter(function(t){ return t.id === form.copyFrom; })[0] : null;
+  SETUP.busy = 'Creating the test…'; setupRender();
+  var base = { 'Name': form.name.trim(), 'Slug': form.slug, 'Client': form.client.trim(), 'Status': 'Draft',
+    'Participant title': form.name.trim(), 'Intro': SETUP_DEFAULT_INTRO, 'Repeat protection': 'Open link' };
+  var copy = src ? fetchAllRecords(SETUP_T.tests, 'RECORD_ID()=' + airtableString(src.id)).then(function(recs){
+    var f = (recs[0] || {}).fields || {};
+    ['Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Tree', 'Utility links', 'Repeat protection', 'Panel ID parameter'].forEach(function(k){
+      if(f[k]) base[k] = setupSelectName(f[k]);
+    });
+    if(!base['Client'] && f['Client']) base['Client'] = f['Client'];
+    return Promise.all([setupFetchIds(SETUP_T.tasks, f['Tasks']), setupFetchIds(SETUP_T.screener, f['Screener'])]);
+  }) : Promise.resolve([[], []]);
+  return copy.then(function(parts){
+    return setupWrite('POST', SETUP_T.tests, [{ fields: base }]).then(function(made){
+      var id = made[0].id;
+      var tasks = parts[0].map(function(t){ return { fields: { 'Task': t.fields['Task'] || '', 'Order': t.fields['Order'], 'Correct answers': t.fields['Correct answers'] || '', 'Test': [id] } }; });
+      var qs = parts[1].map(function(q){ var f = q.fields || {}; return { fields: { 'Question': f['Question'] || '', 'Order': f['Order'], 'Section': setupSelectName(f['Section']) || undefined, 'Answer type': setupSelectName(f['Answer type']) || 'Pick one', 'Options': f['Options'] || '', 'Screen out': f['Screen out'] || '', 'Test': [id] } }; });
+      return Promise.all([setupWrite('POST', SETUP_T.tasks, tasks), setupWrite('POST', SETUP_T.screener, qs)]).then(function(){ return id; });
+    });
+  }).then(function(){
+    SETUP.newForm = null; SETUP.tab = 'overview';
+    return setupLoadList().then(function(){ location.hash = '#setup/' + form.slug; });
+  }).catch(function(err){ SETUP.busy = ''; SETUP.note = { kind: 'error', text: 'Couldn’t create the test. ' + setupErrText(err) }; setupRender(); });
+}
+
+/* ---------- preview: the real participant flow on the draft, nothing saved ---------- */
+var PREVIEW = null;
+function setupFnv(s){ var h = 0x811c9dc5; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+function setupBuildStudy(d){
+  var tree = { id: 'root', label: 'Home', children: [] };
+  function conv(list, labels, util){
+    return list.map(function(n){
+      var p = labels.concat([n.label.trim()]);
+      var node = { id: 'n_' + setupFnv(p.join(' > ').toLowerCase()), label: n.label.trim(), children: conv(n.children, p, util) };
+      if(util) node.utility = true;
+      return node;
+    });
+  }
+  tree.children = conv(d.tree, [], false).concat(conv(d.utility, [], true));
+  var secMap = { 'Qualifying': 'qualify', 'About you': 'about', 'After the tasks': 'after' }, typeMap = { 'Pick one': 'one', 'Pick any': 'any', 'Short answer': 'text' };
+  var order = { qualify: 0, about: 1, after: 2 };
+  return {
+    slug: 'preview-' + d.slug, title: d.title.trim() || d.name, intro: d.intro, thankYou: d.thankYou, screenOutMessage: d.screenOut, closed: false,
+    tree: tree, tasks: d.tasks.map(function(t, i){ return { id: t.rec || ('draft' + i), text: t.text }; }),
+    screener: d.questions.map(function(q, i){ return { id: q.rec || ('q' + i), text: q.text, type: typeMap[q.type] || 'one', section: secMap[q.section] || 'about', options: q.type === 'Short answer' ? [] : q.options, screenOut: q.section === 'Qualifying' ? q.screenOut : [] }; })
+      .sort(function(a, b){ return order[a.section] - order[b.section]; }),
+    repeatProtection: { mode: 'open' }
+  };
+}
+function setupStartPreview(){
+  PREVIEW = { study: setupBuildStudy(SETUP.d), back: '#setup/' + SETUP.d.slug, real: STATE.study, access: ACCESS.blocked };
+  location.hash = '#preview';
+}
+function setupEndPreview(){
+  if(!PREVIEW) return;
+  STATE.study = PREVIEW.real; ACCESS.blocked = PREVIEW.access;
+  var back = PREVIEW.back; PREVIEW = null;
+  var bar = document.getElementById('preview-bar'); if(bar) bar.remove();
+  return back;
+}
+function renderPreview(root){
+  STATE.study = PREVIEW.study; ACCESS.blocked = null;
+  if(!document.getElementById('preview-bar')){
+    var bar = document.createElement('div');
+    bar.id = 'preview-bar'; bar.className = 'su-preview-bar';
+    bar.innerHTML = '<span><b>Preview</b> of your draft. Nothing is saved.</span><a class="btn btn-sm" href="' + esc(PREVIEW.back) + '">Back to Setup</a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  renderIntro(root);
+}
+function renderPreviewDone(root){
+  var out = !!testSession.screenedOut;
+  root.innerHTML = '<div class="wrap"><div class="card">' +
+    '<span class="eyebrow">Preview finished</span>' +
+    '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">' + (out ? 'You were screened out' : 'That’s the whole test') + '</h1>' +
+    '<p>' + (out ? 'A real participant would now see the screen-out message:' : 'A real participant would now see the thank-you message:') + '</p>' +
+    '<blockquote class="su-quote">' + esc((out ? STATE.study.screenOutMessage || DEFAULT_SCREEN_OUT : STATE.study.thankYou) || 'Thank you for taking part.').replace(/\n/g, '<br>') + '</blockquote>' +
+    '<p class="hint">Nothing was saved, and this run won’t appear in Results.</p>' +
+    '<div class="row"><a class="btn btn-primary" href="' + esc(PREVIEW.back) + '">Back to Setup</a><button type="button" class="btn" id="preview-again">Preview again</button></div>' +
+  '</div></div>';
+  document.getElementById('preview-again').onclick = function(){ renderPreview(root); };
+  focusEl(document.getElementById('end-heading'));
+}
+
+/* ---------- rendering ---------- */
+function setupRender(){
+  var root = document.getElementById('app');
+  if(route().indexOf('setup') !== 0) return;
+  var m = route().match(/^setup\/(.+)$/);
+  document.title = 'Setup – Wayfinder';
+  var brand = document.querySelector('.topbar .brand span:last-child'); if(brand) brand.textContent = 'Wayfinder';
+  var html;
+  if(SETUP.busy && !SETUP.d) html = '<div class="wrap-wide"><p class="su-busy" role="status">' + esc(SETUP.busy) + '</p></div>';
+  else if(m && SETUP.d) html = setupTestHtml(SETUP.d);
+  else html = setupListHtml();
+  var keep = document.activeElement && document.activeElement.id;
+  root.innerHTML = html;
+  setupWire(root);
+  if(keep){ var el = document.getElementById(keep); if(el && el !== document.body) el.focus(); }
+}
+
+function setupNoteHtml(){
+  var n = SETUP.note; if(!n) return '';
+  return '<div class="su-note su-note-' + n.kind + '" role="' + (n.kind === 'error' ? 'alert' : 'status') + '">' +
+    '<span>' + (n.html || esc(n.text)) + '</span>' +
+    (n.reload ? '<button type="button" class="btn btn-sm" data-su="reload">Reload the test</button>' : '') +
+    '<button type="button" class="su-x" data-su="dismiss" aria-label="Dismiss message">×</button></div>';
+}
+function setupStatusBadge(s){
+  var tint = s === 'Live' ? 'var(--success)' : (s === 'Closed' ? 'var(--ink-faint)' : 'var(--warn)');
+  return '<span class="badge" style="--tint:' + tint + '">' + esc(s) + '</span>';
+}
+
+function setupListHtml(){
+  var list = SETUP.list;
+  var groups = ['Draft', 'Live', 'Closed'].map(function(st){
+    var items = (list || []).filter(function(t){ return t.status === st; });
+    if(!items.length) return '';
+    return '<h2 class="su-h2">' + st + '</h2><div class="su-list">' + items.map(function(t){
+      return '<a class="su-test" href="#setup/' + esc(t.slug || t.id) + '">' +
+        '<span class="su-test-name">' + esc(t.name) + '</span>' +
+        '<span class="su-test-meta">' + esc([t.client, t.slug ? '?test=' + t.slug : 'no link ID yet'].filter(Boolean).join(' · ')) + '</span>' +
+        '<span class="su-test-nums">' + plural(t.tasks, 'task', 'tasks') + ' · ' + plural(t.responses, 'response', 'responses') + '</span>' +
+      '</a>';
+    }).join('') + '</div>';
+  }).join('');
+  return '<div class="wrap-wide">' +
+    '<div class="su-head"><div><span class="eyebrow">Setup</span><h1 class="su-h1">Your tree tests</h1>' +
+      '<p class="su-lede">Create a test, build its sitemap and tasks, preview it, then go live. Everything saves to Airtable.</p></div>' +
+      '<button type="button" class="btn btn-primary" data-su="new"' + (SETUP.newForm ? ' aria-expanded="true"' : '') + '>New test</button></div>' +
+    setupNoteHtml() +
+    (SETUP.newForm ? setupNewFormHtml(SETUP.newForm) : '') +
+    (list == null ? '<p class="su-busy" role="status">Loading your tests…</p>' : (SETUP.listErr ? '' : (groups || '<div class="card"><p style="margin:0">No tests yet. Start with New test.</p></div>'))) +
+  '</div>';
+}
+function setupNewFormHtml(f){
+  var others = (SETUP.list || []);
+  var slugTaken = others.some(function(t){ return t.slug === f.slug; });
+  var slugErr = f.slug && !setupSlugOk(f.slug) ? 'Use lowercase letters, numbers and dashes.' : (slugTaken ? 'Another test already uses this.' : '');
+  return '<form class="card su-new" id="su-new-form" novalidate>' +
+    '<h2 class="su-h2" style="margin-top:0">New test</h2>' +
+    '<div class="su-grid2">' +
+      '<div class="field"><label for="nf-name">Name</label><input type="text" id="nf-name" value="' + esc(f.name) + '" placeholder="e.g. TRS Members 2027"><div class="hint">For your team. Participants see the title, which you can change later.</div></div>' +
+      '<div class="field"><label for="nf-client">Client</label><input type="text" id="nf-client" value="' + esc(f.client) + '" placeholder="e.g. TRS"></div>' +
+      '<div class="field"><label for="nf-slug">Link ID</label><input type="text" id="nf-slug" value="' + esc(f.slug) + '" aria-describedby="nf-slug-hint" spellcheck="false">' +
+        '<div class="hint" id="nf-slug-hint">' + (slugErr ? '<span style="color:var(--danger)">' + esc(slugErr) + '</span>' : 'The participant link ends in <span class="mono">?test=' + esc(f.slug || '…') + '</span>. Can’t change once live.') + '</div></div>' +
+      '<div class="field"><label for="nf-copy">Start from</label><select id="nf-copy"><option value="">A blank test</option>' +
+        others.map(function(t){ return '<option value="' + esc(t.id) + '"' + (f.copyFrom === t.id ? ' selected' : '') + '>A copy of ' + esc(t.name) + '</option>'; }).join('') + '</select>' +
+        '<div class="hint">A copy brings the sitemap, tasks, correct answers and questions. Good for a second round. Responses are never copied.</div></div>' +
+    '</div>' +
+    '<div class="row"><button type="submit" class="btn btn-primary"' + (!f.name.trim() || slugErr || !f.slug ? ' disabled' : '') + '>Create test</button><button type="button" class="btn btn-ghost" data-su="cancel-new">Cancel</button></div>' +
+  '</form>';
+}
+
+function setupTabsHtml(d, probs){
+  var tabs = [['overview', 'Overview'], ['details', 'Details'], ['sitemap', 'Sitemap'], ['tasks', 'Tasks'], ['questions', 'Participant questions']];
+  if(d.repeat === 'Invite tokens') tabs.push(['invites', 'Invites']);
+  var count = {};
+  probs.blocking.concat(probs.launch).forEach(function(p){ count[p.tab] = (count[p.tab] || 0) + 1; });
+  return '<div class="subtabs su-tabs" role="tablist">' + tabs.map(function(t){
+    return '<button type="button" role="tab" class="subtab' + (SETUP.tab === t[0] ? ' active' : '') + '" aria-selected="' + (SETUP.tab === t[0]) + '" data-su-tab="' + t[0] + '" id="su-tab-' + t[0] + '">' + t[1] +
+      (count[t[0]] ? ' <span class="su-count" aria-label="' + count[t[0]] + ' to fix">' + count[t[0]] + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+
+function setupTestHtml(d){
+  var probs = setupProblems(d), dirty = setupDirty();
+  var body = { overview: setupOverviewHtml, details: setupDetailsHtml, sitemap: setupSitemapHtml, tasks: setupTasksHtml, questions: setupQuestionsHtml, invites: setupInvitesHtml }[SETUP.tab] || setupOverviewHtml;
+  return '<div class="wrap-wide su-wrap">' +
+    '<a href="#setup" class="su-back" data-su="back">← All tests</a>' +
+    (SETUP.leaving ? '<div class="su-note su-note-warn" role="alert"><span>You have unsaved changes.</span><button type="button" class="btn btn-sm btn-primary" data-su="save-leave">Save and leave</button><button type="button" class="btn btn-sm" data-su="discard-leave">Discard changes</button><button type="button" class="btn btn-sm btn-ghost" data-su="stay">Stay</button></div>' : '') +
+    '<div class="su-head"><div><h1 class="su-h1">' + esc(d.name || 'Untitled test') + ' ' + setupStatusBadge(d.status) + '</h1>' +
+      '<p class="su-lede">' + esc([d.client, plural(d.responses, 'response', 'responses')].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<div class="row"><button type="button" class="btn" data-su="preview">Preview</button>' +
+      (d.slug ? '<a class="btn" href="?test=' + esc(d.slug) + '#results">Results</a>' : '') + '</div></div>' +
+    setupNoteHtml() +
+    setupTabsHtml(d, probs) +
+    '<div class="su-panel" role="tabpanel" aria-labelledby="su-tab-' + SETUP.tab + '">' + body(d, probs) + '</div>' +
+    (dirty || SETUP.busy ? '<div class="su-savebar" role="region" aria-label="Save changes"><span>' + (SETUP.busy ? '<span role="status">' + esc(SETUP.busy) + '</span>' : 'Unsaved changes') + '</span>' +
+      (SETUP.busy ? '' : '<button type="button" class="btn btn-ghost" data-su="discard">Discard</button><button type="button" class="btn btn-primary" data-su="save" id="su-save">Save to Airtable</button>') + '</div>' : '') +
+  '</div>';
+}
+
+function setupCopyRow(label, url, id, hint){
+  return '<div class="su-link"><div class="su-link-label">' + label + '</div>' +
+    (url ? '<div class="su-link-row"><span class="mono su-link-url">' + esc(url) + '</span><button type="button" class="btn btn-sm" data-su-copy="' + esc(url) + '" id="' + id + '">Copy</button></div>' : '<div class="hint">Appears once the test is saved with a link ID.</div>') +
+    (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+}
+function setupOverviewHtml(d, probs){
+  var all = probs.blocking.concat(probs.launch);
+  var dirty = setupDirty();
+  var checks = [
+    ['Title, intro and link ID', !all.some(function(p){ return p.tab === 'details' && !p.repeat; }), 'details'],
+    ['Sitemap', d.tree.length > 0, 'sitemap'],
+    ['Tasks with correct answers', d.tasks.length > 0 && !all.some(function(p){ return p.tab === 'tasks'; }), 'tasks'],
+    ['Participant questions', !all.some(function(p){ return p.tab === 'questions'; }), 'questions'],
+    ['Repeat protection', !all.some(function(p){ return p.repeat; }), d.repeat === 'Invite tokens' ? 'invites' : 'details'],
+    ['Saved to Airtable', !dirty, null]
+  ];
+  var ready = checks.every(function(c){ return c[1]; });
+  var actions;
+  if(d.status === 'Draft') actions = '<button type="button" class="btn btn-primary" data-su="golive"' + (ready ? '' : ' disabled aria-describedby="su-ready-hint"') + '>Go live</button>' +
+    (ready ? '' : '<span class="hint" id="su-ready-hint">Finish the checklist to go live.</span>');
+  else if(d.status === 'Live') actions = '<button type="button" class="btn btn-primary" data-su="publish"' + (all.length ? ' disabled' : '') + '>Publish changes</button><button type="button" class="btn" data-su="close">Close the test</button>';
+  else actions = '<button type="button" class="btn" data-su="reopen">Reopen</button>';
+  var sitePages = setupAllNodes(d).length;
+  var participant = d.slug ? (d.testUrl || SETUP_SITE + '?test=' + d.slug) : '';
+  return '<div class="su-cols">' +
+    '<div class="card su-card"><h2 class="su-h2">Status</h2>' +
+      '<p class="su-pubstate" id="setup-pubstate" aria-live="polite">' + setupPubStateHtml(d) + '</p>' +
+      '<ul class="su-checks">' + checks.map(function(c){
+        return '<li class="' + (c[1] ? 'ok' : 'todo') + '"><span class="su-tick" aria-hidden="true">' + (c[1] ? '✓' : '') + '</span>' +
+          (c[2] && !c[1] ? '<button type="button" class="su-linkbtn" data-su-tab="' + c[2] + '">' + c[0] + '</button>' : c[0]) +
+          '<span class="sr-only">' + (c[1] ? ' done' : ' to do') + '</span></li>';
+      }).join('') + '</ul>' +
+      (all.length ? '<details class="su-probs"><summary>' + plural(all.length, 'thing', 'things') + ' to fix</summary><ul>' + all.map(function(p){ return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></details>' : '') +
+      '<div class="row" style="margin-top:14px">' + actions + '</div>' +
+      (d.status === 'Live' && d.responses ? '<p class="hint" style="margin-top:10px">Changing the sitemap or answers of a live test means earlier and later responses won’t match. For a real change, <button type="button" class="su-linkbtn" data-su="round">copy it into a new round</button>.</p>' : '') +
+    '</div>' +
+    '<div class="card su-card"><h2 class="su-h2">Links</h2>' +
+      (d.repeat === 'Invite tokens'
+        ? '<div class="su-link"><div class="su-link-label">Participant links</div><div class="hint">Each person gets their own link. See the <button type="button" class="su-linkbtn" data-su-tab="invites">Invites</button> tab.</div></div>'
+        : setupCopyRow('Participant link', participant, 'su-copy-part', d.repeat === 'Panel ID' ? 'Give this to the panel; it adds <span class="mono">' + esc(d.panelParam || '…') + '</span> to each person’s link.' : (d.status === 'Draft' ? 'Shows “not open yet” until you go live.' : ''))) +
+      setupCopyRow('Admin link (team only)', d.adminUrl, 'su-copy-admin', 'Take the test for real without counting in Results. Don’t share it.') +
+      '<div class="su-stats"><div><b>' + sitePages + '</b> sitemap items</div><div><b>' + d.tasks.length + '</b> tasks</div><div><b>' + d.questions.length + '</b> questions</div><div><b>' + d.responses + '</b> responses</div></div>' +
+    '</div>' +
+  '</div>';
+}
+
+function setupField(id, label, value, opts){
+  opts = opts || {};
+  var input = opts.multi
+    ? '<textarea id="' + id + '" data-su-field="' + opts.key + '" rows="' + (opts.rows || 4) + '" class="su-prose">' + esc(value) + '</textarea>'
+    : '<input type="text" id="' + id + '" data-su-field="' + opts.key + '" value="' + esc(value) + '"' + (opts.disabled ? ' disabled' : '') + (opts.mono ? ' class="mono" spellcheck="false"' : '') + '>';
+  return '<div class="field"><label for="' + id + '">' + label + '</label>' + input + (opts.hint ? '<div class="hint">' + opts.hint + '</div>' : '') + '</div>';
+}
+function setupDetailsHtml(d){
+  var locked = d.status !== 'Draft';
+  return '<div class="su-cols">' +
+    '<div class="card su-card"><h2 class="su-h2">What participants see</h2>' +
+      setupField('sd-title', 'Title', d.title, { key: 'title', hint: 'At the top of every page.' }) +
+      setupField('sd-intro', 'Intro', d.intro, { key: 'intro', multi: true, rows: 9, hint: 'Before the first task. Blank lines start new paragraphs.' }) +
+      setupField('sd-thanks', 'Thank-you message', d.thankYou, { key: 'thankYou', multi: true, rows: 3, hint: 'After the last task. Leave blank for the standard message.' }) +
+      setupField('sd-screenout', 'Screen-out message', d.screenOut, { key: 'screenOut', multi: true, rows: 3, hint: 'For anyone a qualifying question screens out. Leave blank for the standard message.' }) +
+    '</div>' +
+    '<div class="card su-card"><h2 class="su-h2">For your team</h2>' +
+      setupField('sd-name', 'Name', d.name, { key: 'name' }) +
+      setupField('sd-client', 'Client', d.client, { key: 'client' }) +
+      setupField('sd-slug', 'Link ID', d.slug, { key: 'slug', mono: true, disabled: locked, hint: locked ? 'Locked once a test has gone live, so links already sent keep working.' : 'Lowercase letters, numbers and dashes. The link ends in ?test=' + esc(d.slug || '…') + '.' }) +
+      '<div class="field"><label for="sd-repeat">Repeat protection</label><select id="sd-repeat" data-su-field="repeat">' +
+        [['Open link', 'Open link: anyone with the link'], ['Invite tokens', 'Invite links: one personal link each'], ['Panel ID', 'Panel ID: a recruiting panel adds each person’s ID']].map(function(o){ return '<option value="' + o[0] + '"' + (d.repeat === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+        '</select><div class="hint">Every mode also remembers browsers that finished and flags likely repeats in Sessions.</div></div>' +
+      (d.repeat === 'Panel ID' ? setupField('sd-panel', 'Panel’s URL parameter', d.panelParam, { key: 'panelParam', mono: true, hint: 'e.g. PROLIFIC_PID' }) : '') +
+      setupField('sd-notes', 'Notes', d.notes, { key: 'notes', multi: true, rows: 3, hint: 'Never shown to participants.' }) +
+    '</div></div>';
+}
+
+/* Sitemap editor: one row per item, with buttons to rename, move, nest and delete. */
+function setupTreeRowsHtml(d, list, depth, which, use){
+  return list.map(function(n, i){
+    var kids = n.children.length;
+    var tasks = use[n.k] || [];
+    var label = n.label || '(no name)';
+    return '<li class="su-node" style="--d:' + depth + '">' +
+      '<div class="su-node-row">' +
+        '<input type="text" class="su-node-input" value="' + esc(n.label) + '" data-su-node="' + n.k + '" aria-label="Name of item ' + esc(label) + ', level ' + (depth + 1) + '">' +
+        tasks.map(function(t){ return '<span class="sm-ans" title="Correct answer for task ' + t + '">✓ T' + t + '</span>'; }).join('') +
+        (kids && tasks.length ? '<span class="su-warn-chip">Has pages under it</span>' : '') +
+        '<span class="su-node-tools">' +
+          '<button type="button" class="su-ib" data-su-node-act="up" data-k="' + n.k + '" aria-label="Move ' + esc(label) + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="su-ib" data-su-node-act="down" data-k="' + n.k + '" aria-label="Move ' + esc(label) + ' down"' + (i === list.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="su-ib" data-su-node-act="out" data-k="' + n.k + '" aria-label="Move ' + esc(label) + ' up a level"' + (depth === 0 ? ' disabled' : '') + '>←</button>' +
+          '<button type="button" class="su-ib" data-su-node-act="in" data-k="' + n.k + '" aria-label="Move ' + esc(label) + ' under the item above"' + (i === 0 ? ' disabled' : '') + '>→</button>' +
+          '<button type="button" class="su-ib" data-su-node-act="add" data-k="' + n.k + '" aria-label="Add a page under ' + esc(label) + '">+</button>' +
+          '<button type="button" class="su-ib su-ib-del" data-su-node-act="del" data-k="' + n.k + '" aria-label="Delete ' + esc(label) + '">×</button>' +
+        '</span>' +
+      '</div>' +
+      (SETUP.confirm && SETUP.confirm.k === n.k ? '<div class="su-inline-confirm" role="alert">' + SETUP.confirm.html + '</div>' : '') +
+      (kids ? '<ul class="su-tree">' + setupTreeRowsHtml(d, n.children, depth + 1, which, use) + '</ul>' : '') +
+    '</li>';
+  }).join('');
+}
+function setupTreeBlockHtml(d, which, title, hint, use){
+  var list = d[which];
+  var textOn = SETUP.textMode[which];
+  return '<div class="card su-card su-treecard"><div class="su-tree-head"><div><h2 class="su-h2">' + title + '</h2><p class="hint" style="margin:0">' + hint + '</p></div>' +
+    '<button type="button" class="btn btn-sm" data-su-textmode="' + which + '" aria-pressed="' + !!textOn + '">' + (textOn ? 'Done editing as text' : 'Edit as text') + '</button></div>' +
+    (textOn
+      ? '<label for="su-text-' + which + '" class="sr-only">' + title + ' as an outline</label><textarea id="su-text-' + which + '" class="su-outline" rows="' + Math.max(8, setupOutline(list).split('\n').length + 2) + '" spellcheck="false">' + esc(setupOutline(list)) + '</textarea>' +
+        '<p class="hint">One item per line, two spaces of indent per level. Paste from Slickplan, a spreadsheet or a doc. Correct answers follow pages that keep their name and place.</p>'
+      : (list.length ? '<ul class="su-tree su-tree-root">' + setupTreeRowsHtml(d, list, 0, which, use) + '</ul>' : '<p class="hint">Nothing here yet.</p>') +
+        '<button type="button" class="btn btn-sm" data-su-add-top="' + which + '">+ Add ' + (which === 'tree' ? 'a top-level section' : 'a utility link') + '</button>') +
+  '</div>';
+}
+function setupLiveWarn(d){
+  return d.status !== 'Draft' && d.responses ? '<div class="su-note su-note-warn"><span>' + plural(d.responses, 'person has', 'people have') + ' already taken this test. Changing the sitemap or correct answers now means earlier and later responses won’t match. For a real change, <button type="button" class="su-linkbtn" data-su="round">copy it into a new round</button>.</span></div>' : '';
+}
+function setupSitemapHtml(d){
+  var use = setupAnswerUse(d);
+  return setupLiveWarn(d) +
+    setupTreeBlockHtml(d, 'tree', 'Menu', 'Everything under Home. Pages with a ✓ are a task’s correct answer; renaming or moving them keeps the answer.', use) +
+    setupTreeBlockHtml(d, 'utility', 'Utility links', 'The site’s header links, like Careers or Sign in. Participants see them smaller, on every level. Leave footer links out.', use);
+}
+
+function setupPickerHtml(d, taskIndex){
+  var t = d.tasks[taskIndex];
+  function rows(list, labels){
+    return '<ul class="su-pick">' + list.map(function(n){
+      var picked = t.answers.indexOf(n.k) !== -1, kids = n.children.length;
+      var path = labels.concat([n.label]).join(' › ');
+      return '<li>' + (kids
+        ? '<span class="su-pick-sec">' + esc(n.label) + '</span>' + rows(n.children, labels.concat([n.label]))
+        : '<button type="button" class="su-pick-page" data-su-pick="' + n.k + '" aria-pressed="' + picked + '" aria-label="' + esc(path) + (picked ? ', correct answer' : '') + '">' + (picked ? '✓ ' : '') + esc(n.label) + '</button>') + '</li>';
+    }).join('') + '</ul>';
+  }
+  return '<div class="su-picker" role="group" aria-label="Pick the correct pages for task ' + (taskIndex + 1) + '">' +
+    '<div class="su-picker-head"><span>Click every page that counts as correct. Sections can’t be answers.</span><button type="button" class="btn btn-sm btn-primary" data-su="picker-done">Done</button></div>' +
+    rows(d.tree, []) + (d.utility.length ? '<div class="su-pick-util">Utility links</div>' + rows(d.utility, []) : '') + '</div>';
+}
+function setupTasksHtml(d){
+  return setupLiveWarn(d) + '<div class="su-tasks">' + d.tasks.map(function(t, i){
+    var ans = t.answers.map(function(k){ var x = setupFindKey(d, k); return x ? { k: k, path: x.path, section: x.node.children.length > 0 } : null; }).filter(Boolean);
+    return '<div class="card su-card su-task">' +
+      '<div class="su-task-head"><span class="su-num">Task ' + (i + 1) + '</span><span class="su-node-tools">' +
+        '<button type="button" class="su-ib" data-su-task-act="up" data-i="' + i + '" aria-label="Move task ' + (i + 1) + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="su-ib" data-su-task-act="down" data-i="' + i + '" aria-label="Move task ' + (i + 1) + ' down"' + (i === d.tasks.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button type="button" class="su-ib su-ib-del" data-su-task-act="del" data-i="' + i + '" aria-label="Delete task ' + (i + 1) + '">×</button></span></div>' +
+      '<label for="su-task-' + i + '" class="sr-only">Task ' + (i + 1) + ' wording</label>' +
+      '<textarea id="su-task-' + i + '" class="su-prose" rows="2" data-su-task-text="' + i + '" placeholder="Where would you go to find…">' + esc(t.text) + '</textarea>' +
+      '<div class="su-answers"><span class="su-answers-label">Correct answer' + (ans.length + t.missing.length === 1 ? '' : 's') + '</span>' +
+        ans.map(function(a){ return '<span class="chip' + (a.section ? ' su-chip-bad' : '') + '">' + (a.section ? '⚠ ' : '✓ ') + esc(a.path.replace(/ > /g, ' › ')) + ' <button type="button" data-su-unpick="' + i + ':' + a.k + '" aria-label="Remove ' + esc(a.path) + ' as an answer">×</button></span>'; }).join('') +
+        t.missing.map(function(m, j){ return '<span class="chip su-chip-bad">⚠ ' + esc(m) + ' (not in the sitemap) <button type="button" data-su-unmissing="' + i + ':' + j + '" aria-label="Remove ' + esc(m) + '">×</button></span>'; }).join('') +
+        '<button type="button" class="btn btn-sm" data-su-picker="' + i + '" aria-expanded="' + (SETUP.picker === i) + '">' + (ans.length ? 'Change' : 'Choose in the sitemap') + '</button>' +
+      '</div>' +
+      (SETUP.picker === i ? setupPickerHtml(d, i) : '') +
+      (SETUP.confirm && SETUP.confirm.task === i ? '<div class="su-inline-confirm" role="alert">' + SETUP.confirm.html + '</div>' : '') +
+    '</div>';
+  }).join('') + '</div><button type="button" class="btn" data-su="add-task">+ Add a task</button>';
+}
+
+function setupQuestionsHtml(d){
+  var sections = [
+    ['Qualifying', 'First page. Mark the answers that screen someone out; they see the screen-out message and nothing else.'],
+    ['About you', 'Info only, for comparing groups in Results. Never screens anyone out.'],
+    ['After the tasks', 'Follow-up questions once the tasks are done.']
+  ];
+  return sections.map(function(sec){
+    var items = [];
+    d.questions.forEach(function(q, i){ if(q.section === sec[0]) items.push(i); });
+    return '<div class="su-qsec"><h2 class="su-h2">' + sec[0] + '</h2><p class="hint">' + sec[1] + '</p>' +
+      items.map(function(i, pos){ return setupQuestionHtml(d, i, pos, items.length); }).join('') +
+      '<button type="button" class="btn btn-sm" data-su-add-q="' + sec[0] + '">+ Add a ' + sec[0].toLowerCase() + ' question</button></div>';
+  }).join('');
+}
+function setupQuestionHtml(d, i, pos, count){
+  var q = d.questions[i], id = 'su-q-' + i;
+  var opts = q.type === 'Short answer' ? '' :
+    '<div class="field"><label for="' + id + '-opts">Options, one per line</label><textarea id="' + id + '-opts" class="su-prose" rows="' + Math.max(3, q.options.length + 1) + '" data-su-q-opts="' + i + '">' + esc(q.options.join('\n')) + '</textarea></div>' +
+    (q.section === 'Qualifying' && q.options.length ? '<fieldset class="su-so"><legend>Screens out</legend>' + q.options.map(function(o, j){
+      return '<label class="su-check"><input type="checkbox" data-su-q-so="' + i + ':' + j + '"' + (q.screenOut.indexOf(o) !== -1 ? ' checked' : '') + '> ' + esc(o) + '</label>';
+    }).join('') + '</fieldset>' : '');
+  return '<div class="card su-card su-q">' +
+    '<div class="su-task-head"><span class="su-num">' + esc(q.section) + ' ' + (pos + 1) + '</span><span class="su-node-tools">' +
+      '<button type="button" class="su-ib" data-su-q-act="up" data-i="' + i + '" aria-label="Move question up"' + (pos === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button type="button" class="su-ib" data-su-q-act="down" data-i="' + i + '" aria-label="Move question down"' + (pos === count - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button type="button" class="su-ib su-ib-del" data-su-q-act="del" data-i="' + i + '" aria-label="Delete question">×</button></span></div>' +
+    '<div class="field"><label for="' + id + '">Question</label><input type="text" id="' + id + '" value="' + esc(q.text) + '" data-su-q-text="' + i + '"></div>' +
+    '<div class="su-grid2">' +
+      '<div class="field"><label for="' + id + '-type">Answer type</label><select id="' + id + '-type" data-su-q-type="' + i + '">' + ['Pick one', 'Pick any', 'Short answer'].map(function(o){ return '<option' + (q.type === o ? ' selected' : '') + (o === 'Short answer' && q.section === 'Qualifying' ? ' disabled' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="' + id + '-sec">Asked</label><select id="' + id + '-sec" data-su-q-sec="' + i + '">' + ['Qualifying', 'About you', 'After the tasks'].map(function(o){ return '<option' + (q.section === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+    '</div>' + opts +
+    (SETUP.confirm && SETUP.confirm.q === i ? '<div class="su-inline-confirm" role="alert">' + SETUP.confirm.html + '</div>' : '') +
+  '</div>';
+}
+
+function setupInvitesHtml(d){
+  return '<div class="card su-card"><h2 class="su-h2">Invites</h2>' +
+    '<p class="hint">Each person gets a one-time personal link. Add names or emails, one per line, then save; their links appear here. Publish again after adding invites to a live test.</p>' +
+    '<div class="field"><label for="su-inv-add">Add invitees</label><textarea id="su-inv-add" class="su-prose" rows="3" placeholder="jordan@example.com"></textarea></div>' +
+    '<button type="button" class="btn btn-sm" data-su="add-invites">Add</button>' +
+    (d.invites.length ? '<div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>Invitee</th><th>Link</th><th>Used</th><th></th></tr></thead><tbody>' + d.invites.map(function(v, i){
+      return '<tr><td>' + esc(v.invitee || '—') + '</td><td>' + (v.link ? '<span class="mono su-link-url">' + esc(v.link) + '</span> <button type="button" class="btn btn-sm" data-su-copy="' + esc(v.link) + '" id="su-inv-copy-' + i + '">Copy</button>' : '<span class="hint">After saving</span>') + '</td><td class="mono">' + (v.used || 0) + '</td>' +
+        '<td><button type="button" class="btn btn-sm btn-danger" data-su-inv-del="' + i + '"' + (v.used ? ' disabled title="Already used"' : '') + '>Remove</button></td></tr>';
+    }).join('') + '</tbody></table></div>' : '') +
+  '</div>';
+}
+
+/* ---------- interactions ---------- */
+function setupRerenderKeep(sel){
+  setupRender();
+  if(sel){ var el = document.querySelector(sel); if(el) el.focus(); }
+}
+function setupWire(root){
+  var d = SETUP.d;
+  function on(sel, ev, fn){ root.querySelectorAll(sel).forEach(function(el){ el.addEventListener(ev, function(e){ fn(el, e); }); }); }
+
+  on('[data-su]', 'click', function(el, e){
+    var a = el.getAttribute('data-su');
+    if(a === 'new'){ SETUP.newForm = SETUP.newForm ? null : { name: '', client: '', slug: '', slugTouched: false, copyFrom: '' }; setupRerenderKeep(SETUP.newForm ? '#nf-name' : null); }
+    else if(a === 'cancel-new'){ SETUP.newForm = null; setupRerenderKeep('[data-su="new"]'); }
+    else if(a === 'dismiss'){ SETUP.note = null; setupRender(); }
+    else if(a === 'reload'){ SETUP.note = null; setupOpen(d.id); }
+    else if(a === 'back'){ if(setupDirty()){ e.preventDefault(); SETUP.leaving = '#setup'; setupRerenderKeep('[data-su="save-leave"]'); } }
+    else if(a === 'stay'){ SETUP.leaving = null; setupRender(); }
+    else if(a === 'discard-leave'){ var to = SETUP.leaving; SETUP.leaving = null; SETUP.saved = setupSnapshot(SETUP.d); location.hash = to; }
+    else if(a === 'save-leave'){ var to2 = SETUP.leaving; SETUP.leaving = null; setupSave().then(function(ok){ if(ok) location.hash = to2; }); }
+    else if(a === 'save') setupSave();
+    else if(a === 'discard'){ setupOpen(d.id); }
+    else if(a === 'preview') setupStartPreview();
+    else if(a === 'golive') setupPublish('Live');
+    else if(a === 'publish') setupPublish(null);
+    else if(a === 'close') setupPublish('Closed');
+    else if(a === 'reopen') setupPublish('Live');
+    else if(a === 'round'){
+      var n = (d.name.match(/round (\d+)$/i) || [])[1];
+      SETUP.newForm = { name: n ? d.name.replace(/\d+$/, String(+n + 1)) : d.name + ' round 2', client: d.client, slug: (d.slug.replace(/-r\d+$/, '') + '-r' + (n ? +n + 1 : 2)), slugTouched: true, copyFrom: d.id };
+      location.hash = '#setup';
+    }
+    else if(a === 'add-task'){ d.tasks.push({ rec: null, text: '', answers: [], missing: [] }); setupRerenderKeep('#su-task-' + (d.tasks.length - 1)); }
+    else if(a === 'picker-done'){ var pi = SETUP.picker; SETUP.picker = null; setupRerenderKeep('[data-su-picker="' + pi + '"]'); }
+    else if(a === 'add-invites'){
+      var box = document.getElementById('su-inv-add');
+      setupLines(box.value).forEach(function(l){ d.invites.push({ rec: null, invitee: l, link: '', used: 0 }); });
+      setupRerenderKeep('#su-inv-add');
+    }
+    else if(a === 'confirm-yes' && SETUP.confirm){ var fn = SETUP.confirm.yes; SETUP.confirm = null; fn(); }
+    else if(a === 'confirm-no'){ var back = SETUP.confirm && SETUP.confirm.focus; SETUP.confirm = null; setupRerenderKeep(back); }
+  });
+
+  on('[data-su-tab]', 'click', function(el){ SETUP.tab = el.getAttribute('data-su-tab'); SETUP.picker = null; SETUP.confirm = null; setupRerenderKeep('#su-tab-' + SETUP.tab); });
+  on('[data-su-copy]', 'click', function(el){
+    var text = el.getAttribute('data-su-copy');
+    var done = function(ok){ el.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function(){ el.textContent = 'Copy'; }, 1800); };
+    try{ navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); }catch(err){ done(false); }
+  });
+
+  // new test form
+  var nf = root.querySelector('#su-new-form');
+  if(nf){
+    var f = SETUP.newForm;
+    var upd = function(){ var btn = nf.querySelector('button[type=submit]'); var taken = (SETUP.list || []).some(function(t){ return t.slug === f.slug; }); btn.disabled = !f.name.trim() || !f.slug || !setupSlugOk(f.slug) || taken; };
+    nf.querySelector('#nf-name').addEventListener('input', function(e){ f.name = e.target.value; if(!f.slugTouched){ f.slug = setupSlugify(f.name); nf.querySelector('#nf-slug').value = f.slug; } upd(); });
+    nf.querySelector('#nf-client').addEventListener('input', function(e){ f.client = e.target.value; });
+    nf.querySelector('#nf-slug').addEventListener('input', function(e){ f.slug = e.target.value.trim().toLowerCase(); f.slugTouched = true; upd(); });
+    nf.querySelector('#nf-slug').addEventListener('change', function(){ setupRerenderKeep('#nf-slug'); });
+    nf.querySelector('#nf-copy').addEventListener('change', function(e){ f.copyFrom = e.target.value; });
+    nf.addEventListener('submit', function(e){ e.preventDefault(); if(!nf.querySelector('button[type=submit]').disabled) setupCreate(f); });
+  }
+  if(!d) return;
+
+  // plain fields
+  on('[data-su-field]', 'input', function(el){
+    var k = el.getAttribute('data-su-field');
+    d[k] = k === 'slug' ? el.value.trim().toLowerCase() : el.value;
+    setupSyncSavebar();
+  });
+  on('select[data-su-field]', 'change', function(el){ d[el.getAttribute('data-su-field')] = el.value; setupRerenderKeep('#' + el.id); });
+
+  // sitemap
+  on('[data-su-node]', 'input', function(el){ var x = setupFindKey(d, el.getAttribute('data-su-node')); if(x){ x.node.label = el.value; setupSyncSavebar(); } });
+  on('[data-su-node-act]', 'click', function(el){ setupNodeAct(d, el.getAttribute('data-su-node-act'), el.getAttribute('data-k')); });
+  on('[data-su-add-top]', 'click', function(el){
+    var which = el.getAttribute('data-su-add-top'), n = { k: setupKey(), label: '', children: [] };
+    d[which].push(n); setupRerenderKeep('[data-su-node="' + n.k + '"]');
+  });
+  on('[data-su-textmode]', 'click', function(el){
+    var which = el.getAttribute('data-su-textmode');
+    if(SETUP.textMode[which]){ setupApplyOutline(d, which, document.getElementById('su-text-' + which).value); SETUP.textMode[which] = false; }
+    else SETUP.textMode[which] = true;
+    setupRerenderKeep('[data-su-textmode="' + which + '"]');
+  });
+  on('.su-outline', 'input', function(){ setupSyncSavebar(true); });
+
+  // tasks
+  on('[data-su-task-text]', 'input', function(el){ d.tasks[+el.getAttribute('data-su-task-text')].text = el.value; setupSyncSavebar(); });
+  on('[data-su-task-act]', 'click', function(el){
+    var i = +el.getAttribute('data-i'), act = el.getAttribute('data-su-task-act');
+    if(act === 'up' || act === 'down'){ var j = act === 'up' ? i - 1 : i + 1; var t = d.tasks[i]; d.tasks[i] = d.tasks[j]; d.tasks[j] = t; SETUP.picker = null; setupRerenderKeep('[data-su-task-act="' + act + '"][data-i="' + j + '"]'); }
+    else {
+      SETUP.confirm = { task: i, focus: '[data-su-task-act="del"][data-i="' + i + '"]', html: 'Delete task ' + (i + 1) + '?' + (d.status !== 'Draft' && d.responses ? ' Its responses stay in Sessions but drop out of Results.' : '') + ' <button type="button" class="btn btn-sm btn-danger" data-su="confirm-yes">Delete</button> <button type="button" class="btn btn-sm" data-su="confirm-no">Keep</button>',
+        yes: function(){ var t = d.tasks.splice(i, 1)[0]; if(t.rec) d.gone.tasks.push(t.rec); SETUP.picker = null; setupRerenderKeep('[data-su="add-task"]'); } };
+      setupRerenderKeep('[data-su="confirm-yes"]');
+    }
+  });
+  on('[data-su-picker]', 'click', function(el){ var i = +el.getAttribute('data-su-picker'); SETUP.picker = SETUP.picker === i ? null : i; setupRerenderKeep(SETUP.picker === i ? '.su-picker [data-su-pick]' : '[data-su-picker="' + i + '"]'); });
+  on('[data-su-pick]', 'click', function(el){
+    var t = d.tasks[SETUP.picker], k = el.getAttribute('data-su-pick'), at = t.answers.indexOf(k);
+    if(at === -1) t.answers.push(k); else t.answers.splice(at, 1);
+    setupRerenderKeep('[data-su-pick="' + k + '"]');
+  });
+  on('[data-su-unpick]', 'click', function(el){ var p = el.getAttribute('data-su-unpick').split(':'); var t = d.tasks[+p[0]]; t.answers.splice(t.answers.indexOf(p[1]), 1); setupRerenderKeep('[data-su-picker="' + p[0] + '"]'); });
+  on('[data-su-unmissing]', 'click', function(el){ var p = el.getAttribute('data-su-unmissing').split(':'); d.tasks[+p[0]].missing.splice(+p[1], 1); setupRerenderKeep('[data-su-picker="' + p[0] + '"]'); });
+
+  // questions
+  on('[data-su-q-text]', 'input', function(el){ d.questions[+el.getAttribute('data-su-q-text')].text = el.value; setupSyncSavebar(); });
+  on('[data-su-q-opts]', 'input', function(el){ var q = d.questions[+el.getAttribute('data-su-q-opts')]; q.options = setupLines(el.value); q.screenOut = q.screenOut.filter(function(o){ return q.options.indexOf(o) !== -1; }); setupSyncSavebar(); });
+  on('[data-su-q-opts]', 'change', function(el){ setupRerenderKeep('#' + el.id); });
+  on('[data-su-q-type]', 'change', function(el){ d.questions[+el.getAttribute('data-su-q-type')].type = el.value; setupRerenderKeep('#' + el.id); });
+  on('[data-su-q-sec]', 'change', function(el){
+    var i = +el.getAttribute('data-su-q-sec'), q = d.questions[i];
+    q.section = el.value; if(q.section !== 'Qualifying') q.screenOut = []; if(q.section === 'Qualifying' && q.type === 'Short answer') q.type = 'Pick one';
+    setupRerenderKeep('#' + el.id);
+  });
+  on('[data-su-q-so]', 'change', function(el){
+    var p = el.getAttribute('data-su-q-so').split(':'), q = d.questions[+p[0]], o = q.options[+p[1]];
+    if(el.checked){ if(q.screenOut.indexOf(o) === -1) q.screenOut.push(o); } else q.screenOut = q.screenOut.filter(function(x){ return x !== o; });
+    setupSyncSavebar();
+  });
+  on('[data-su-q-act]', 'click', function(el){
+    var i = +el.getAttribute('data-i'), act = el.getAttribute('data-su-q-act'), q = d.questions[i];
+    var same = []; d.questions.forEach(function(x, j){ if(x.section === q.section) same.push(j); });
+    var pos = same.indexOf(i);
+    if(act === 'up' || act === 'down'){
+      var j = same[act === 'up' ? pos - 1 : pos + 1]; d.questions[i] = d.questions[j]; d.questions[j] = q;
+      setupRerenderKeep('[data-su-q-act="' + act + '"][data-i="' + j + '"]');
+    } else {
+      SETUP.confirm = { q: i, focus: '[data-su-q-act="del"][data-i="' + i + '"]', html: 'Delete this question? <button type="button" class="btn btn-sm btn-danger" data-su="confirm-yes">Delete</button> <button type="button" class="btn btn-sm" data-su="confirm-no">Keep</button>',
+        yes: function(){ var g = d.questions.splice(i, 1)[0]; if(g.rec) d.gone.questions.push(g.rec); setupRerenderKeep('[data-su-add-q="' + g.section + '"]'); } };
+      setupRerenderKeep('[data-su="confirm-yes"]');
+    }
+  });
+  on('[data-su-add-q]', 'click', function(el){
+    var sec = el.getAttribute('data-su-add-q');
+    d.questions.push({ rec: null, text: '', type: 'Pick one', section: sec, options: sec === 'Qualifying' ? ['Yes', 'No'] : [], screenOut: [] });
+    setupRerenderKeep('#su-q-' + (d.questions.length - 1));
+  });
+  on('[data-su-inv-del]', 'click', function(el){ var v = d.invites.splice(+el.getAttribute('data-su-inv-del'), 1)[0]; if(v.rec) d.gone.invites.push(v.rec); setupRerenderKeep('#su-inv-add'); });
+}
+
+// Show or hide the save bar after typing, without redrawing the whole page (keeps the cursor where it is).
+function setupSyncSavebar(force){
+  var dirty = force || setupDirty(), bar = document.querySelector('.su-savebar');
+  if(dirty && !bar){
+    bar = document.createElement('div'); bar.className = 'su-savebar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Save changes');
+    bar.innerHTML = '<span>Unsaved changes</span><button type="button" class="btn btn-ghost" data-su="discard">Discard</button><button type="button" class="btn btn-primary" data-su="save" id="su-save">Save to Airtable</button>';
+    document.querySelector('.su-wrap').appendChild(bar);
+    bar.querySelector('[data-su="discard"]').onclick = function(){ setupOpen(SETUP.d.id); };
+    bar.querySelector('[data-su="save"]').onclick = function(){ setupSave(); };
+  } else if(!dirty && bar && !SETUP.busy) bar.remove();
+}
+
+function setupNodeAct(d, act, k){
+  var where = setupParentList(d, k); if(!where) return;
+  var list = where.list, i = list.indexOf(list.filter(function(n){ return n.k === k; })[0]), n = list[i];
+  var focus = '[data-su-node-act="' + act + '"][data-k="' + k + '"]';
+  if(act === 'up' && i > 0){ list.splice(i, 1); list.splice(i - 1, 0, n); }
+  else if(act === 'down' && i < list.length - 1){ list.splice(i, 1); list.splice(i + 1, 0, n); }
+  else if(act === 'in' && i > 0){ list.splice(i, 1); list[i - 1].children.push(n); }
+  else if(act === 'out' && where.parent){
+    var up = setupParentList(d, where.parent.k); list.splice(i, 1);
+    up.list.splice(up.list.indexOf(where.parent) + 1, 0, n);
+  }
+  else if(act === 'add'){ var c = { k: setupKey(), label: '', children: [] }; n.children.push(c); focus = '[data-su-node="' + c.k + '"]'; }
+  else if(act === 'del'){
+    var use = setupAnswerUse(d), inside = [];
+    (function walk(x){ if(use[x.k]) inside = inside.concat(use[x.k]); x.children.forEach(walk); })(n);
+    var label = n.label || 'this item';
+    SETUP.confirm = { k: k, focus: focus,
+      html: (inside.length ? '<b>' + esc(label) + '</b> ' + (n.children.length ? 'holds' : 'is') + ' the correct answer for task ' + inside.join(', ') + '. Delete it anyway? ' + (inside.length === 1 ? 'That task' : 'Those tasks') + ' will need a new answer.'
+        : 'Delete <b>' + esc(label) + '</b>' + (n.children.length ? ' and the ' + plural(n.children.length, 'item', 'items') + ' under it' : '') + '?') +
+        ' <button type="button" class="btn btn-sm btn-danger" data-su="confirm-yes">Delete</button> <button type="button" class="btn btn-sm" data-su="confirm-no">Keep</button>',
+      yes: function(){
+        var gone = {}; (function walk(x){ gone[x.k] = true; x.children.forEach(walk); })(n);
+        d.tasks.forEach(function(t){ t.answers = t.answers.filter(function(a){ return !gone[a]; }); });
+        list.splice(list.indexOf(n), 1);
+        setupRerenderKeep(list[Math.min(i, list.length - 1)] ? '[data-su-node="' + list[Math.min(i, list.length - 1)].k + '"]' : '[data-su-add-top]');
+      } };
+    setupRerenderKeep('[data-su="confirm-yes"]');
+    return;
+  }
+  setupRerenderKeep(focus);
+}
+// Text edits keep answers on pages whose path is unchanged; answers on pages that vanished show as missing.
+function setupApplyOutline(d, which, text){
+  var before = {}; setupAllNodes(d).forEach(function(x){ before[x.node.k] = x.path; });
+  d[which] = setupParseOutline(text);
+  d.tasks.forEach(function(t){
+    var keep = [];
+    t.answers.forEach(function(k){
+      var path = before[k], nk = setupPathKey(d, path);
+      if(nk) keep.push(nk); else if(path && t.missing.indexOf(path) === -1) t.missing.push(path);
+    });
+    t.answers = keep;
+    t.missing = t.missing.filter(function(m){ var nk = setupPathKey(d, m); if(nk){ if(t.answers.indexOf(nk) === -1) t.answers.push(nk); return false; } return true; });
+  });
+}
+
+/* ---------- entry point, called by render() for #setup and #setup/<slug> ---------- */
+function renderSetup(root){
+  var m = route().match(/^setup\/(.+)$/);
+  var want = m ? decodeURIComponent(m[1]) : null;
+  if(SETUP.list == null){ setupRender(); setupLoadList().then(function(){ if(!want) setupRender(); }); }
+  if(want){
+    if(!SETUP.d || (SETUP.d.slug !== want && SETUP.d.id !== want)){ SETUP.tab = 'overview'; SETUP.d = null; setupOpen(want); return; }
+  } else if(SETUP.d && !setupDirty()) SETUP.d = null;
+  setupRender();
+}
+window.addEventListener('beforeunload', function(e){ if(route().indexOf('setup') === 0 && setupDirty()){ e.preventDefault(); e.returnValue = ''; } });
 
 function esc(str){
   return (str==null?'':String(str)).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
@@ -2649,6 +3691,7 @@ function renderResults(root){
       '<div class="row between" style="margin-bottom:18px">' +
         '<div><span class="eyebrow">Results · ' + esc(s.slug) + (s.closed ? ' · closed' : '') + '</span><h1 style="font-size:1.6rem">' + esc(s.title) + '</h1></div>' +
         '<div class="row">' +
+          '<a href="#setup/'+esc(encodeURIComponent(s.slug))+'" class="btn">Setup</a>' +
           '<a href="'+esc(testLink)+'" target="_blank" rel="noopener" class="btn" id="view-test-btn">View the test ↗</a>' +
           '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' +
           '<button type="button" class="btn" id="copy-link-btn">Copy participant link</button>' +
@@ -2815,7 +3858,20 @@ function renderResultsBody(body, allRows){
 function render(){
   var root = document.getElementById('app');
   var r = route();
-  if(r === 'setup'){ location.replace('#results'); return; } // the old editor lives in Airtable now
+  if(r === 'preview'){
+    if(!PREVIEW){ location.replace('#setup'); return; }
+    document.body.classList.add('participant');
+    return renderPreview(root);
+  }
+  if(PREVIEW) setupEndPreview();
+  if(r === 'setup' || r.indexOf('setup/') === 0){
+    document.body.classList.remove('participant');
+    document.title = 'Setup \u2013 Wayfinder';
+    if(!isUnlocked()) return renderGate(root, function(){ render(); }, 'Open Setup', 'setup');
+    return renderSetup(root);
+  }
+  var brandName = document.querySelector('.topbar .brand span:last-child');
+  if(brandName && STATE.study) brandName.textContent = STATE.study.title;
   var participant = r !== 'results';
   document.body.classList.toggle('participant', participant);
   if(!STATE.study) return renderBlocked(root, 'missing');
