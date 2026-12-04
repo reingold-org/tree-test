@@ -54,10 +54,11 @@ async function loadRecords() {
   return { tests, tasks, invites, screener };
 }
 
-// "Members\n  My Benefits\n    What Tier Am I?" -> nested tree under Home
-function parseTree(text, problems) {
-  const root = { id: 'root', label: 'Home', children: [] };
+// "Members\n  My Benefits\n    What Tier Am I?" -> nested tree under Home.
+// fieldName labels problems ("Tree" or "Utility links"); pass an existing root to add to it.
+function parseTree(text, problems, fieldName = 'Tree', root = { id: 'root', label: 'Home', children: [] }) {
   const stack = [{ node: root, depth: -1 }];
+  const added = [];
   String(text || '').split(/\r?\n/).forEach((raw, n) => {
     if (!raw.trim()) return;
     const indent = raw.replace(/\t/g, '  ').match(/^ */)[0].length;
@@ -65,15 +66,16 @@ function parseTree(text, problems) {
     const label = raw.trim().replace(/^[-*•]\s+/, '');
     while (stack.length > 1 && stack[stack.length - 1].depth >= depth) stack.pop();
     const parent = stack[stack.length - 1];
-    if (depth > parent.depth + 1) problems.push(`Tree line ${n + 1} ("${label}") is indented more than one level past the line above it.`);
+    if (depth > parent.depth + 1) problems.push(`${fieldName} line ${n + 1} ("${label}") is indented more than one level past the line above it.`);
     const path = [...stack.slice(1).map(s => s.node.label), label].join(' > ');
     const node = { id: 'n_' + fnv(path.toLowerCase()), label, children: [] };
-    if (parent.node.children.some(c => c.label.toLowerCase() === label.toLowerCase())) problems.push(`"${path}" appears twice in the tree.`);
+    if (parent.node.children.some(c => c.label.toLowerCase() === label.toLowerCase())) problems.push(`"${path}" appears twice${fieldName === 'Tree' ? ' in the tree' : ' (in Tree and Utility links, or twice in Utility links)'}.`);
     parent.node.children.push(node);
+    if (parent.node === root) added.push(node);
     stack.push({ node, depth });
   });
-  if (!root.children.length) problems.push('The Tree field is empty.');
-  return root;
+  if (fieldName === 'Tree' && !root.children.length) problems.push('The Tree field is empty.');
+  return { root, added };
 }
 
 function findByPath(tree, parts) {
@@ -91,7 +93,10 @@ function buildTest(test, allTasks, allInvites, allScreener) {
   const problems = [];
   const slug = str(f['Slug']).trim();
   if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) problems.push(`Slug "${slug}" must be lowercase letters, numbers and dashes.`);
-  const tree = parseTree(f['Tree'], problems);
+  const tree = parseTree(f['Tree'], problems).root;
+  // Utility links (header links like Careers or Sign in): top-level items marked utility, which the
+  // page shows smaller, apart from the main menu, on every level. Same outline format as Tree.
+  parseTree(f['Utility links'], problems, 'Utility links', tree).added.forEach(n => { n.utility = true; });
 
   const tasks = allTasks
     .filter(t => links(t.fields['Test']).includes(test.id))

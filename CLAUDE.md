@@ -10,7 +10,7 @@ People follow its **How to** table; this file is the same process for an agent.
 
 | Table | ID | What it holds |
 | --- | --- | --- |
-| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Screen-out message, Tree, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
+| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Screen-out message, Tree, Utility links, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
 | Tasks | `tbl5DuZiZ9nv7Yv8a` | Linked Test, Order, Task wording, Correct answers (one `A > B > C` path per line), Team notes |
 | Invites | `tblkA0T2iJHifghoL` | Linked Test, Invitee; formulas Token, Invite link |
 | Screener | `tblzTTrs13RCEzCJq` | Participant questions: linked Test, Order, Section (Qualifying / About you / After the tasks), Question, Answer type (Pick one / Pick any / Short answer), Options and Screen out (one per line) |
@@ -61,3 +61,8 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   and they're left out of Results except the Who took part recruitment funnel.
 - Every answer is saved in Screener JSON with its section and type. Results uses it for the
   Compare groups (tasks x answers) and Who took part tabs, the filter, and both CSV exports.
+- Utility links (Tests › Utility links, same outline format as Tree) are the site's header
+  links. Publish adds them as top-level nodes with `utility: true`. The page leaves them out of
+  the main list and shows them as a smaller "Other links" group on every level; choosing one
+  from inside a section resets the path to Home, logs `jump` and counts as a backtrack. Click
+  paths draw them small and faded at the bottom. Footer links never go in a tree test.
