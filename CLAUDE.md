@@ -13,6 +13,7 @@ People follow its **How to** table; this file is the same process for an agent.
 | Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Tree, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
 | Tasks | `tbl5DuZiZ9nv7Yv8a` | Linked Test, Order, Task wording, Correct answers (one `A > B > C` path per line), Team notes |
 | Invites | `tblkA0T2iJHifghoL` | Linked Test, Invitee; formulas Token, Invite link |
+| Screener | `tblzTTrs13RCEzCJq` | Optional questions before the tasks: linked Test, Order, Question, Answer type (Pick one/Pick any), Options and Screen out (one per line) |
 | Sessions | `tbllB9ejvuV3RnGCP` | Written only by the automation "Save tree test session (multi-test)" (`wflILgYD9iMNlX323`) |
 | How to | `tbldN0VNtHAOsAILI` | Human directions |
 
@@ -22,10 +23,10 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
 
 ## Publishing a test ("publish the X tree test", "generate the link for X")
 
-1. Read the test record, its Tasks and (for Invite tokens) its Invites with the Airtable
+1. Read the test record, its Tasks, its Screener questions and (for Invite tokens) its Invites with the Airtable
    connector. Confirm with the user before changing Status.
-2. Write a dump of **all** Tests, Tasks and Invites records, outside the repo:
-   `{"tests":[{id, fields}], "tasks":[...], "invites":[...]}`, using field names, linked
+2. Write a dump of **all** Tests, Tasks, Invites and Screener records, outside the repo:
+   `{"tests":[{id, fields}], "tasks":[...], "invites":[...], "screener":[...]}`, using field names, linked
    fields as arrays of record IDs and select fields as their option names.
 3. From the repo root run `node scripts/publish-tests.mjs --from <dump.json>`. It refuses to
    publish if anything is wrong (bad slug, a correct answer that isn't a leaf page in the
@@ -50,3 +51,6 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   CORS preflight. Don't switch to JSON POSTs.
 - Accessibility (WCAG 2.1 AA) was verified on the participant screens; keep focus handling,
   the `#sr-status` live region and contrast tokens intact.
+- Screened-out people are saved (Screened out ticked, no tasks), marked done in their browser,
+  and left out of Results. Screener answers are saved as readable lines and as JSON (the
+  Results filter reads the JSON).
