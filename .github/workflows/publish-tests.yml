@@ -1,22 +1,33 @@
 name: Publish tests from Airtable
 
-# Run this from the Actions tab ("Run workflow") after setting up or changing a
-# test in Airtable. It rebuilds tests/<slug>.json for every Live or Closed test
-# and opens a pull request; merging it puts the change live.
+# Rebuilds tests/<slug>.json for every Live or Closed test in Airtable and commits
+# the result to main, which puts it live on GitHub Pages.
 #
-# One-time setup (repository Settings):
-#   - Secrets and variables > Actions > New repository secret:
-#       AIRTABLE_TOKEN = a personal access token with data.records:read on the
-#       Wayfinder Tree Test Results base
-#   - Actions > General > Workflow permissions: allow GitHub Actions to create
-#     and approve pull requests
+# Started by the Publish / Go live button in Wayfinder Setup (through the Airtable
+# automation "Publish from Setup", which passes the test's record ID), or by hand
+# from the Actions tab with "Run workflow".
+#
+# One-time setup (repository Settings > Secrets and variables > Actions):
+#   AIRTABLE_TOKEN = Airtable personal access token for the Wayfinder base with
+#                    data.records:read and data.records:write (write lets this
+#                    workflow mark the test Published or Failed in Airtable)
 
 on:
   workflow_dispatch:
+    inputs:
+      record_id:
+        description: Airtable record ID of the test that asked to be published (optional)
+        required: false
+        default: ''
 
 permissions:
   contents: write
-  pull-requests: write
+  pages: write
+
+# One publish at a time; a second request waits for the first to finish.
+concurrency:
+  group: publish-tests
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -27,17 +38,52 @@ jobs:
         with:
           node-version: 22
       - name: Build test files from Airtable
+        id: build
         env:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
-        run: node scripts/publish-tests.mjs
-      - name: Open a pull request with the changes
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: publish-tests
-          delete-branch: true
-          commit-message: Publish tests from Airtable
-          title: Publish tests from Airtable
-          body: |
-            Rebuilt `tests/*.json` from the Tests, Tasks and Invites tables in Airtable.
-            Merge to put these tests live. Correct answers are not in these files.
-          add-paths: tests/
+        run: |
+          set -o pipefail
+          node scripts/publish-tests.mjs 2> problems.txt || { cat problems.txt; exit 1; }
+      - name: Commit and push to main
+        id: push
+        run: |
+          git config user.name "Wayfinder publish"
+          git config user.email "actions@github.com"
+          git add tests/
+          if git diff --cached --quiet; then
+            echo "No changes to the test files."
+          else
+            git commit -m "Publish tests from Airtable"
+            git push origin HEAD:main
+          fi
+      - name: Rebuild the site
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages rebuild not requested (the push will still deploy)."
+      - name: Mark the test Published in Airtable
+        if: success() && inputs.record_id != ''
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          RECORD_ID: ${{ inputs.record_id }}
+        run: |
+          node -e '
+            const body = { records: [{ id: process.env.RECORD_ID, fields: { "Publish status": "Published", "Last published": new Date().toISOString() } }] };
+            fetch("https://api.airtable.com/v0/appIT5nBvbDXS8Qzj/tblGueFjb2sIQUIB4", { method: "PATCH", headers: { Authorization: "Bearer " + process.env.AIRTABLE_TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+              .then(r => { if (!r.ok) return r.text().then(t => { console.log("Couldn’t update Airtable:", r.status, t); }); });
+          '
+      - name: Mark the test Failed in Airtable
+        if: failure() && inputs.record_id != ''
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          RECORD_ID: ${{ inputs.record_id }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            let why = "";
+            try { why = fs.readFileSync("problems.txt", "utf8").split("\n").map(l => l.trim()).filter(l => l && !/^Nothing was published/.test(l)).join(" ").slice(0, 300); } catch (e) {}
+            const status = "Failed: " + (why || "the publish step stopped. See the Actions tab on GitHub.");
+            const body = { records: [{ id: process.env.RECORD_ID, fields: { "Publish status": status } }] };
+            fetch("https://api.airtable.com/v0/appIT5nBvbDXS8Qzj/tblGueFjb2sIQUIB4", { method: "PATCH", headers: { Authorization: "Bearer " + process.env.AIRTABLE_TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+              .then(r => { if (!r.ok) return r.text().then(t => { console.log("Couldn’t update Airtable:", r.status, t); }); });
+          '

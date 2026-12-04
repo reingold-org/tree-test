@@ -1,7 +1,7 @@
 # Wayfinder tree test: notes for Claude
 
 One static page (`index.html`) runs every tree test. A test's link is
-`https://reingold-research.github.io/tree-test/?test=<slug>`; with no `?test=` the page
+`https://reingold-org.github.io/tree-test/?test=<slug>`; with no `?test=` the page
 loads `demo`. The page loads `tests/<slug>.json`, which is built from Airtable. Don't edit
 `tests/*.json` by hand.
 
@@ -33,8 +33,11 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
    Tree, no invites for a token test, etc.) and prints why: pass that on in plain words.
    On success it writes `tests/<slug>.json` for every Live/Closed test and removes the rest.
 4. Commit only `tests/` on a new branch and open a pull request. The user merges it; Pages
-   updates in a minute or two. (People can do the same with the "Publish tests from
-   Airtable" GitHub Action, which needs the `AIRTABLE_TOKEN` repo secret.)
+   updates in a minute or two. People normally publish from Setup instead: Go live / Publish
+   ticks *Publish requested* on the Tests record, the Airtable automation *Publish from Setup*
+   (`wfloSn69q4btCWByT`, secret `GITHUB_TOKEN`) dispatches the "Publish tests from Airtable"
+   workflow with the record ID, and the workflow commits `tests/` to main and sets *Publish
+   status* / *Last published* (it needs the `AIRTABLE_TOKEN` repo secret with read and write).
 5. Give the user the Test URL (or say to mail-merge the Invites' Invite link column) and the
    Admin URL for their own trial run.
 

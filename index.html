@@ -1641,7 +1641,7 @@ function setupPublish(newStatus){
       if(err.type === 'UNKNOWN_FIELD_NAME' || err.status === 422){
         var statusOnly = newStatus ? setupWrite('PATCH', SETUP_T.tests, [{ id: d.id, fields: { 'Status': newStatus } }]) : Promise.resolve();
         return statusOnly.then(function(){ return setupOpen(d.id); }).then(function(){
-          SETUP.note = { kind: 'warn', html: (newStatus ? 'Status set to ' + esc(newStatus) + '. ' : '') + 'One-click publishing isn’t connected yet, so publish by hand: run <a href="' + SETUP_GITHUB_ACTION + '" target="_blank" rel="noopener">Publish tests from Airtable ↗</a> on GitHub, then merge the pull request it opens (or ask Claude).' };
+          SETUP.note = { kind: 'warn', html: (newStatus ? 'Status set to ' + esc(newStatus) + '. ' : '') + 'One-click publishing isn’t connected yet, so publish by hand: run <a href="' + SETUP_GITHUB_ACTION + '" target="_blank" rel="noopener">Publish tests from Airtable ↗</a> on GitHub (or ask Claude). It updates the live site in a minute or two.' };
           setupRender();
         });
       }
