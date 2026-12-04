@@ -54,10 +54,6 @@ button{font-family:inherit;}
 .brand:hover .mark{filter:brightness(1.12);}
 .brand:hover span:last-child{color:var(--accent-strong);}
 .brand .mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono";font-size:.8rem;font-weight:600;flex:none;}
-.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;}
-.tab{border:none;background:none;padding:7px 14px;border-radius:7px;font-size:.85rem;font-weight:600;color:var(--ink-dim);cursor:pointer;}
-.tab.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
-.tab:hover:not(.active){color:var(--ink);}
 
 main{flex:1;width:100%;}
 .wrap{max-width:720px;margin:0 auto;padding:40px 24px 80px;}
@@ -1910,6 +1906,7 @@ function renderResults(root){
       '<div class="row between" style="margin-bottom:18px">' +
         '<div><span class="eyebrow">Results · ' + esc(s.slug) + (s.closed ? ' · closed' : '') + '</span><h1 style="font-size:1.6rem">' + esc(s.title) + '</h1></div>' +
         '<div class="row">' +
+          '<a href="'+esc(testLink)+'" target="_blank" rel="noopener" class="btn" id="view-test-btn">View the test ↗</a>' +
           '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' +
           '<button type="button" class="btn" id="copy-link-btn">Copy participant link</button>' +
         '</div>' +
@@ -2074,23 +2071,10 @@ function renderChrome(){
   bar.className = 'topbar';
   bar.setAttribute('role','banner');
   var treeMark = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L8 8H16L12 2Z M12 6L6 13H18L12 6Z M12 10L4 18H20L12 10Z M10 18H14V22H10V18Z" fill="currentColor"/></svg>';
-  bar.innerHTML = '<div class="brand"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study ? STATE.study.title : 'Tree test') + '</span></div>' +
-    '<nav class="tabs" aria-label="Researcher">' +
-      '<button type="button" class="tab" data-r="test">Take the test</button>' +
-      '<button type="button" class="tab" data-r="results">Results</button>' +
-    '</nav>';
+  // Just the study title: no Take the test / Results switch. Researchers reach Results at
+  // #results, and Results has its own "View the test" button.
+  bar.innerHTML = '<div class="brand"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study ? STATE.study.title : 'Tree test') + '</span></div>';
   document.body.insertBefore(bar, document.getElementById('app'));
-  function syncTabs(){
-    var r = route();
-    bar.querySelectorAll('.tab').forEach(function(b){
-      var on = b.getAttribute('data-r') === r;
-      b.classList.toggle('active', on);
-      if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
-    });
-  }
-  bar.querySelectorAll('.tab').forEach(function(b){ b.onclick = function(){ location.hash = '#'+b.getAttribute('data-r'); }; });
-  window.addEventListener('hashchange', syncTabs);
-  syncTabs();
 }
 
 document.body.classList.add('shell');
