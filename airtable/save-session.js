@@ -70,11 +70,11 @@ const browserId = String(b.browser_id || '').trim();
 const panelId = String(b.panel_id || '').trim();
 if (slug && !isAdmin) {
   const q = await sessionsT.selectRecordsAsync({
-    fields: ['Session ID', 'Test slug', 'Browser ID', 'Invite token', 'Panel ID', 'Admin run']
+    fields: ['Session ID', 'Test slug', 'Browser ID', 'Invite token', 'Panel ID', 'Admin run', 'Screened out']
   });
   q.records.forEach(r => {
     if (String(r.getCellValueAsString('Test slug')).toLowerCase() !== slug) return;
-    if (r.getCellValue('Admin run')) return;
+    if (r.getCellValue('Admin run') || r.getCellValue('Screened out')) return;
     const sid = r.getCellValueAsString('Session ID');
     if (browserId && r.getCellValueAsString('Browser ID') === browserId) reasons.push('same browser as ' + sid);
     if (token && r.getCellValueAsString('Invite token') === token) reasons.push('same invite as ' + sid);
@@ -83,6 +83,12 @@ if (slug && !isAdmin) {
 }
 
 function num(v) { const n = parseFloat(v); return isFinite(n) ? n : null; }
+
+// 5. Screener answers: kept as JSON for the Results filter and as readable lines here.
+let screener = [];
+try { screener = JSON.parse(b.screener_json || '[]'); } catch (e) { screener = []; }
+const screenerText = screener.map(x => `${x.question}: ${(x.answers || []).join('; ')}`).join('\n');
+const screenedOut = String(b.screened_out || '') === 'yes';
 
 const fields = {
   'Session ID': String(b.session_id || ''),
@@ -100,7 +106,10 @@ const fields = {
   'Panel ID': panelId,
   'Admin run': isAdmin,
   'Possible duplicate': reasons.length > 0,
-  'Duplicate reason': reasons.slice(0, 5).join('; ')
+  'Duplicate reason': reasons.slice(0, 5).join('; '),
+  'Screener answers': screenerText,
+  'Screener JSON': screener.length ? JSON.stringify(screener) : '',
+  'Screened out': screenedOut
 };
 if (test) fields['Test'] = [{ id: test.id }];
 if (invite) fields['Invite'] = [{ id: invite.id }];

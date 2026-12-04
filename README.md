@@ -6,7 +6,8 @@ A free, self-hosted tree-testing tool. One page runs every test:
 
 - **Set up a test in Airtable** (base *Wayfinder Tree Test Results*): a record in **Tests**
   with the menu tree and participant copy, a record per task in **Tasks** with its correct
-  answers, and (optionally) one **Invites** record per participant. Step-by-step directions
+  answers, optional **Screener** questions asked before the tasks, and (optionally) one
+  **Invites** record per participant. Step-by-step directions
   are in the base's **How to** table.
 - **Publish** with the *Publish tests from Airtable* GitHub Action (Actions tab → Run
   workflow) or by asking Claude. Either builds `tests/<slug>.json` and opens a pull request;

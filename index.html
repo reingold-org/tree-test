@@ -65,6 +65,14 @@ main{flex:1;width:100%;}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
 .card + .card{margin-top:16px;}
+/* screener */
+.sq{border:0;margin:0 0 22px;padding:0;}
+.sq legend{font-weight:600;color:var(--ink);margin-bottom:4px;padding:0;font-size:1rem;}
+.sq .sq-hint{font-size:.84rem;color:var(--ink-dim);margin:0 0 8px;}
+.sq label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--control-border);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--surface);color:var(--ink);}
+.sq label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);}
+.sq input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none;}
+.sq-error{color:var(--danger);font-size:.86rem;font-weight:600;margin:0 0 8px;}
 .setup-grid > .card + .card{margin-top:0;} /* cards inside the two-column Setup grid sit side by side, not stacked — undo the generic rule above so their tops line up */
 .drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .drawer summary::-webkit-details-marker{display:none;}
@@ -88,7 +96,7 @@ main{flex:1;width:100%;}
 .row.between{justify-content:space-between;}
 .stack{display:flex;flex-direction:column;gap:10px;}
 label{font-size:.8rem;font-weight:600;color:var(--ink-dim);display:block;margin-bottom:5px;}
-input[type=text],input[type=password],input[type=email],textarea{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);}
+input[type=text],input[type=password],input[type=email],select,textarea{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);}
 textarea{resize:vertical;min-height:80px;font-family:"IBM Plex Mono";font-size:.8rem;}
 .field{margin-bottom:14px;}
 .hint{font-size:.78rem;color:var(--ink-faint);margin-top:4px;}
@@ -356,14 +364,18 @@ function nodeIdForPath(tree, normalised){
 }
 // One Airtable record per session -> the per-task rows every Results view reads.
 var resultsRecordIdsBySession = {};
-var hiddenAdminSessions = 0;
+var hiddenAdminSessions = 0, screenedOutSessions = 0;
 function sessionRecordsToRows(records){
   var rows = [];
   resultsRecordIdsBySession = {};
   hiddenAdminSessions = 0;
+  screenedOutSessions = 0;
   records.forEach(function(rec){
     var f = rec.fields || {};
     if(f['Admin run']){ hiddenAdminSessions++; return; }
+    if(f['Screened out']){ screenedOutSessions++; return; }
+    var screener = [];
+    try{ screener = JSON.parse(f['Screener JSON'] || '[]'); }catch(e){ screener = []; }
     var sid = f['Session ID'] || rec.id;
     (resultsRecordIdsBySession[sid] = resultsRecordIdsBySession[sid] || []).push(rec.id);
     var answers = [];
@@ -373,6 +385,7 @@ function sessionRecordsToRows(records){
       a.timestamp = f['Submitted'] || a.timestamp;
       a.respondent = f['Respondent'] || a.respondent || '';
       a.flagged = f['Possible duplicate'] ? (f['Duplicate reason'] || 'possible repeat') : '';
+      a.screener = screener;
       // Score against the current answer key when this row recorded where it landed;
       // older rows keep the score they were saved with.
       var key = TASK_KEY[a.task_id];
@@ -514,7 +527,63 @@ function renderIntro(root){
     '</div>';
   document.getElementById('start-btn').onclick = function(){
     testSession = newTestSession();
-    nextTask();
+    if((s.screener || []).length) renderScreener(root);
+    else nextTask();
+  };
+}
+
+/* Screener: questions asked before the tasks, defined per test in Airtable. A person
+   who picks a "screen out" answer goes straight to a thank-you and takes no tasks; the
+   session is still saved (marked Screened out) so recruitment can be tracked. */
+function renderScreener(root){
+  var s = STATE.study;
+  document.title = 'A few questions \u2013 ' + s.title;
+  root.innerHTML =
+    '<div class="wrap"><div class="card">' +
+      '<span class="eyebrow">Before you start</span>' +
+      '<h1 style="font-size:1.5rem" id="screener-heading" tabindex="-1">A few quick questions about you</h1>' +
+      '<p class="hint" style="margin-bottom:18px">These help us understand the results. Please answer every question.</p>' +
+      '<form id="screener-form" novalidate>' +
+        s.screener.map(function(q, qi){
+          var type = q.type === 'any' ? 'checkbox' : 'radio';
+          return '<fieldset class="sq" id="sq-' + qi + '" aria-describedby="sq-err-' + qi + (q.type === 'any' ? ' sq-hint-' + qi : '') + '">' +
+            '<legend>' + (qi + 1) + '. ' + esc(q.text) + '</legend>' +
+            (q.type === 'any' ? '<p class="sq-hint" id="sq-hint-' + qi + '">Select all that apply.</p>' : '') +
+            '<p class="sq-error" id="sq-err-' + qi + '" hidden></p>' +
+            q.options.map(function(o, oi){
+              return '<label><input type="' + type + '" name="sq' + qi + '" value="' + oi + '"><span>' + esc(o) + '</span></label>';
+            }).join('') +
+          '</fieldset>';
+        }).join('') +
+        '<button type="submit" class="btn btn-primary">Continue <span aria-hidden="true">→</span></button>' +
+      '</form>' +
+    '</div></div>';
+  focusEl(document.getElementById('screener-heading'));
+  document.getElementById('screener-form').onsubmit = function(e){
+    e.preventDefault();
+    var answers = [], firstMissing = null;
+    s.screener.forEach(function(q, qi){
+      var picked = Array.prototype.slice.call(root.querySelectorAll('input[name="sq' + qi + '"]:checked')).map(function(i){ return q.options[+i.value]; });
+      var err = document.getElementById('sq-err-' + qi);
+      if(!picked.length){
+        err.textContent = q.type === 'any' ? 'Please select at least one option.' : 'Please choose an answer.';
+        err.hidden = false;
+        if(firstMissing === null) firstMissing = qi;
+      } else { err.hidden = true; err.textContent = ''; }
+      answers.push({ id: q.id, question: q.text, answers: picked });
+    });
+    if(firstMissing !== null){
+      announce('Please answer every question.');
+      var first = root.querySelector('input[name="sq' + firstMissing + '"]');
+      if(first) first.focus();
+      return;
+    }
+    testSession.screener = answers;
+    testSession.screenedOut = s.screener.some(function(q, qi){
+      return answers[qi].answers.some(function(a){ return (q.screenOut || []).indexOf(a) !== -1; });
+    });
+    if(testSession.screenedOut) renderTestDone();
+    else nextTask();
   };
 }
 
@@ -671,6 +740,8 @@ function renderTestDone(){
     inviteToken: ACCESS.token,
     panelId: ACCESS.panelId,
     browserId: browserId(),
+    screener: testSession.screener || [],
+    screenedOut: !!testSession.screenedOut,
     answers: testSession.answers
   };
   window.__lastResult = resultRecord;
@@ -717,6 +788,8 @@ function sessionFormBody(rec){
   p.set('direct', String(rows.filter(function(r){ return r.direct === 'yes'; }).length));
   p.set('total_time_s', String(Math.round(totalTime * 10) / 10));
   p.set('answers_json', JSON.stringify(rows));
+  p.set('screener_json', JSON.stringify(rec.screener || []));
+  p.set('screened_out', rec.screenedOut ? 'yes' : 'no');
   return p.toString();
 }
 
@@ -739,7 +812,9 @@ function renderThankYou(root){
       '<div class="card">' +
         '<span class="eyebrow">All done</span>' +
         '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Thank you!</h1>' +
-        '<p>' + (STATE.study.thankYou ? esc(STATE.study.thankYou).replace(/\n/g,'<br>') : 'Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.') + '</p>' +
+        '<p>' + (testSession && testSession.screenedOut
+          ? 'Thanks for your interest. This study is looking for people with a different background, so there\'s nothing more to do. You can close this tab now.'
+          : (STATE.study.thankYou ? esc(STATE.study.thankYou).replace(/\n/g,'<br>') : 'Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.')) + '</p>' +
       '</div>' +
     '</div>';
   document.title = 'Thank you \u2013 ' + STATE.study.title;
@@ -1467,10 +1542,36 @@ function renderResults(root){
     });
 }
 
+// Results can be narrowed to sessions whose screener answer to one question includes one option.
+var screenerFilter = { q: '', a: '' }; // q = screener question id, a = option text
+function screenerFiltered(rows){
+  if(!screenerFilter.q || !screenerFilter.a) return rows;
+  return rows.filter(function(r){
+    return (r.screener || []).some(function(x){ return x.id === screenerFilter.q && (x.answers || []).indexOf(screenerFilter.a) !== -1; });
+  });
+}
+function screenerFilterHtml(){
+  var qs = STATE.study.screener || [];
+  if(!qs.length) return '';
+  var q = qs.filter(function(x){ return x.id === screenerFilter.q; })[0];
+  return '<div class="row" style="margin:0 0 16px;gap:10px;align-items:flex-end;flex-wrap:wrap">' +
+    '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim);max-width:100%">Filter by screener question' +
+      '<select id="sf-q" class="input" style="max-width:520px"><option value="">All respondents</option>' +
+        qs.map(function(x, i){ return '<option value="'+esc(x.id)+'"'+(x.id===screenerFilter.q?' selected':'')+'>'+(i+1)+'. '+esc(x.text)+'</option>'; }).join('') +
+      '</select></label>' +
+    (q ? '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim)">Answer' +
+      '<select id="sf-a" class="input"><option value="">Choose an answer</option>' +
+        q.options.map(function(o){ return '<option'+(o===screenerFilter.a?' selected':'')+'>'+esc(o)+'</option>'; }).join('') +
+      '</select></label>' : '') +
+    (screenerFilter.q ? '<button class="btn btn-ghost" id="sf-clear">Clear filter</button>' : '') +
+  '</div>';
+}
+
 var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'journeys' | 'clickpaths' | 'analysis' — not persisted, resets on reload
 
-function renderResultsBody(body, rows){
+function renderResultsBody(body, allRows){
   var s = STATE.study;
+  var rows = screenerFiltered(allRows);
   var stats = computeStatsFromRows(rows, s.tasks);
 
   var subTabsHtml =
@@ -1504,20 +1605,27 @@ function renderResultsBody(body, rows){
       '<div class="stat-card"><div class="num">'+stats.overall.directPct+'%</div><div class="lbl">Direct paths (no backtracking)</div></div>' +
       '<div class="stat-card"><div class="num">'+stats.avgTime+'s</div><div class="lbl">Avg. time per task</div></div>' +
     '</div>' +
-    (hiddenAdminSessions ? '<p class="hint" style="margin:-6px 0 14px">' + plural(hiddenAdminSessions, 'admin run is', 'admin runs are') + ' left out of these numbers.</p>' : '') +
+    (hiddenAdminSessions || screenedOutSessions ? '<p class="hint" style="margin:-6px 0 14px">Left out of these numbers: ' +
+      [hiddenAdminSessions ? plural(hiddenAdminSessions, 'admin run', 'admin runs') : '', screenedOutSessions ? plural(screenedOutSessions, 'person screened out', 'people screened out') : ''].filter(Boolean).join(', ') + '.</p>' : '') +
+    screenerFilterHtml() +
+    (screenerFilter.q && screenerFilter.a ? '<p class="hint" style="margin:-6px 0 14px">Showing ' + plural(stats.totalSessions, 'session', 'sessions') + ' that answered “' + esc(screenerFilter.a) + '”.</p>' : '') +
     subTabsHtml +
     '<div id="results-subview">' + mainContentHtml + '</div>' +
     (rows.length ? '<div class="row" style="margin-top:16px"><button class="btn" id="export-csv-btn">Export all results (CSV)</button><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>' : '<div class="row" style="margin-top:18px"><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>');
 
+  var sfq = document.getElementById('sf-q'), sfa = document.getElementById('sf-a'), sfc = document.getElementById('sf-clear');
+  if(sfq) sfq.onchange = function(){ screenerFilter = { q: sfq.value, a: '' }; renderResultsBody(body, allRows); var el = document.getElementById(sfq.value ? 'sf-a' : 'sf-q'); if(el) el.focus(); };
+  if(sfa) sfa.onchange = function(){ screenerFilter.a = sfa.value; renderResultsBody(body, allRows); var el = document.getElementById('sf-a'); if(el) el.focus(); };
+  if(sfc) sfc.onclick = function(){ screenerFilter = { q: '', a: '' }; renderResultsBody(body, allRows); var el = document.getElementById('sf-q'); if(el) el.focus(); };
   body.querySelectorAll('.subtab').forEach(function(b){
-    b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, rows); };
+    b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, allRows); };
   });
   body.querySelectorAll('[data-sort-key]').forEach(function(th){
     th.onclick = function(){
       var key = th.getAttribute('data-sort-key');
       if(journeySort.key === key){ journeySort.dir = journeySort.dir === 'asc' ? 'desc' : 'asc'; }
       else { journeySort = { key: key, dir: 'asc' }; }
-      renderResultsBody(body, rows);
+      renderResultsBody(body, allRows);
     };
   });
 
@@ -1558,8 +1666,15 @@ function renderResultsBody(body, rows){
 
   var exportBtn = document.getElementById('export-csv-btn');
   if(exportBtn) exportBtn.onclick = function(){
-    var header = Object.keys(rows[0]);
-    var csvRows = [header].concat(rows.map(function(r){ return header.map(function(h){ return r[h]; }); }));
+    // One column per screener question instead of the raw screener object.
+    var qs = s.screener || [];
+    var header = Object.keys(rows[0]).filter(function(h){ return h !== 'screener'; });
+    var csvRows = [header.concat(qs.map(function(q, i){ return 'Screener ' + (i+1) + ': ' + q.text; }))].concat(rows.map(function(r){
+      return header.map(function(h){ return r[h]; }).concat(qs.map(function(q){
+        var x = (r.screener || []).filter(function(y){ return y.id === q.id; })[0];
+        return x ? (x.answers || []).join('; ') : '';
+      }));
+    }));
     var csv = csvRows.map(function(row){ return row.map(function(v){ v = String(v==null?'':v).replace(/"/g,'""'); return /[",\n]/.test(v) ? '"'+v+'"' : v; }).join(','); }).join('\n');
     var blob = new Blob([csv], {type:'text/csv'});
     var url = URL.createObjectURL(blob);
