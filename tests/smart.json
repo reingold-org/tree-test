@@ -3,6 +3,7 @@
   "title": "SMART Website Navigation",
   "intro": "Thank you for taking the time to participate in our tree testing survey today. We are working to improve how information is organized on the SMART website, and your feedback is extremely valuable to us.\n\nThis survey will take approximately 10 to 15 minutes to complete. For each task, you will be asked to find specific information by selecting from a list of options. Please select the option you believe best completes the task.\n\nYour responses will be confidential and will be used only for research purposes. There are no right or wrong answers. We're interested in how you naturally look for information and what makes sense to you. Your feedback will help us make the SMART website easier to use.",
   "thankYou": "",
+  "screenOutMessage": "",
   "closed": false,
   "tree": {
     "id": "root",
@@ -243,6 +244,7 @@
       "id": "reczEukZLIzwnUFGs",
       "text": "Do you live, work or go to school in Wayne, Oakland or Macomb County?",
       "type": "one",
+      "section": "qualify",
       "options": [
         "Yes",
         "No"
@@ -252,9 +254,25 @@
       ]
     },
     {
+      "id": "recWZtsDZncfJMfsJ",
+      "text": "How often do you visit the SMART website (smartbus.org)?",
+      "type": "one",
+      "section": "qualify",
+      "options": [
+        "Weekly or more",
+        "About once a month",
+        "A few times a year",
+        "Rarely or never"
+      ],
+      "screenOut": [
+        "Weekly or more"
+      ]
+    },
+    {
       "id": "recJK3gyZurJxTvnw",
       "text": "How often do you ride SMART buses?",
       "type": "one",
+      "section": "about",
       "options": [
         "5 or more days a week",
         "1–4 days a week",
@@ -269,6 +287,7 @@
       "id": "recZnAj5WmMiGuWuI",
       "text": "Which SMART services have you used in the past 12 months?",
       "type": "any",
+      "section": "about",
       "options": [
         "Fixed route",
         "FAST limited-stop bus",
@@ -280,23 +299,10 @@
       "screenOut": []
     },
     {
-      "id": "recWZtsDZncfJMfsJ",
-      "text": "How often do you visit the SMART website (smartbus.org)?",
-      "type": "one",
-      "options": [
-        "Weekly or more",
-        "About once a month",
-        "A few times a year",
-        "Rarely or never"
-      ],
-      "screenOut": [
-        "Weekly or more"
-      ]
-    },
-    {
       "id": "rec8p9LQZ6BAo4pLk",
       "text": "How do you usually find bus times and plan trips?",
       "type": "any",
+      "section": "about",
       "options": [
         "SMART website",
         "Transit app",
@@ -310,6 +316,7 @@
       "id": "recOMO1CvBrDvAmcu",
       "text": "Do you have a disability or health condition that affects how you get around or use websites?",
       "type": "any",
+      "section": "about",
       "options": [
         "Mobility (including wheelchair, walker or cane)",
         "Vision",
@@ -325,6 +332,7 @@
       "id": "recgEMNKL3HTIH35C",
       "text": "Which of these describe you?",
       "type": "any",
+      "section": "about",
       "options": [
         "I commute to work or school",
         "I arrange rides for a family member or someone I care for",

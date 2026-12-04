@@ -124,21 +124,35 @@ function buildTest(test, allTasks, allInvites, allScreener) {
     repeatProtection.tokenHashes = tokens.map(t => sha256(`${slug}:${t}`).slice(0, 24)).sort();
   }
 
-  // Screener questions, asked before the tasks. Screen-out options must be real options.
+  // Participant questions (the Screener table), in three sections:
+  //   qualify: first page; a Screen out answer ends the study on the screen-out page
+  //   about:   after qualifying, info only
+  //   after:   follow-up questions once the tasks are done
+  // A blank Section means qualify when Screen out is filled in, otherwise about.
+  const SECTIONS = { 'Qualifying': 'qualify', 'About you': 'about', 'After the tasks': 'after' };
+  const TYPES = { 'Pick one': 'one', 'Pick any': 'any', 'Short answer': 'text' };
   const screener = allScreener
     .filter(q => links(q.fields['Test']).includes(test.id))
     .sort((a, b) => (a.fields['Order'] ?? 1e9) - (b.fields['Order'] ?? 1e9))
     .map((q, i) => {
       const label = `Screener question ${q.fields['Order'] ?? i + 1}`;
       const text = str(q.fields['Question']).trim();
-      const options = str(q.fields['Options']).split(/\r?\n/).map(o => o.trim()).filter(Boolean);
+      const type = TYPES[str(q.fields['Answer type'])] || 'one';
+      const options = type === 'text' ? [] : str(q.fields['Options']).split(/\r?\n/).map(o => o.trim()).filter(Boolean);
       const screenOut = str(q.fields['Screen out']).split(/\r?\n/).map(o => o.trim()).filter(Boolean);
+      const sectionName = str(q.fields['Section']);
+      if (sectionName && !SECTIONS[sectionName]) problems.push(`${label}: Section "${sectionName}" isn't one of Qualifying, About you, After the tasks.`);
+      const section = SECTIONS[sectionName] || (screenOut.length ? 'qualify' : 'about');
       if (!text) problems.push(`${label} has no wording.`);
-      if (options.length < 2) problems.push(`${label} needs at least two options (one per line).`);
+      if (type !== 'text' && options.length < 2) problems.push(`${label} needs at least two options (one per line).`);
+      if (type === 'text' && section === 'qualify') problems.push(`${label} is a Short answer, which can't qualify anyone. Make it Pick one or Pick any, or move it to About you or After the tasks.`);
+      if (screenOut.length && section !== 'qualify') problems.push(`${label} has Screen out answers but its Section is "${sectionName}". Only Qualifying questions can screen people out.`);
       screenOut.forEach(o => { if (!options.includes(o)) problems.push(`${label}: screen-out answer "${o}" doesn't match any option exactly.`); });
       if (screenOut.length && screenOut.length === options.length) problems.push(`${label} screens out every answer.`);
-      return { id: q.id, text, type: str(q.fields['Answer type']) === 'Pick any' ? 'any' : 'one', options, screenOut };
+      return { id: q.id, text, type, section, options, screenOut };
     });
+  const sectionOrder = { qualify: 0, about: 1, after: 2 };
+  screener.sort((a, b) => sectionOrder[a.section] - sectionOrder[b.section]); // stable: keeps Order within a section
 
   const adminCode = test.id.replace(/^rec/, '');
   const out = {
@@ -146,6 +160,7 @@ function buildTest(test, allTasks, allInvites, allScreener) {
     title: str(f['Participant title']).trim() || str(f['Name']).trim(),
     intro: str(f['Intro']).trim(),
     thankYou: str(f['Thank-you message']).trim(),
+    screenOutMessage: str(f['Screen-out message']).trim(),
     closed: str(f['Status']) === 'Closed',
     tree,
     screener,
