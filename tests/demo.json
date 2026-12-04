@@ -108,6 +108,24 @@
             "children": []
           }
         ]
+      },
+      {
+        "id": "n_7of1iw",
+        "label": "My Account",
+        "children": [],
+        "utility": true
+      },
+      {
+        "id": "n_e2a7t6",
+        "label": "Donate",
+        "children": [],
+        "utility": true
+      },
+      {
+        "id": "n_eir9it",
+        "label": "Contact Us",
+        "children": [],
+        "utility": true
       }
     ]
   },

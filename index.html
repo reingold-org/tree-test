@@ -77,6 +77,8 @@ main{flex:1;width:100%;}
 .sq-text label:has(input:checked){background:none;}
 .sq-text textarea{font-family:inherit;font-size:.95rem;border-color:var(--control-border);}
 .sq-optional{font-weight:400;color:var(--ink-dim);font-size:.88rem;}
+.steps{margin:0 0 16px;padding-left:1.3em;color:var(--ink);}
+.steps li{margin-bottom:8px;padding-left:4px;}
 .setup-grid > .card + .card{margin-top:0;} /* cards inside the two-column Setup grid sit side by side, not stacked — undo the generic rule above so their tops line up */
 .drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .drawer summary::-webkit-details-marker{display:none;}
@@ -121,11 +123,21 @@ textarea{resize:vertical;min-height:80px;font-family:"IBM Plex Mono";font-size:.
 .node-btn:hover{border-color:var(--accent);background:var(--accent-soft);}
 .node-btn.selected{border-color:var(--accent-strong);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-strong) inset;}
 .node-btn .chev{color:var(--ink-faint);font-family:"IBM Plex Mono";font-size:1.5rem;line-height:1;flex:none;}
-.confirm-box{border-top:1px dashed var(--border);padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-.leaf-note{font-size:.82rem;color:var(--ink-dim);}
-.nav-links{display:flex;gap:16px;margin-bottom:14px;font-size:.82rem;}
-.nav-links button{background:none;border:none;color:var(--ink-dim);cursor:pointer;font-weight:600;padding:4px 2px;min-height:28px;font-size:inherit;font-family:inherit;}
-.nav-links button:hover{color:var(--accent-strong);}
+.confirm-box{border-top:1px dashed var(--border);padding-top:16px;display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;}
+.nav-links{display:flex;gap:10px;margin-bottom:12px;}
+.back-btn{border-color:var(--control-border);min-height:44px;padding:10px 18px;font-size:.92rem;}
+.back-btn:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent);}
+.back-btn:disabled{opacity:.4;cursor:default;}
+/* utility links: header links (Careers, Sign in...) shown on every level, smaller and apart from the menu */
+.utility{margin:-2px 0 18px;padding-top:12px;border-top:1px solid var(--border);}
+.utility-label{display:block;font-size:.74rem;font-weight:600;color:var(--ink-dim);margin:0 0 6px;}
+.utility-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+.util-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px;border:1px solid var(--control-border);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:500;cursor:pointer;}
+.util-btn:hover{border-color:var(--accent);background:var(--accent-soft);}
+.util-btn.selected{border-color:var(--accent-strong);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-strong) inset;}
+.util-btn .chev{font-family:"IBM Plex Mono";color:var(--ink-faint);line-height:1;}
+.util-btn.selected .chev{color:var(--accent-strong);}
+@media (pointer:coarse){.util-btn{min-height:40px;}}
 
 /* results-of-one summary */
 .score-hero{display:flex;gap:24px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
@@ -185,7 +197,7 @@ tr:last-child td{border-bottom:none;}
 /* results sub-tabs */
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;margin:14px 0 16px;width:fit-content;max-width:100%;}
 
-/* Compare groups (tasks x answers) */
+/* Audience Pre-Survey Trends (tasks x answers) */
 .cmp-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
 .cmp-tbl{min-width:560px;}
 .cmp-tbl th,.cmp-tbl td{border-bottom:1px solid var(--border);}
@@ -204,9 +216,12 @@ select{max-width:100%;min-width:0;}
 .row > label{min-width:0;}
 .cmp-everyone{border-right:2px solid var(--border);}
 .cmp-all th,.cmp-all td{border-bottom:2px solid var(--border);}
-.cmp-callout ul{margin:0;padding-left:0;list-style:none;}
-.cmp-callout li{margin-bottom:10px;font-size:.9rem;color:var(--ink);}
-.cmp-callout li:last-child{margin-bottom:0;}
+/* view toggle inside Survey Pre-Test Questions */
+.view-toggle{display:inline-flex;border:1px solid var(--control-border);border-radius:10px;overflow:hidden;margin:0 0 16px;max-width:100%;flex-wrap:wrap;}
+.view-toggle button{border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem;font-weight:600;padding:10px 16px;min-height:44px;cursor:pointer;}
+.view-toggle button + button{border-left:1px solid var(--control-border);}
+.view-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);}
+.view-toggle button:hover:not([aria-pressed="true"]){background:var(--accent-soft);}
 .cmp-task{display:block;color:var(--ink-dim);font-size:.78rem;margin-left:1.3em;}
 
 /* Who took part */
@@ -274,10 +289,11 @@ select{max-width:100%;min-width:0;}
 .crumbs{margin-top:0;}
 [tabindex="-1"]:focus{outline:none;}
 /* participants never see the researcher tabs; the title is plain text */
-body.participant .topbar .tabs{display:none;}
+
 .brand{cursor:default;}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;}}
 </style>
+
 </head>
 <body class="shell">
 <script type="application/json" id="site-config">{"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflILgYD9iMNlX323/wtr0wU2MmGqjuSWE4","airtableBaseId":"appIT5nBvbDXS8Qzj","sessionsTableId":"tbllB9ejvuV3RnGCP","tasksTableId":"tbl5DuZiZ9nv7Yv8a","testsTableId":"tblGueFjb2sIQUIB4","defaultTest":"demo"}</script>
@@ -380,7 +396,6 @@ function fetchTaskKey(){
     STATE.study.tasks.forEach(function(t){
       var k = TASK_KEY[t.id];
       t.correctIds = k ? k.correctIds : [];
-      t.analysisNote = k ? k.notes : '';
     });
   });
 }
@@ -561,7 +576,7 @@ function renderIntro(root){
         '<ul style="margin:0 0 16px 1.1em;padding:0;color:var(--ink-dim)">' +
           '<li style="margin-bottom:6px">You\'ll get ' + plural(n, 'short task', 'short tasks') + '. Each one asks you to find something on a website, shown as a list of menu options.</li>' +
           '<li style="margin-bottom:6px">Choose options to move through the menu until you reach the page where you think you\'d find the answer. Select that page, then choose “I\'d find my answer here.”</li>' +
-          '<li style="margin-bottom:6px">If you take a wrong turn, use <strong>Back</strong> or <strong>Start over</strong> above the list to try a different path.</li>' +
+          '<li style="margin-bottom:6px">If you take a wrong turn, use the <strong>Back</strong> button above the list to try a different path.</li>' +
           '<li>You can use a mouse, touch, or keyboard (Tab to move, Enter to choose). There\'s no time limit.</li>' +
         '</ul>' +
         '<p style="margin-bottom:10px">This is not a test of your ability, there are no right or wrong answers.</p>' +
@@ -607,14 +622,36 @@ function askQualifying(root){
 }
 function askAbout(root){
   var qs = questionsIn('about');
-  if(!qs.length) return nextTask();
+  if(!qs.length) return questionsIn('qualify').length ? renderTasksIntro(root) : nextTask();
   renderQuestionPage(root, qs, {
     eyebrow: 'About you', heading: 'Tell us a little about yourself',
     hint: 'This helps us understand the results. Please answer every question unless it says optional.', title: 'About you'
   }, function(answers){
     testSession.screener = testSession.screener.concat(answers);
-    nextTask();
+    renderTasksIntro(root);
   });
+}
+
+/* A pause between the questions and the first task, so the switch from a form to
+   the menu isn't abrupt. Shown only when questions came before the tasks. */
+function renderTasksIntro(root){
+  var s = STATE.study, n = s.tasks.length;
+  document.title = 'Now for the tasks \u2013 ' + s.title;
+  root.innerHTML =
+    '<div class="wrap"><div class="card">' +
+      '<span class="eyebrow">Thanks, that\'s the questions done</span>' +
+      '<h1 style="font-size:1.6rem" id="tasks-intro-heading" tabindex="-1">Now for the tasks</h1>' +
+      '<p>You\'ll get ' + plural(n, 'short task', 'short tasks') + '. Each one asks you to find something on a website, shown as a simple list of menu options.</p>' +
+      '<ol class="steps">' +
+        '<li>Choose options to move through the menu until you reach the page where you\'d expect to find the answer.</li>' +
+        '<li>Select that page, then choose <strong>I\'d find my answer here</strong>.</li>' +
+        '<li>Took a wrong turn? Use the <strong>Back</strong> button above the list.</li>' +
+      '</ol>' +
+      '<p style="margin-bottom:18px">There\'s no time limit and no wrong answer. We\'re testing the menu, not you.</p>' +
+      '<button type="button" class="btn btn-primary" id="tasks-start-btn">Start task 1 <span aria-hidden="true">→</span></button>' +
+    '</div></div>';
+  focusEl(document.getElementById('tasks-intro-heading'));
+  document.getElementById('tasks-start-btn').onclick = function(){ nextTask(); };
 }
 function askAfter(root){
   var qs = questionsIn('after');
@@ -725,7 +762,9 @@ function renderTaskScreen(opts){
   var crumbLabels = testSession.path.map(function(id){ return nodeLabel(s.tree, id); });
   var crumbHtml = crumbLabels.map(function(l,i){ return (i===crumbLabels.length-1? '<b>'+esc(l)+'</b>' : esc(l)); })
     .join('<span aria-hidden="true" style="opacity:.5"> › </span><span class="sr-only">, </span>');
-  var kids = node.children || [];
+  // At the top level the utility links are left out of the main list; they get their own group below.
+  var kids = (node.children || []).filter(function(c){ return !(atRoot && c.utility); });
+  var utilities = (s.tree.children || []).filter(function(c){ return c.utility; });
   var selectedId = testSession.selectedLeafId;
   var kidsHtml = kids.length ? kids.map(function(c){
     var hasKids = c.children && c.children.length;
@@ -733,24 +772,28 @@ function renderTaskScreen(opts){
     var isSelected = c.id === selectedId;
     return '<li><button type="button" class="node-btn'+(isSelected?' selected':'')+'" data-select="'+c.id+'" data-node="'+c.id+'" aria-pressed="'+(isSelected?'true':'false')+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" aria-hidden="true" style="color:var(--accent-strong)">✓</span>':'')+'</button></li>';
   }).join('') : '';
-
-  var leafNote = atRoot
-    ? 'Choose a category above to begin exploring.'
-    : (selectedId ? 'Ready to submit that as your answer?' : 'Select a page above, then confirm it as your answer.');
+  var utilHtml = utilities.length ? '<nav class="utility" aria-label="Other links">' +
+      '<span class="utility-label" aria-hidden="true">Other links</span>' +
+      '<ul class="utility-list">' + utilities.map(function(c){
+        var hasKids = c.children && c.children.length;
+        if(hasKids) return '<li><button type="button" class="util-btn" data-util="'+c.id+'" data-node="'+c.id+'"><span>'+esc(c.label)+'<span class="sr-only">, opens section</span></span><span class="chev" aria-hidden="true">›</span></button></li>';
+        var isSelected = c.id === selectedId;
+        return '<li><button type="button" class="util-btn'+(isSelected?' selected':'')+'" data-util="'+c.id+'" data-node="'+c.id+'" aria-pressed="'+(isSelected?'true':'false')+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" aria-hidden="true">✓</span>':'')+'</button></li>';
+      }).join('') + '</ul></nav>' : '';
 
   root.innerHTML =
     '<div class="wrap">' +
       '<div class="progress" aria-hidden="true">' + dots + '</div>' +
       '<h1 class="task-heading" id="task-heading" tabindex="-1"><span class="task-label">' + taskOf + '</span><span class="task-text">' + esc(t.text) + '</span></h1>' +
       '<div class="nav-links">' +
-        (atRoot ? '' : '<button type="button" id="back-btn"><span aria-hidden="true">← </span>Back</button>') +
-        (atRoot ? '' : '<button type="button" id="restart-btn">Start over</button>') +
+        // Always shown so the layout doesn't jump; there's nothing to go back to at the top level.
+        '<button type="button" class="btn back-btn" id="back-btn"' + (atRoot ? ' disabled' : '') + '><span aria-hidden="true">← </span>Back</button>' +
       '</div>' +
       '<p class="crumbs"><span class="sr-only">You are in: </span>' + crumbHtml + '</p>' +
       (kids.length ? '<ul class="node-list" aria-label="Options in ' + esc(node.label) + '">'+kidsHtml+'</ul>' : '<p style="font-style:italic">There\'s nothing more under here — use Back to try a different path.</p>') +
+      utilHtml +
       '<div class="confirm-box">' +
-        '<span class="leaf-note" id="leaf-note">' + leafNote + '</span>' +
-        '<button type="button" class="btn btn-primary" id="confirm-btn" aria-describedby="leaf-note" aria-disabled="' + (selectedId?'false':'true') + '"><span aria-hidden="true">✓ </span>I\'d find my answer here</button>' +
+        '<button type="button" class="btn btn-primary" id="confirm-btn" aria-disabled="' + (selectedId?'false':'true') + '"><span aria-hidden="true">✓ </span>I\'d find my answer here</button>' +
       '</div>' +
     '</div>';
 
@@ -760,7 +803,7 @@ function renderTaskScreen(opts){
   if(opts.focus === 'heading') target = document.getElementById('task-heading');
   else if(opts.focus && opts.focus.id) target = root.querySelector('[data-node="'+opts.focus.id+'"]');
   else if(opts.focus === 'first') target = firstOpt;
-  if(opts.focus && !target) target = firstOpt || document.getElementById('back-btn') || document.getElementById('task-heading');
+  if(opts.focus && !target) target = firstOpt || (atRoot ? null : document.getElementById('back-btn')) || document.getElementById('task-heading');
   focusEl(target);
 
   root.querySelectorAll('[data-nav]').forEach(function(b){
@@ -786,23 +829,46 @@ function renderTaskScreen(opts){
       renderTaskScreen({ focus: { id: id } });
     };
   });
+  // A utility link works from any level, like a site header. Choosing one from inside a section
+  // leaves that section, which counts like going back (the answer is no longer direct).
+  root.querySelectorAll('[data-util]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-util');
+      var u = findNode(s.tree, id);
+      var hasKids = u.children && u.children.length;
+      if(!hasKids && testSession.selectedLeafId === id){
+        testSession.selectedLeafId = null;
+        announce('Selection cleared.');
+        renderTaskScreen({ focus: { id: id } });
+        return;
+      }
+      var here = testSession.path[testSession.path.length-1];
+      if(here !== s.tree.id && here !== id){
+        testSession.backtracks++;
+        testSession.clickLog.push({ id: s.tree.id, action: 'jump' });
+      }
+      testSession.path = [s.tree.id];
+      testSession.selectedLeafId = null;
+      if(hasKids){
+        testSession.path.push(id);
+        testSession.clickLog.push({ id: id, action: 'nav' });
+        announce('Opened ' + u.label + '. ' + plural(u.children.length, 'option', 'options') + '.');
+        renderTaskScreen({ focus: 'first' });
+      } else {
+        testSession.selectedLeafId = id;
+        announce(u.label + ' selected. To submit it, choose “I\'d find my answer here.”');
+        renderTaskScreen({ focus: { id: id } });
+      }
+    };
+  });
   var backBtn = document.getElementById('back-btn');
-  if(backBtn) backBtn.onclick = function(){
+  if(backBtn && !atRoot) backBtn.onclick = function(){
     var leaving = testSession.path.pop();
     testSession.backtracks++;
     testSession.selectedLeafId = null;
     testSession.clickLog.push({ id: testSession.path[testSession.path.length-1], action: 'back' });
     announce('Back to ' + nodeLabel(s.tree, testSession.path[testSession.path.length-1]) + '.');
     renderTaskScreen({ focus: { id: leaving } }); // land on the section you just left
-  };
-  var restartBtn = document.getElementById('restart-btn');
-  if(restartBtn) restartBtn.onclick = function(){
-    testSession.backtracks++;
-    testSession.path = [s.tree.id];
-    testSession.selectedLeafId = null;
-    testSession.clickLog.push({ id: s.tree.id, action: 'restart' });
-    announce('Started over at ' + s.tree.label + '.');
-    renderTaskScreen({ focus: 'first' });
   };
   var confirmBtn = document.getElementById('confirm-btn');
   if(confirmBtn) confirmBtn.onclick = function(){
@@ -1127,6 +1193,12 @@ function polarToXY(cx, cy, r, angleDeg){
   return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
 }
 function arcPath(cx, cy, r, startAngle, endAngle){
+  // A single slice covering the whole circle has the same start and end point, which SVG draws
+  // as nothing, so a 100% pie came out blank. Draw it as two half circles instead.
+  if(endAngle - startAngle >= 359.99){
+    var a = polarToXY(cx, cy, r, startAngle), b2 = polarToXY(cx, cy, r, startAngle + 180);
+    return 'M ' + a.x + ' ' + a.y + ' A ' + r + ' ' + r + ' 0 1 1 ' + b2.x + ' ' + b2.y + ' A ' + r + ' ' + r + ' 0 1 1 ' + a.x + ' ' + a.y + ' Z';
+  }
   var start = polarToXY(cx, cy, r, startAngle);
   var end = polarToXY(cx, cy, r, endAngle);
   var largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
@@ -1224,7 +1296,7 @@ function taskBreakdownHtml(row){
       '</div>' +
       ciBarHtml('Success', c.succPct, succCI, 'var(--success)') +
       ciBarHtml('Directness', c.directPct, dirCI, 'var(--direct-c)') +
-      '<div class="breakdown-foot">Direct = got there without clicking Back or Start over. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>' +
+      '<div class="breakdown-foot">Direct = got there without clicking Back. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>' +
     '</div>'
   );
 }
@@ -1394,7 +1466,7 @@ function buildPietreeStats(trails, correctSet){
       var isLast = i === trail.length - 1;
       if(isLast){ s.nominated++; continue; }
       var nextAction = trail[i+1].action;
-      if(nextAction === 'back' || nextAction === 'restart'){ s.back++; }
+      if(nextAction === 'back' || nextAction === 'restart' || nextAction === 'jump'){ s.back++; }
       else if(correctSet[trail[i+1].id]){ s.right++; }
       else { s.wrong++; }
     }
@@ -1404,10 +1476,12 @@ function buildPietreeStats(trails, correctSet){
 
 /* A copy of the study tree pruned down to only the nodes people actually visited. */
 function buildPrunedTree(tree, stats){
-  function clone(node){
+  // Utility links (and anything under them) keep a utility flag so the diagram can play them down.
+  function clone(node, util){
     if(!stats[node.id]) return null;
-    var kids = (node.children||[]).map(clone).filter(Boolean);
-    return { id: node.id, label: node.label, children: kids };
+    util = util || !!node.utility;
+    var kids = (node.children||[]).map(function(c){ return clone(c, util); }).filter(Boolean);
+    return { id: node.id, label: node.label, children: kids, utility: util };
   }
   return clone(tree) || { id: tree.id, label: tree.label, children: [] };
 }
@@ -1468,7 +1542,16 @@ function pietreeSVGForTask(task, rows, tree){
   var stats = buildPietreeStats(trails, correctSet);
   var pruned = buildPrunedTree(tree, stats);
   var xGap = 210, yGap = 92; // taller rows now that labels sit below each node, not beside it
+  // Main menu first, utility links after it, so the utility group sits at the bottom.
+  pruned.children.sort(function(a, b){ return (a.utility ? 1 : 0) - (b.utility ? 1 : 0); });
   var positioned = layoutHorizontalTree(pruned, xGap, yGap);
+  var hasMain = pruned.children.some(function(c){ return !c.utility; });
+  var utilTop = null, utilX = null;
+  positioned.forEach(function(p){
+    if(!p.node.utility) return;
+    if(hasMain) p.y += 34; // a little extra space between the menu and the utility group
+    if(utilTop == null || p.y < utilTop){ utilTop = p.y; utilX = p.x; }
+  });
   var posById = {};
   positioned.forEach(function(p){ posById[p.node.id] = p; });
 
@@ -1487,7 +1570,8 @@ function pietreeSVGForTask(task, rows, tree){
     (node.children||[]).forEach(function(c){
       var a = posById[node.id], b = posById[c.id];
       var onCorrect = !!correctSet[c.id];
-      edgesSvg += '<line x1="'+(a.x+padding)+'" y1="'+(a.y+padding)+'" x2="'+(b.x+padding)+'" y2="'+(b.y+padding)+'" stroke="'+(onCorrect?'var(--succ-d)':'var(--border)')+'" stroke-width="'+(onCorrect?4:2)+'"/>';
+      var util = c.utility;
+      edgesSvg += '<line x1="'+(a.x+padding)+'" y1="'+(a.y+padding)+'" x2="'+(b.x+padding)+'" y2="'+(b.y+padding)+'" stroke="'+(onCorrect?'var(--succ-d)':'var(--border)')+'" stroke-width="'+(onCorrect?(util?2.5:4):(util?1.25:2))+'"'+(util?' stroke-dasharray="5 4"':'')+'/>';
       walkEdges(c);
     });
   })(pruned);
@@ -1496,8 +1580,10 @@ function pietreeSVGForTask(task, rows, tree){
   positioned.forEach(function(p){
     var s = stats[p.node.id];
     var cx = p.x+padding, cy = p.y+padding;
-    var r = radiusFor(s.visits);
+    var util = p.node.utility;
+    var r = util ? 5 + Math.sqrt(s.visits/maxVisits) * 9 : radiusFor(s.visits); // utility links stay small
     var isRoot = p.node.id === tree.id;
+    if(util) nodesSvg += '<g opacity=".7">';
     nodesSvg += pieSliceGroupSVG(cx, cy, r, [
       { pct: s.right, color: 'var(--succ-d)', label: 'Continued toward the right answer' },
       { pct: s.wrong, color: 'var(--fail-d)', label: 'Continued down a wrong path' },
@@ -1506,8 +1592,12 @@ function pietreeSVGForTask(task, rows, tree){
     ]);
     if(isRoot) nodesSvg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+4)+'" fill="none" stroke="var(--succ-d)" stroke-width="2.5"/>';
     // label sits below the node (and below any connecting line), not overlapping it
-    nodesSvg += '<text x="'+cx+'" y="'+(cy+r+18)+'" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="'+(isRoot?'700':'500')+'" fill="var(--ink)">'+esc(p.node.label)+'</text>';
+    nodesSvg += util
+      ? '<text x="'+cx+'" y="'+(cy+r+14)+'" text-anchor="middle" font-size="10.5" font-family="IBM Plex Sans, sans-serif" font-weight="400" fill="var(--ink-dim)">'+esc(p.node.label)+'</text></g>'
+      : '<text x="'+cx+'" y="'+(cy+r+18)+'" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="'+(isRoot?'700':'500')+'" fill="var(--ink)">'+esc(p.node.label)+'</text>';
   });
+  // Group heading above the first utility link, with a halo so lines passing behind it don't cut through it.
+  if(utilTop != null) nodesSvg += '<text x="'+(utilX+padding)+'" y="'+(utilTop+padding-22)+'" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing=".06em" fill="var(--ink-dim)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">UTILITY LINKS</text>';
 
   return '<div class="pietree-scroll"><svg viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" style="min-width:'+Math.min(width,880)+'px;overflow:visible">'+edgesSvg+nodesSvg+'</svg></div>';
 }
@@ -1528,7 +1618,7 @@ function pietreeLegendHtml(){
         '<div><div class="eyebrow" style="margin-bottom:8px">Lines &amp; circles</div>' +
           row('var(--succ-d)','On the correct path (thicker line)') +
           row('var(--border)','Any other path taken') +
-          '<div style="font-size:.78rem;color:var(--ink-faint);margin-top:6px;max-width:220px">Circle size shows how much traffic passed through that item.</div>' +
+          '<div style="font-size:.78rem;color:var(--ink-faint);margin-top:6px;max-width:240px">Circle size shows how much traffic passed through that item. Utility links are drawn smaller, with dashed lines, at the bottom.</div>' +
         '</div>' +
       '</div>' +
     '</div>'
@@ -1544,95 +1634,6 @@ function clickPathsHtml(rows, tasks, tree){
       '</div>'
     );
   }).join('');
-}
-
-/* ================= "Analysis" — quick, rule-based per-task read ================= */
-/* Not a live AI call (a self-hosted static page can't safely hold an API key) —
-   this applies the exact thresholds researchers actually use: 80%+ success is a
-   win and needs no commentary; splits and off-path clustering get called out. */
-function analyzeTask(row){
-  var c = row.stats;
-  var n = c.total;
-  if(!n) return { verdict: 'No data', tone: 'neutral', lines: ['No responses yet for this task.'] };
-
-  var lines = [], verdict, tone;
-  if(c.succPct >= 80){
-    verdict = 'Win'; tone = 'good';
-    lines.push(c.succPct + '% success (' + c.succTotal + ' of ' + n + ') — a clear win, no changes needed here.');
-  } else if(c.succPct >= 60){
-    verdict = 'Solid'; tone = 'good';
-    lines.push(c.succPct + '% success (' + c.succTotal + ' of ' + n + ') — reasonably strong, just short of the 80% bar.');
-  } else if(c.succPct >= 40){
-    verdict = 'Split'; tone = 'warn';
-    lines.push('Results are split — ' + c.succPct + '% succeeded and ' + c.failPct + '% didn’t, with no dominant outcome.');
-  } else {
-    verdict = 'Struggling'; tone = 'bad';
-    lines.push('Only ' + c.succPct + '% succeeded (' + c.succTotal + ' of ' + n + ') — this item is likely mislabeled, buried, or competing with another.');
-  }
-
-  if(c.failTotal > 0 && row.topWrongDest.length){
-    var top = row.topWrongDest[0], topCount = row.wrongDestCounts[top];
-    var shareOfFails = Math.round(100*topCount/c.failTotal);
-    if(shareOfFails >= 50 && topCount >= 2){
-      lines.push('Most misses (' + shareOfFails + '%) landed on “' + top + '” — worth checking whether that item is competing with the right answer.');
-    }
-  }
-
-  if(c.succTotal > 0){
-    var indirectShare = Math.round(100*c.succI/c.succTotal);
-    if(indirectShare >= 50){
-      lines.push(indirectShare + '% of successful respondents only got there after backtracking — the direct route may not be obvious.');
-    }
-  }
-
-  return { verdict: verdict, tone: tone, lines: lines };
-}
-
-function analysisTldrHtml(){
-  var steps = [
-    'Read the automated take on each task below — anything under 80% success, split, or clustered around a wrong answer is already flagged for you.',
-    'For a task worth digging into, export the CSV (bottom of the page) into your own Claude conversation and ask for a short write-up.',
-    'Paste that write-up into the “Team notes” box under that task and choose “Save notes to Airtable.” It lands on the task in Airtable for the whole team.'
-  ];
-  return (
-    '<div class="card" style="margin-bottom:16px;background:var(--warn-soft)">' +
-      '<span class="eyebrow">TL;DR — adding your own analysis</span>' +
-      '<ol style="margin:0;padding-left:1.2em;color:var(--ink)">' +
-        steps.map(function(s){ return '<li style="margin-bottom:6px">'+esc(s)+'</li>'; }).join('') +
-      '</ol>' +
-    '</div>'
-  );
-}
-
-function analysisHtml(stats){
-  var toneColor = { good:'var(--succ-d)', warn:'var(--warn)', bad:'var(--fail-d)', neutral:'var(--skip-c)' };
-  return (
-    analysisTldrHtml() +
-    stats.perTask.map(function(row){
-      var a = analyzeTask(row);
-      var noteId = 'analysis-note-' + row.task.id;
-      return (
-        '<div class="task-card">' +
-          '<div class="task-card-head">' +
-            '<div><div class="task-title">'+esc(row.task.text||'(untitled task)')+'</div>' +
-            '<div class="task-meta">'+row.stats.total+' response'+(row.stats.total===1?'':'s')+'</div></div>' +
-            '<span class="badge" style="--tint:'+toneColor[a.tone]+'">'+esc(a.verdict)+'</span>' +
-          '</div>' +
-          '<ul style="margin:0;padding-left:1.2em;color:var(--ink-dim);font-size:.88rem">' +
-            a.lines.map(function(l){ return '<li style="margin-bottom:6px">'+esc(l)+'</li>'; }).join('') +
-          '</ul>' +
-          '<div class="field" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:14px;margin-bottom:0">' +
-            '<label for="'+noteId+'">Team notes (optional)</label>' +
-            '<textarea id="'+noteId+'" data-task-id="'+esc(row.task.id)+'" rows="3" placeholder="Paste in a write-up from your own Claude conversation, a stakeholder note, anything worth keeping with the data.">'+esc(row.task.analysisNote||'')+'</textarea>' +
-          '</div>' +
-        '</div>'
-      );
-    }).join('') +
-    '<div class="card" style="margin-top:4px">' +
-      '<p style="margin-bottom:10px">Notes are saved on each task in Airtable (Tasks › Team notes), so your whole team sees them there and here.</p>' +
-      '<button class="btn btn-primary" id="save-analysis-notes-btn">Save notes to Airtable</button>' +
-    '</div>'
-  );
 }
 
 /* Root-to-target chain of node objects — used to trace the correct-answer
@@ -1677,7 +1678,7 @@ function answersOf(screener, qid){
 function questionLabel(q, i){ return (i != null ? (i + 1) + '. ' : '') + q.text; }
 function sessionCount(rows){ var s = {}; rows.forEach(function(r){ s[r.session_id] = 1; }); return Object.keys(s).length; }
 
-/* ---- Compare groups: tasks x answers, one measure at a time ---- */
+/* ---- Audience Pre-Survey Trends: tasks x answers, one measure at a time ---- */
 var compareState = { q: '', measure: 'success' };
 var MEASURES = {
   success: { label: 'Success rate', unit: '%', higherIsBetter: true },
@@ -1729,22 +1730,6 @@ function compareHtml(rows, tasks){
       return cell;
     });
   });
-  // Biggest differences from everyone, among groups with enough people
-  var notable = [];
-  if(m !== 'people'){
-    lines.forEach(function(line, li){
-      if(line.all) return;
-      groups.forEach(function(g, gi){
-        if(g.everyone || g.muted) return;
-        var c = grid[li][gi], base = grid[li][0];
-        if(c.v == null || base.v == null || c.n < LOW_N) return;
-        var d = Math.round((c.v - base.v) * 10) / 10;
-        var threshold = m === 'time' ? Math.max(5, base.v * 0.3) : 15;
-        if(Math.abs(d) >= threshold) notable.push({ line: line, group: g, c: c, base: base, d: d });
-      });
-    });
-    notable.sort(function(a, b){ return Math.abs(b.d) - Math.abs(a.d); });
-  }
   var people = groups.map(function(g){ return sessionCount(g.rows); });
   var picker =
     '<div class="row" style="gap:12px;align-items:flex-end;margin-bottom:14px">' +
@@ -1757,22 +1742,6 @@ function compareHtml(rows, tasks){
           return '<option value="' + k + '"' + (k === m ? ' selected' : '') + '>' + esc(MEASURES[k].label) + '</option>';
         }).join('') + '</select></label>' +
     '</div>';
-  var callout = '';
-  if(m !== 'people'){
-    var top = notable.slice(0, 4);
-    callout = '<div class="card cmp-callout" style="margin-bottom:16px">' +
-      '<span class="eyebrow">Biggest differences</span>' +
-      (top.length ? '<ul>' + top.map(function(x){
-        var better = MEASURES[m].higherIsBetter ? x.d > 0 : x.d < 0;
-        var amount = m === 'time' ? Math.abs(x.d) + 's ' + (x.d > 0 ? 'slower' : 'faster') : Math.abs(x.d) + ' points ' + (x.d > 0 ? 'higher' : 'lower');
-        return '<li><span class="cmp-arrow" style="color:' + (better ? 'var(--success)' : 'var(--danger)') + '" aria-hidden="true">' + (x.d > 0 ? '▲' : '▼') + '</span> ' +
-          '<strong>' + esc(x.group.label) + '</strong> on <strong>' + esc(x.line.label) + '</strong>: ' + amount +
-          ' than everyone (' + fmtMeasure(x.c.v, m) + ' vs ' + fmtMeasure(x.base.v, m) + ', ' + plural(x.c.n, 'person', 'people') + ')' +
-          '<span class="cmp-task">' + esc(x.line.text) + '</span></li>';
-      }).join('') + '</ul>'
-      : '<p style="margin:0">No group with ' + LOW_N + ' or more people differs much from everyone on ' + esc(MEASURES[m].label.toLowerCase()) + '. That can simply mean the sample is still small.</p>') +
-    '</div>';
-  }
   var table =
     '<div class="tbl-wrap cmp-wrap"><table class="cmp-tbl">' +
       '<caption class="sr-only">' + esc(MEASURES[m].label) + ' for each task, split by answer to: ' + esc(q.text) + '</caption>' +
@@ -1782,21 +1751,32 @@ function compareHtml(rows, tasks){
       '<tbody>' + lines.map(function(line, li){
         return '<tr' + (line.all ? ' class="cmp-all"' : '') + '><th scope="row"' + (line.text ? ' title="' + esc(line.text) + '"' : '') + '><span class="cmp-rowname">' + esc(line.label) + '</span>' + (line.text ? '<span class="cmp-rowtext">' + esc(line.text) + '</span>' : '') + '</th>' +
           groups.map(function(g, gi){
-            var c = grid[li][gi], base = grid[li][0];
+            var c = grid[li][gi];
             var low = m !== 'people' && c.n > 0 && c.n < LOW_N;
-            var delta = (!g.everyone && m !== 'people' && c.v != null && base.v != null) ? Math.round((c.v - base.v) * 10) / 10 : null;
             return '<td class="cmp-cell' + (low ? ' cmp-low' : '') + (g.everyone ? ' cmp-everyone' : '') + '" style="' + heatStyle(c.v, m, maxTime) + '">' +
               '<span class="cmp-v">' + fmtMeasure(c.v, m) + (low ? '<span aria-hidden="true">*</span>' : '') + '</span>' +
-              (m !== 'people' ? '<span class="cmp-sub">' + (c.n ? 'n=' + c.n : 'no answers') + (delta != null && delta !== 0 ? ' · ' + (delta > 0 ? '+' : '−') + Math.abs(delta) : '') + '</span>' : '') +
+              (m !== 'people' ? '<span class="cmp-sub">' + (c.n ? 'n=' + c.n : 'no answers') + '</span>' : '') +
               (low ? '<span class="sr-only"> (fewer than ' + LOW_N + ' answers)</span>' : '') +
             '</td>';
           }).join('') + '</tr>';
       }).join('') + '</tbody>' +
     '</table></div>' +
-    '<p class="hint" style="margin-top:10px">n = task answers in that cell. ' + (m !== 'people' ? '* fewer than ' + LOW_N + ' answers: treat as a hint, not a finding. +/− is the difference from Everyone. ' : '') +
+    '<p class="hint" style="margin-top:10px">n = task answers in that cell. ' + (m !== 'people' ? '* fewer than ' + LOW_N + ' answers: treat as a hint, not a finding. ' : '') +
       (q.type === 'any' ? 'This question allowed several answers, so one person can count in more than one column. ' : '') +
-      'Click "Who took part" to see how many people gave each answer.</p>';
-  return picker + callout + table;
+      'Switch to Who took part to see how many people gave each answer.</p>';
+  return picker + table;
+}
+
+/* ---- Survey Pre-Test Questions: one tab, two views ----
+   Who took part: recruitment funnel and answer counts.
+   Audience Pre-Survey Trends: every task's results split by any answer. */
+var preTestView = 'who'; // 'who' | 'trends'
+function preTestHtml(rows, filtered, tasks){
+  var toggle = '<div class="view-toggle" role="group" aria-label="Show">' +
+    '<button type="button" data-pretest-view="who" aria-pressed="' + (preTestView === 'who') + '">Who took part</button>' +
+    '<button type="button" data-pretest-view="trends" aria-pressed="' + (preTestView === 'trends') + '">Audience Pre-Survey Trends</button>' +
+  '</div>';
+  return toggle + (preTestView === 'trends' ? compareHtml(rows, tasks) : whoHtml(rows, filtered));
 }
 
 /* ---- Who took part: recruitment funnel + answer counts for every question ---- */
@@ -1841,7 +1821,7 @@ function whoHtml(rows, filtered){
     var sec = questionSection(q);
     var head = '<div class="task-card-head"><div><div class="task-title">' + esc(q.text) + '</div><div class="task-meta">' + esc(SECTION_LABEL[sec]) +
       (q.type === 'any' ? ' · pick any' : q.type === 'text' ? ' · short answer' : ' · pick one') + '</div></div>' +
-      (groupableQuestions().indexOf(q) !== -1 ? '<button type="button" class="btn btn-sm" data-compare-by="' + esc(q.id) + '">Compare by this</button>' : '') + '</div>';
+      (groupableQuestions().indexOf(q) !== -1 ? '<button type="button" class="btn btn-sm" data-compare-by="' + esc(q.id) + '">See trends</button>' : '') + '</div>';
     if(q.type === 'text'){
       var texts = [];
       people.forEach(function(scr){ (answersOf(scr, q.id) || []).forEach(function(a){ if(a) texts.push(a); }); });
@@ -1976,7 +1956,7 @@ function screenerFilterHtml(){
   '</div>';
 }
 
-var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'compare' | 'who' | 'journeys' | 'clickpaths' | 'analysis' — not persisted, resets on reload
+var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'who' (Survey Pre-Test Questions) | 'journeys' | 'clickpaths' — not persisted, resets on reload
 
 function renderResultsBody(body, allRows){
   var s = STATE.study;
@@ -1986,30 +1966,24 @@ function renderResultsBody(body, allRows){
   var subTabsHtml =
     '<div class="subtabs">' +
       '<button class="subtab'+(resultsSubView==='sessions'?' active':'')+'" data-view="sessions">Sessions</button>' +
+      '<button class="subtab'+(resultsSubView==='who'?' active':'')+'" data-view="who">Survey Pre-Test Questions</button>' +
       '<button class="subtab'+(resultsSubView==='breakdown'?' active':'')+'" data-view="breakdown">Per-task breakdown</button>' +
-      '<button class="subtab'+(resultsSubView==='compare'?' active':'')+'" data-view="compare">Compare groups</button>' +
-      '<button class="subtab'+(resultsSubView==='who'?' active':'')+'" data-view="who">Who took part</button>' +
       '<button class="subtab'+(resultsSubView==='journeys'?' active':'')+'" data-view="journeys">User journeys</button>' +
       '<button class="subtab'+(resultsSubView==='clickpaths'?' active':'')+'" data-view="clickpaths">Click paths</button>' +
-      '<button class="subtab'+(resultsSubView==='analysis'?' active':'')+'" data-view="analysis">Analysis</button>' +
     '</div>';
 
   var mainContentHtml;
   var filtered = !!(screenerFilter.q && screenerFilter.a);
   if(resultsSubView === 'who'){
-    mainContentHtml = whoHtml(rows, filtered);
+    mainContentHtml = preTestHtml(rows, filtered, s.tasks);
   } else if(rows.length === 0){
     mainContentHtml = '<div class="card"><p style="margin:0">No submissions yet. Share the participant link (button above) — results appear here automatically as people finish.</p></div>';
   } else if(resultsSubView === 'sessions'){
     mainContentHtml = sessionsHtml(rows, s.tasks);
-  } else if(resultsSubView === 'compare'){
-    mainContentHtml = compareHtml(rows, s.tasks);
   } else if(resultsSubView === 'journeys'){
     mainContentHtml = journeysHtml(rows, s.tasks);
   } else if(resultsSubView === 'clickpaths'){
     mainContentHtml = clickPathsHtml(rows, s.tasks, s.tree);
-  } else if(resultsSubView === 'analysis'){
-    mainContentHtml = analysisHtml(stats);
   } else {
     mainContentHtml = stats.perTask.map(taskBreakdownHtml).join('');
   }
@@ -2044,7 +2018,10 @@ function renderResultsBody(body, allRows){
   if(cmpQ) cmpQ.onchange = function(){ compareState.q = cmpQ.value; renderResultsBody(body, allRows); var el = document.getElementById('cmp-q'); if(el) el.focus(); };
   if(cmpM) cmpM.onchange = function(){ compareState.measure = cmpM.value; renderResultsBody(body, allRows); var el = document.getElementById('cmp-m'); if(el) el.focus(); };
   body.querySelectorAll('[data-compare-by]').forEach(function(b){
-    b.onclick = function(){ compareState.q = b.getAttribute('data-compare-by'); resultsSubView = 'compare'; renderResultsBody(body, allRows); var el = document.getElementById('cmp-q'); if(el) el.focus(); };
+    b.onclick = function(){ compareState.q = b.getAttribute('data-compare-by'); preTestView = 'trends'; renderResultsBody(body, allRows); var el = document.getElementById('cmp-q'); if(el) el.focus(); };
+  });
+  body.querySelectorAll('[data-pretest-view]').forEach(function(b){
+    b.onclick = function(){ var v = b.getAttribute('data-pretest-view'); preTestView = v; renderResultsBody(body, allRows); var el = body.querySelector('[data-pretest-view="' + v + '"]'); if(el) el.focus(); };
   });
   body.querySelectorAll('[data-sort-key]').forEach(function(th){
     th.onclick = function(){
@@ -2069,26 +2046,6 @@ function renderResultsBody(body, allRows){
       });
     };
   });
-
-  var saveNotesBtn = document.getElementById('save-analysis-notes-btn');
-  if(saveNotesBtn) saveNotesBtn.onclick = function(){
-    var updates = [];
-    body.querySelectorAll('textarea[data-task-id]').forEach(function(ta){
-      var taskId = ta.getAttribute('data-task-id');
-      s.tasks.forEach(function(t){ if(t.id === taskId) t.analysisNote = ta.value; });
-      if(TASK_KEY[taskId]) updates.push({ id: taskId, fields: { 'Team notes': ta.value } });
-    });
-    if(!updates.length){ toast('Nothing to save.'); return; }
-    saveNotesBtn.disabled = true; saveNotesBtn.textContent = 'Saving…';
-    var batches = [];
-    for(var i=0;i<updates.length;i+=10) batches.push(updates.slice(i, i+10));
-    Promise.all(batches.map(function(batch){
-      return airtableFetch(CONFIG.tasksTableId, '', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ records: batch }) })
-        .then(function(r){ if(!r.ok) throw new Error('http'); });
-    })).then(function(){ toast('Notes saved to Airtable.'); })
-      .catch(function(){ toast('Couldn’t save notes. Check your token has the data.records:write scope.'); })
-      .then(function(){ saveNotesBtn.disabled = false; saveNotesBtn.textContent = 'Save notes to Airtable'; });
-  };
 
   var exportBtn = document.getElementById('export-csv-btn');
   if(exportBtn) exportBtn.onclick = function(){ exportTaskRows(rows, s.tasks); };

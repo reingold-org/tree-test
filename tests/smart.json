@@ -205,37 +205,26 @@
       {
         "id": "n_1hgq14d",
         "label": "News and Blog",
-        "children": []
+        "children": [],
+        "utility": true
       },
       {
         "id": "n_589chw",
         "label": "Events",
-        "children": []
+        "children": [],
+        "utility": true
       },
       {
         "id": "n_1bx897c",
         "label": "Careers",
-        "children": []
+        "children": [],
+        "utility": true
       },
       {
         "id": "n_h7z91z",
         "label": "MySMART Sign-in",
-        "children": []
-      },
-      {
-        "id": "n_1seoqlt",
-        "label": "FOIA Request",
-        "children": []
-      },
-      {
-        "id": "n_9v3h2z",
-        "label": "Policies and Regulations",
-        "children": []
-      },
-      {
-        "id": "n_10tjn97",
-        "label": "Email and Text Signup",
-        "children": []
+        "children": [],
+        "utility": true
       }
     ]
   },
@@ -251,21 +240,6 @@
       ],
       "screenOut": [
         "No"
-      ]
-    },
-    {
-      "id": "recWZtsDZncfJMfsJ",
-      "text": "How often do you visit the SMART website (smartbus.org)?",
-      "type": "one",
-      "section": "qualify",
-      "options": [
-        "Weekly or more",
-        "About once a month",
-        "A few times a year",
-        "Rarely or never"
-      ],
-      "screenOut": [
-        "Weekly or more"
       ]
     },
     {
@@ -295,6 +269,19 @@
         "ADA paratransit",
         "Park and Ride",
         "I haven't used any SMART services"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recWZtsDZncfJMfsJ",
+      "text": "How often do you visit the SMART website (smartbus.org)?",
+      "type": "one",
+      "section": "about",
+      "options": [
+        "Weekly or more",
+        "About once a month",
+        "A few times a year",
+        "Rarely or never"
       ],
       "screenOut": []
     },
