@@ -305,6 +305,63 @@ select{max-width:100%;min-width:0;}
 .cmp-add{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--ink-dim);min-width:min(100%,260px);}
 .cmp-add select{font:16px "IBM Plex Sans",sans-serif;padding:8px 10px;border:1px solid var(--control-border);border-radius:8px;background:var(--surface);color:var(--ink);}
 .task-card[tabindex="-1"]:focus{outline:2px solid var(--accent);outline-offset:2px;}
+/* sitemap overview */
+.sm-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px;}
+.sm-head p{font-size:.86rem;color:var(--ink-dim);max-width:62ch;}
+.sm-filter{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--ink-dim);min-width:min(100%,320px);}
+.sm-filter select{font:16px "IBM Plex Sans",sans-serif;padding:8px 10px;border:1px solid var(--control-border);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;}
+.sm-finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.sm-find{background:var(--surface);padding:14px 16px;}
+.sm-find-label{font-size:.76rem;font-weight:600;color:var(--ink-dim);}
+.sm-find-big{font-family:Fraunces,Georgia,serif;font-size:1.45rem;font-weight:600;line-height:1.15;margin-top:4px;color:var(--ink);}
+.sm-find-small{font-size:.78rem;color:var(--ink-dim);margin-top:4px;}
+.sm-card{padding:8px 0 14px;}
+.sm-card .breakdown-foot{padding:0 22px;}
+.sm-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.sm-table thead th{text-align:left;font-size:.74rem;font-weight:600;color:var(--ink-dim);padding:10px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.sm-table td,.sm-table tbody th{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.sm-table tbody tr:last-child td,.sm-table tbody tr:last-child th{border-bottom:none;}
+.sm-table thead th:first-child,.sm-table tbody th{padding-left:22px;}
+.sm-table tbody th{text-transform:none;letter-spacing:normal;font-family:"IBM Plex Sans",sans-serif;font-size:.86rem;}
+.sm-name{text-align:left;font-weight:500;color:var(--ink);padding-left:calc(22px + var(--d) * 22px)!important;min-width:240px;}
+.sm-top .sm-name{font-weight:600;}
+.sm-twisty{border:none;background:none;width:22px;height:22px;margin:0 2px 0 -4px;border-radius:5px;color:var(--ink-dim);cursor:pointer;font-size:.8rem;vertical-align:middle;}
+.sm-twisty:hover{background:var(--surface-2);}
+.sm-twisty:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.sm-twisty-space{display:inline-block;width:20px;}
+.sm-ans{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:700;color:var(--success);background:var(--success-soft);white-space:nowrap;}
+.sm-on-path th,.sm-on-path td{background:color-mix(in srgb, var(--success) 7%, var(--surface));}
+.sm-cold .sm-label{color:var(--ink-faint);}
+.sm-util .sm-name{font-size:.8rem;}
+.sm-num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap;width:90px;}
+.sm-first{font-weight:600;color:var(--ink);}
+.sm-zero{color:var(--ink-faint);}
+.sm-bar-cell{white-space:nowrap;width:220px;}
+.sm-bar{display:inline-block;vertical-align:middle;width:140px;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin-right:8px;}
+.sm-bar span{display:block;height:100%;background:var(--direct-c);border-radius:5px;}
+.sm-num-in{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--ink-dim);display:inline-block;min-width:34px;text-align:right;}
+.sm-picks{white-space:nowrap;width:240px;}
+.sm-pick-bar{display:inline-flex;vertical-align:middle;width:140px;height:10px;margin-right:8px;}
+.sm-pick-right{background:var(--succ-d);height:100%;}
+.sm-pick-wrong{background:var(--fail-d);height:100%;}
+.sm-pick-nums{display:inline-flex;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;}
+.sm-r{color:var(--success);font-weight:600;}
+.sm-w{color:var(--danger);font-weight:600;}
+.sm-key{font-weight:400;margin-left:8px;color:var(--ink-faint);}
+.sm-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px;}
+.sm-key-r{background:var(--succ-d);}
+.sm-key-w{background:var(--fail-d);}
+@media(max-width:700px){
+  .sm-bar,.sm-pick-bar{display:none;}
+  .sm-bar-cell,.sm-picks,.sm-num{width:auto;}
+  .sm-table td,.sm-table tbody th{padding:6px 6px;}
+  .sm-table thead th{padding:8px 6px;white-space:normal;}
+  .sm-table thead th:first-child,.sm-table tbody th{padding-left:12px;}
+  .sm-name{min-width:0;padding-left:calc(12px + var(--d) * 14px)!important;}
+  .sm-key{display:block;margin:2px 0 0;}
+  .sm-key i{margin-left:0;}
+  .sm-card .breakdown-foot{padding:0 12px;}
+}
 
 /* Interactive pie charts: hovering a slice grows its own % readout without
    moving anything else or distorting the arc itself. */
@@ -1666,6 +1723,154 @@ function wireCompareLoader(container, rerender){
   });
 }
 
+/* ================= Sitemap overview: every page in the tree, with where people went, across tasks ================= */
+
+var sitemapTaskFilter = 'all';   // 'all' or a task id
+var sitemapCollapsed = {};       // node id -> true when its children are hidden
+
+function rowTrail(r){
+  var t = r.trail != null ? r.trail : r.trail_json;
+  if(typeof t === 'string'){ try{ t = JSON.parse(t); }catch(e){ t = null; } }
+  return (t && t.length) ? t : null;
+}
+
+/* Per node: attempts that passed through it, attempts whose first click it was, and answers
+   picked there (right and wrong, with which tasks). An attempt is one person on one task. */
+function sitemapStats(rows, tasks, tree, taskFilter){
+  var byNode = {}, attempts = 0;
+  function n(id){ return byNode[id] || (byNode[id] = { visits: 0, first: 0, right: 0, wrong: 0, wrongTasks: {} }); }
+  var taskIndex = {};
+  tasks.forEach(function(t, i){ taskIndex[t.id] = i + 1; });
+  rows.forEach(function(r){
+    var t = tasks.filter(function(x){ return rowIsTask(r, x); })[0];
+    if(!t || (taskFilter !== 'all' && t.id !== taskFilter)) return;
+    var trail = rowTrail(r);
+    if(!trail) return;
+    attempts++;
+    var seen = {}, firstDone = false;
+    trail.forEach(function(e){
+      if(e.id === tree.id) return;
+      if(!firstDone){ n(e.id).first++; firstDone = true; }
+      if(!seen[e.id]){ seen[e.id] = true; n(e.id).visits++; }
+    });
+    if(r.skipped === 'yes') return;
+    var last = trail[trail.length - 1].id;
+    if(last === tree.id) return;
+    if(r.correct === 'yes') n(last).right++;
+    else { n(last).wrong++; n(last).wrongTasks[taskIndex[t.id]] = (n(last).wrongTasks[taskIndex[t.id]] || 0) + 1; }
+  });
+  return { byNode: byNode, attempts: attempts };
+}
+
+/* Which tasks name each page as a correct answer, and which pages sit on any task's correct path. */
+function sitemapAnswerMap(tasks, tree, taskFilter){
+  var answerFor = {}, onPath = {};
+  tasks.forEach(function(t, i){
+    if(taskFilter !== 'all' && t.id !== taskFilter) return;
+    (t.correctIds || []).forEach(function(id){
+      (answerFor[id] = answerFor[id] || []).push(i + 1);
+      ancestorChain(tree, id).forEach(function(nd){ onPath[nd.id] = true; });
+    });
+  });
+  return { answerFor: answerFor, onPath: onPath };
+}
+
+function sitemapFindings(st, tree, tasks, taskFilter){
+  var flat = [];
+  (function walk(node, depth){ (node.children||[]).forEach(function(c){ flat.push({ node: c, depth: depth + 1 }); walk(c, depth + 1); }); })(tree, 0);
+  var att = st.attempts || 1;
+  var tops = flat.filter(function(f){ return f.depth === 1; }).sort(function(a, b){ return (st.byNode[b.node.id]||{}).first - (st.byNode[a.node.id]||{}).first; });
+  var top = tops[0], topFirst = top ? ((st.byNode[top.node.id]||{}).first || 0) : 0;
+  var magnets = flat.filter(function(f){ return (st.byNode[f.node.id]||{}).wrong; })
+    .sort(function(a, b){ return st.byNode[b.node.id].wrong - st.byNode[a.node.id].wrong; });
+  var mag = magnets[0];
+  var unvisited = flat.filter(function(f){ return !(st.byNode[f.node.id]||{}).visits; });
+  function card(label, big, small){
+    return '<div class="sm-find"><div class="sm-find-label">'+label+'</div><div class="sm-find-big">'+big+'</div><div class="sm-find-small">'+small+'</div></div>';
+  }
+  var magTasks = mag ? Object.keys(st.byNode[mag.node.id].wrongTasks) : [];
+  return '<div class="sm-finds">' +
+    card('Most common first click', top ? esc(top.node.label) : '—', top ? Math.round(100*topFirst/att)+'% of '+plural(st.attempts, 'attempt', 'attempts')+' started here' : 'No clicks yet') +
+    card('Biggest wrong-answer magnet', mag ? esc(mag.node.label) : 'None', mag ? 'Picked wrongly '+plural(st.byNode[mag.node.id].wrong, 'time', 'times')+(taskFilter === 'all' ? ' across '+plural(magTasks.length, 'task', 'tasks') : '') : 'Nobody picked a wrong page') +
+    card('Never opened', String(unvisited.length), unvisited.length ? unvisited.slice(0, 3).map(function(f){ return esc(f.node.label); }).join(', ') + (unvisited.length > 3 ? ' and ' + (unvisited.length - 3) + ' more' : '') : 'Every page was opened at least once') +
+  '</div>';
+}
+
+function sitemapOverviewHtml(rows, tasks, tree){
+  if(sitemapFilterInvalid(tasks)) sitemapTaskFilter = 'all';
+  var st = sitemapStats(rows, tasks, tree, sitemapTaskFilter);
+  var am = sitemapAnswerMap(tasks, tree, sitemapTaskFilter);
+  var att = st.attempts || 1;
+  var maxWrong = 1;
+  Object.keys(st.byNode).forEach(function(id){ maxWrong = Math.max(maxWrong, st.byNode[id].wrong + st.byNode[id].right); });
+
+  var filter = '<label class="sm-filter" for="sm-task"><span>Show</span><select id="sm-task">' +
+    '<option value="all"'+(sitemapTaskFilter==='all'?' selected':'')+'>All tasks ('+plural(st.attempts, 'attempt', 'attempts')+')</option>' +
+    tasks.map(function(t, i){
+      var short = String(t.text||'').length > 64 ? String(t.text).slice(0, 62) + '…' : t.text;
+      return '<option value="'+esc(t.id)+'"'+(sitemapTaskFilter===t.id?' selected':'')+'>Task '+(i+1)+'. '+esc(short)+'</option>';
+    }).join('') + '</select></label>';
+
+  var body = '';
+  (function walk(node, depth, util){
+    (node.children||[]).forEach(function(c){
+      var u = util || !!c.utility;
+      var s = st.byNode[c.id] || { visits: 0, first: 0, right: 0, wrong: 0, wrongTasks: {} };
+      var kids = c.children && c.children.length;
+      var collapsed = !!sitemapCollapsed[c.id];
+      var visitPct = Math.round(100 * s.visits / att);
+      var firstPct = depth === 0 ? Math.round(100 * s.first / att) : null;
+      var answers = am.answerFor[c.id] || [];
+      var cls = 'sm-row' + (am.onPath[c.id] ? ' sm-on-path' : '') + (!s.visits ? ' sm-cold' : '') + (u ? ' sm-util' : '') + (depth === 0 ? ' sm-top' : '');
+      var wrongTip = Object.keys(s.wrongTasks).map(function(k){ return 'Task ' + k + ': ' + s.wrongTasks[k]; }).join(', ');
+      body += '<tr class="'+cls+'">' +
+        '<th scope="row" class="sm-name" style="--d:'+depth+'">' +
+          (kids
+            ? '<button type="button" class="sm-twisty" data-sm-toggle="'+esc(c.id)+'" aria-expanded="'+(!collapsed)+'" aria-label="'+(collapsed?'Show':'Hide')+' pages under '+esc(c.label)+'">'+(collapsed?'▸':'▾')+'</button>'
+            : '<span class="sm-twisty-space" aria-hidden="true"></span>') +
+          '<span class="sm-label">'+esc(c.label)+'</span>' +
+          answers.map(function(k){ return '<span class="sm-ans" title="Correct answer for task '+k+'">✓ T'+k+'</span>'; }).join('') +
+        '</th>' +
+        '<td class="sm-num">'+(firstPct == null ? '' : (s.first ? '<span class="sm-first">'+firstPct+'%</span>' : '<span class="sm-zero">0%</span>'))+'</td>' +
+        '<td class="sm-bar-cell"><div class="sm-bar" title="'+s.visits+' of '+st.attempts+' attempts"><span style="width:'+visitPct+'%"></span></div><span class="sm-num-in">'+(s.visits ? visitPct+'%' : '—')+'</span></td>' +
+        '<td class="sm-picks">' +
+          (s.right || s.wrong
+            ? '<div class="sm-pick-bar" title="'+esc((s.right?s.right+' right':'') + (s.right && s.wrong ? ', ' : '') + (s.wrong ? s.wrong+' wrong ('+wrongTip+')' : ''))+'">' +
+                '<span class="sm-pick-right" style="width:'+(100*s.right/maxWrong)+'%"></span><span class="sm-pick-wrong" style="width:'+(100*s.wrong/maxWrong)+'%"></span></div>' +
+              '<span class="sm-pick-nums">'+(s.right?'<b class="sm-r">'+s.right+'</b>':'')+(s.wrong?'<b class="sm-w">'+s.wrong+'</b>':'')+'</span>'
+            : '') +
+        '</td>' +
+      '</tr>';
+      if(kids && !collapsed) walk(c, depth + 1, u);
+    });
+  })(tree, 0, false);
+
+  return '<div class="card sm-head">' +
+      '<p style="margin:0">Every page in the sitemap, with what people did there. An attempt is one person on one task. Pick a task to see just that one; pages on its correct path are tinted.</p>' +
+      filter +
+    '</div>' +
+    sitemapFindings(st, tree, tasks, sitemapTaskFilter) +
+    '<div class="task-card sm-card"><div class="tbl-wrap"><table class="sm-table">' +
+      '<thead><tr><th scope="col">Page</th><th scope="col" class="sm-num">First click</th><th scope="col">Opened in</th><th scope="col">Picked as answer <span class="sm-key"><i class="sm-key-r"></i>right <i class="sm-key-w"></i>wrong</span></th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table></div>' +
+      '<div class="breakdown-foot" style="font-style:normal">First click counts only top-level sections. Greyed rows were never opened. Utility links are listed last.</div>' +
+    '</div>';
+}
+function sitemapFilterInvalid(tasks){ return sitemapTaskFilter !== 'all' && !tasks.some(function(t){ return t.id === sitemapTaskFilter; }); }
+
+function wireSitemapOverview(container, rerender){
+  var sel = container.querySelector('#sm-task');
+  if(sel) sel.onchange = function(){ sitemapTaskFilter = sel.value; rerender(); var e = container.querySelector('#sm-task'); if(e) e.focus(); };
+  container.querySelectorAll('[data-sm-toggle]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-sm-toggle');
+      sitemapCollapsed[id] = !sitemapCollapsed[id];
+      rerender();
+      var e = container.querySelector('[data-sm-toggle="'+cssEscapeAttr(id)+'"]'); if(e) e.focus();
+    };
+  });
+}
+
 /* ---- outcome classification shared by the breakdown table + journeys view ---- */
 /* ================= "Sessions" — one row per respondent, with delete ================= */
 /* A response is only ever sent once someone finishes every task (see
@@ -2491,7 +2696,7 @@ function screenerFilterHtml(){
   '</div>';
 }
 
-var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'who' (Survey Pre-Test Questions) | 'journeys' | 'clickpaths' | 'compare' — not persisted, resets on reload
+var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'who' (Survey Pre-Test Questions) | 'journeys' | 'clickpaths' | 'sitemap' | 'compare' — not persisted, resets on reload
 
 function renderResultsBody(body, allRows){
   var s = STATE.study;
@@ -2505,6 +2710,7 @@ function renderResultsBody(body, allRows){
       '<button class="subtab'+(resultsSubView==='breakdown'?' active':'')+'" data-view="breakdown">Per-task breakdown</button>' +
       '<button class="subtab'+(resultsSubView==='journeys'?' active':'')+'" data-view="journeys">User journeys</button>' +
       '<button class="subtab'+(resultsSubView==='clickpaths'?' active':'')+'" data-view="clickpaths">Click paths</button>' +
+      '<button class="subtab'+(resultsSubView==='sitemap'?' active':'')+'" data-view="sitemap">Sitemap overview</button>' +
       '<button class="subtab'+(resultsSubView==='compare'?' active':'')+'" data-view="compare">Compare tasks</button>' +
     '</div>';
 
@@ -2520,6 +2726,8 @@ function renderResultsBody(body, allRows){
     mainContentHtml = journeysHtml(rows, s.tasks);
   } else if(resultsSubView === 'clickpaths'){
     mainContentHtml = clickPathsHtml(rows, s.tasks, s.tree);
+  } else if(resultsSubView === 'sitemap'){
+    mainContentHtml = sitemapOverviewHtml(rows, s.tasks, s.tree);
   } else if(resultsSubView === 'compare'){
     mainContentHtml = compareLoaderHtml() + compareTasksHtml([{ key: 'this', title: s.title, tree: s.tree, tasks: s.tasks, rows: rows }].concat(compareExtraSources));
   } else {
@@ -2559,6 +2767,7 @@ function renderResultsBody(body, allRows){
       target.focus({ preventScroll: !!taskId });
     }
   });
+  if(resultsSubView === 'sitemap') wireSitemapOverview(body, rerenderResults);
   if(resultsSubView === 'compare'){ wireCompareTasks(body, rerenderResults); wireCompareLoader(body, rerenderResults); }
   if(resultsSubView === 'clickpaths') wireClickPaths(body, rows, s.tasks, s.tree, s.title, function(){ renderResultsBody(body, allRows); });
   body.querySelectorAll('.subtab').forEach(function(b){
