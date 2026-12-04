@@ -1,0 +1,396 @@
+{
+  "slug": "smart",
+  "title": "SMART Website Navigation",
+  "intro": "Thank you for taking the time to participate in our tree testing survey today. We are working to improve how information is organized on the SMART website, and your feedback is extremely valuable to us.\n\nThis survey will take approximately 10 to 15 minutes to complete. For each task, you will be asked to find specific information by selecting from a list of options. Please select the option you believe best completes the task.\n\nYour responses will be confidential and will be used only for research purposes. There are no right or wrong answers. We're interested in how you naturally look for information and what makes sense to you. Your feedback will help us make the SMART website easier to use.",
+  "thankYou": "",
+  "closed": false,
+  "tree": {
+    "id": "root",
+    "label": "Home",
+    "children": [
+      {
+        "id": "n_ram7mi",
+        "label": "Routes and Trip Planning",
+        "children": [
+          {
+            "id": "n_6sq6zb",
+            "label": "Trip Planner",
+            "children": []
+          },
+          {
+            "id": "n_11mmafg",
+            "label": "Route Schedules and Information",
+            "children": []
+          },
+          {
+            "id": "n_14su2nc",
+            "label": "Bus Stop Information",
+            "children": []
+          },
+          {
+            "id": "n_1w5f9ed",
+            "label": "Fares and Passes",
+            "children": [
+              {
+                "id": "n_pjk150",
+                "label": "Buy Passes",
+                "children": []
+              },
+              {
+                "id": "n_1q8hyp",
+                "label": "Refund and Pass Issues",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n_bgmxue",
+            "label": "Tips for Riding",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_1obpnhx",
+        "label": "Services",
+        "children": [
+          {
+            "id": "n_up670d",
+            "label": "Fixed Routes",
+            "children": []
+          },
+          {
+            "id": "n_9smft",
+            "label": "Limited-Stop (FAST)",
+            "children": []
+          },
+          {
+            "id": "n_1b5e94n",
+            "label": "On-Demand (SMART FLEX)",
+            "children": []
+          },
+          {
+            "id": "n_178cskq",
+            "label": "Paratransit & Accessible Travel",
+            "children": []
+          },
+          {
+            "id": "n_yrv16n",
+            "label": "Services by Community",
+            "children": []
+          },
+          {
+            "id": "n_1s4j1qs",
+            "label": "Transportation for Veterans",
+            "children": []
+          },
+          {
+            "id": "n_789pzi",
+            "label": "Park and Ride Program",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n_19xc7fz",
+        "label": "About SMART",
+        "children": [
+          {
+            "id": "n_10e5yly",
+            "label": "Our Organization",
+            "children": []
+          },
+          {
+            "id": "n_nmryu8",
+            "label": "Get Involved",
+            "children": [
+              {
+                "id": "n_ibn809",
+                "label": "Adopt a Stop",
+                "children": []
+              },
+              {
+                "id": "n_16hvelz",
+                "label": "Sounding Board",
+                "children": []
+              },
+              {
+                "id": "n_87lako",
+                "label": "Public Hearings",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n_12pawjs",
+            "label": "Reports and Manuals",
+            "children": []
+          },
+          {
+            "id": "n_11rc5zo",
+            "label": "Equal Opportunity and Non-Discrimination",
+            "children": []
+          },
+          {
+            "id": "n_153bbq2",
+            "label": "Leadership and Council",
+            "children": [
+              {
+                "id": "n_1lpqs0k",
+                "label": "Board of Directors",
+                "children": []
+              },
+              {
+                "id": "n_18ru7k7",
+                "label": "SMART Advisory Council",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_7ubluc",
+        "label": "Help & Contact",
+        "children": [
+          {
+            "id": "n_27skct",
+            "label": "Customer Service",
+            "children": []
+          },
+          {
+            "id": "n_2pxgj",
+            "label": "FAQs",
+            "children": []
+          },
+          {
+            "id": "n_1ipgqz1",
+            "label": "Customer Feedback",
+            "children": []
+          },
+          {
+            "id": "n_5t4ilp",
+            "label": "Lost and Found",
+            "children": []
+          },
+          {
+            "id": "n_1eku2t7",
+            "label": "Work with Us",
+            "children": [
+              {
+                "id": "n_1xmtz57",
+                "label": "Employer Programs",
+                "children": []
+              },
+              {
+                "id": "n_1m3ptw1",
+                "label": "Become a Vendor",
+                "children": []
+              },
+              {
+                "id": "n_1kcj20i",
+                "label": "Filming with SMART Bus",
+                "children": []
+              },
+              {
+                "id": "n_1swr8i0",
+                "label": "Advertise",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_1hgq14d",
+        "label": "News and Blog",
+        "children": []
+      },
+      {
+        "id": "n_589chw",
+        "label": "Events",
+        "children": []
+      },
+      {
+        "id": "n_1bx897c",
+        "label": "Careers",
+        "children": []
+      },
+      {
+        "id": "n_h7z91z",
+        "label": "MySMART Sign-in",
+        "children": []
+      },
+      {
+        "id": "n_1seoqlt",
+        "label": "FOIA Request",
+        "children": []
+      },
+      {
+        "id": "n_9v3h2z",
+        "label": "Policies and Regulations",
+        "children": []
+      },
+      {
+        "id": "n_10tjn97",
+        "label": "Email and Text Signup",
+        "children": []
+      }
+    ]
+  },
+  "screener": [
+    {
+      "id": "reczEukZLIzwnUFGs",
+      "text": "Do you live, work or go to school in Wayne, Oakland or Macomb County?",
+      "type": "one",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "screenOut": [
+        "No"
+      ]
+    },
+    {
+      "id": "recJK3gyZurJxTvnw",
+      "text": "How often do you ride SMART buses?",
+      "type": "one",
+      "options": [
+        "5 or more days a week",
+        "1–4 days a week",
+        "A few times a month",
+        "A few times a year",
+        "I used to ride but no longer do",
+        "Have never ridden SMART"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recZnAj5WmMiGuWuI",
+      "text": "Which SMART services have you used in the past 12 months?",
+      "type": "any",
+      "options": [
+        "Fixed route",
+        "FAST limited-stop bus",
+        "SMART Flex",
+        "ADA paratransit",
+        "Park and Ride",
+        "I haven't used any SMART services"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recWZtsDZncfJMfsJ",
+      "text": "How often do you visit the SMART website (smartbus.org)?",
+      "type": "one",
+      "options": [
+        "Weekly or more",
+        "About once a month",
+        "A few times a year",
+        "Rarely or never"
+      ],
+      "screenOut": [
+        "Weekly or more"
+      ]
+    },
+    {
+      "id": "rec8p9LQZ6BAo4pLk",
+      "text": "How do you usually find bus times and plan trips?",
+      "type": "any",
+      "options": [
+        "SMART website",
+        "Transit app",
+        "Google Maps or another map app",
+        "Calling SMART",
+        "Other"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recOMO1CvBrDvAmcu",
+      "text": "Do you have a disability or health condition that affects how you get around or use websites?",
+      "type": "any",
+      "options": [
+        "Mobility (including wheelchair, walker or cane)",
+        "Vision",
+        "Hearing",
+        "Cognitive or learning",
+        "Other",
+        "No",
+        "Prefer not to say"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recgEMNKL3HTIH35C",
+      "text": "Which of these describe you?",
+      "type": "any",
+      "options": [
+        "I commute to work or school",
+        "I arrange rides for a family member or someone I care for",
+        "I work in HR or manage employees",
+        "I work for a local government or community organization",
+        "None of these"
+      ],
+      "screenOut": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recPB7xBOvPjOxIIl",
+      "text": "You live in Southfield and need to get to Troy next Tuesday at 9 a.m. Where would you go to figure out which buses to take and when to leave?"
+    },
+    {
+      "id": "recj3cvXJUfZJBdat",
+      "text": "You take the FAST bus on Woodward to work. Where would you look to find what time the last northbound bus leaves on weekdays?"
+    },
+    {
+      "id": "recXC3ychSxE9mP6O",
+      "text": "You heard that the bus route you usually take is changing its schedule soon. Where would you go to see the new times?"
+    },
+    {
+      "id": "rec6jklvqr9gqFiSX",
+      "text": "You're waiting for your bus and want to see where it is and when it arrives. Where would you go?"
+    },
+    {
+      "id": "recTv0z1fWOigsHAY",
+      "text": "You just moved to Royal Oak. Where would you go to see which SMART buses and ride options are available in your city?"
+    },
+    {
+      "id": "rec6XqTwFYNSsA3uO",
+      "text": "Your grandmother lives in Macomb County, a few miles from the nearest bus stop. She wants a ride she can book to get to the grocery store. Where would you look?"
+    },
+    {
+      "id": "recT6CYYCT1Te1jTq",
+      "text": "You want to buy a monthly pass online before your first ride. Where would you go?"
+    },
+    {
+      "id": "recnzN6Ma2etRfOdX",
+      "text": "You have a disability that makes it difficult to get to a bus stop and ride a bus on your own. Where would you look to find out if SMART offers door-to-door rides or other services for riders with disabilities?"
+    },
+    {
+      "id": "recyuSO2aCXkQudGw",
+      "text": "You run a business and want to help your employees get free or discounted bus passes to get to work. Where would you go?"
+    },
+    {
+      "id": "recejamJRGaFLRaxf",
+      "text": "You want to see a map of all SMART bus routes in the area. Where would you go?"
+    },
+    {
+      "id": "recv44RKu6byP3vYb",
+      "text": "You've heard SMART has express buses with fewer stops. Where would you go to learn more about them?"
+    },
+    {
+      "id": "recUta1QhPSi5zcGQ",
+      "text": "You want to know if you can bring your bike on the bus. Where would you go to find the answer?"
+    },
+    {
+      "id": "recXc7n0IYEWqU0Ob",
+      "text": "Your bus is 20 minutes late this morning. Where would you check whether something is wrong on your route?"
+    }
+  ],
+  "repeatProtection": {
+    "mode": "open"
+  },
+  "adminHash": "1cffb06f580bce4999d9daf908ee40f6fb034f3ce68d01dc9bfd6bf8e9716a9c"
+}

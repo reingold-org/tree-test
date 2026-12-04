@@ -10,7 +10,7 @@
 // Two ways to run it:
 //   AIRTABLE_TOKEN=pat... node scripts/publish-tests.mjs        (reads Airtable directly)
 //   node scripts/publish-tests.mjs --from records.json           (reads a saved dump)
-// A dump is {"tests":[...], "tasks":[...], "invites":[...]}, each an array of
+// A dump is {"tests":[...], "tasks":[...], "invites":[...], "screener":[...]}, each an array of
 // Airtable records ({id, fields}) using field names. Claude uses this route.
 //
 // Exits non-zero, writing nothing, if any Live/Closed test has a problem.
@@ -21,7 +21,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BASE_ID = 'appIT5nBvbDXS8Qzj';
-const TABLES = { tests: 'Tests', tasks: 'Tasks', invites: 'Invites' };
+const TABLES = { tests: 'Tests', tasks: 'Tasks', invites: 'Invites', screener: 'Screener' };
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'tests');
 
@@ -50,8 +50,8 @@ async function loadRecords() {
   if (i !== -1) return JSON.parse(readFileSync(process.argv[i + 1], 'utf8'));
   const token = process.env.AIRTABLE_TOKEN;
   if (!token) throw new Error('Set AIRTABLE_TOKEN or pass --from <dump.json>.');
-  const [tests, tasks, invites] = await Promise.all(Object.values(TABLES).map(t => fetchTable(t, token)));
-  return { tests, tasks, invites };
+  const [tests, tasks, invites, screener] = await Promise.all(Object.values(TABLES).map(t => fetchTable(t, token)));
+  return { tests, tasks, invites, screener };
 }
 
 // "Members\n  My Benefits\n    What Tier Am I?" -> nested tree under Home
@@ -86,7 +86,7 @@ function findByPath(tree, parts) {
   return node === tree ? null : node;
 }
 
-function buildTest(test, allTasks, allInvites) {
+function buildTest(test, allTasks, allInvites, allScreener) {
   const f = test.fields;
   const problems = [];
   const slug = str(f['Slug']).trim();
@@ -124,6 +124,22 @@ function buildTest(test, allTasks, allInvites) {
     repeatProtection.tokenHashes = tokens.map(t => sha256(`${slug}:${t}`).slice(0, 24)).sort();
   }
 
+  // Screener questions, asked before the tasks. Screen-out options must be real options.
+  const screener = allScreener
+    .filter(q => links(q.fields['Test']).includes(test.id))
+    .sort((a, b) => (a.fields['Order'] ?? 1e9) - (b.fields['Order'] ?? 1e9))
+    .map((q, i) => {
+      const label = `Screener question ${q.fields['Order'] ?? i + 1}`;
+      const text = str(q.fields['Question']).trim();
+      const options = str(q.fields['Options']).split(/\r?\n/).map(o => o.trim()).filter(Boolean);
+      const screenOut = str(q.fields['Screen out']).split(/\r?\n/).map(o => o.trim()).filter(Boolean);
+      if (!text) problems.push(`${label} has no wording.`);
+      if (options.length < 2) problems.push(`${label} needs at least two options (one per line).`);
+      screenOut.forEach(o => { if (!options.includes(o)) problems.push(`${label}: screen-out answer "${o}" doesn't match any option exactly.`); });
+      if (screenOut.length && screenOut.length === options.length) problems.push(`${label} screens out every answer.`);
+      return { id: q.id, text, type: str(q.fields['Answer type']) === 'Pick any' ? 'any' : 'one', options, screenOut };
+    });
+
   const adminCode = test.id.replace(/^rec/, '');
   const out = {
     slug,
@@ -132,6 +148,7 @@ function buildTest(test, allTasks, allInvites) {
     thankYou: str(f['Thank-you message']).trim(),
     closed: str(f['Status']) === 'Closed',
     tree,
+    screener,
     tasks: tasks.map(t => ({ id: t.id, text: str(t.fields['Task']).trim() })),
     repeatProtection,
     adminHash: sha256(`${slug}:admin:${adminCode}`)
@@ -141,9 +158,9 @@ function buildTest(test, allTasks, allInvites) {
   return { slug, name: str(f['Name']), out, problems };
 }
 
-const { tests = [], tasks = [], invites = [] } = await loadRecords();
+const { tests = [], tasks = [], invites = [], screener = [] } = await loadRecords();
 const publish = tests.filter(t => ['Live', 'Closed'].includes(str(t.fields['Status'])));
-const built = publish.map(t => buildTest(t, tasks, invites));
+const built = publish.map(t => buildTest(t, tasks, invites, screener));
 
 const slugs = built.map(b => b.slug);
 slugs.filter((s, i) => slugs.indexOf(s) !== i).forEach(s => {
@@ -164,5 +181,5 @@ for (const file of readdirSync(OUT_DIR)) {
 }
 for (const b of built) {
   writeFileSync(join(OUT_DIR, b.slug + '.json'), JSON.stringify(b.out, null, 2) + '\n');
-  console.log(`${b.out.closed ? 'closed ' : 'live   '}  tests/${b.slug}.json  (${b.out.tasks.length} tasks, ${b.out.repeatProtection.mode})`);
+  console.log(`${b.out.closed ? 'closed ' : 'live   '}  tests/${b.slug}.json  (${b.out.tasks.length} tasks, ${b.out.screener.length} screener questions, ${b.out.repeatProtection.mode})`);
 }
