@@ -16,6 +16,7 @@
   --focus:#2F6F62;
   --shadow: 0 1px 2px rgba(30,36,32,.06), 0 6px 20px -8px rgba(30,36,32,.15);
   --radius:12px;
+  --pt-line:#CFC8B5; /* Click paths: lines off the correct path */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
@@ -27,6 +28,7 @@
     --warn:#DDA362; --warn-soft:#2B2015;
     --danger:#DE7B72; --danger-soft:#2C1917;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.5);
+    --pt-line:#46504F;
   }
 }
 :root[data-theme="dark"]{
@@ -37,6 +39,7 @@
   --warn:#DDA362; --warn-soft:#2B2015;
   --danger:#DE7B72; --danger-soft:#2C1917;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.5);
+  --pt-line:#46504F;
 }
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
@@ -244,6 +247,15 @@ select{max-width:100%;min-width:0;}
 .pietree-scroll{overflow-x:auto;overflow-y:visible;padding:14px 0 18px;}
 .pietree-scroll svg{display:block;}
 .legend-row{display:flex;gap:8px;margin-bottom:6px;align-items:center;}
+.pietree-scroll svg.pietree-svg{margin:0 auto;}
+.pt-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:none;}
+.task-card-head:has(.pt-tools){flex-wrap:wrap;}
+.task-card-head:has(.pt-tools) > div:first-child{min-width:0;flex:1 1 320px;}
+.seg{display:inline-flex;background:var(--surface-2);padding:3px;border-radius:9px;gap:2px;}
+.seg-btn{border:none;background:none;padding:6px 12px;border-radius:7px;font:600 .78rem "IBM Plex Sans",sans-serif;color:var(--ink-dim);cursor:pointer;min-height:32px;}
+.seg-btn[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
+.seg-btn:hover:not([aria-pressed="true"]){color:var(--ink);}
+.seg-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
 /* Interactive pie charts: hovering a slice grows its own % readout without
    moving anything else or distorting the arc itself. */
@@ -1524,42 +1536,93 @@ function pieSliceGroupSVG(cx, cy, r, slices){
   return out;
 }
 
-function pietreeSVGForTask(task, rows, tree){
-  var correctSet = correctChainIdSet(tree, task.correctIds||[]);
-  var ans = rows.filter(function(r){ return rowIsTask(r, task); });
-  var trails = ans.map(function(r){
+/* Per-task layout choice ('horizontal' | 'radial'). Not persisted; resets on reload like the other Results view state. */
+var pietreeLayoutByTask = {};
+
+/* Radial layout: root in the middle, each depth on its own ring, and each subtree given a slice of
+   the circle in proportion to how many end points it has, so busy branches get more room. */
+function layoutRadialTree(root, minLeafGap){
+  function countLeaves(n){
+    n._leaves = (n.children && n.children.length) ? n.children.reduce(function(s, c){ return s + countLeaves(c); }, 0) : 1;
+    return n._leaves;
+  }
+  function depthOf(n){ return 1 + Math.max.apply(null, [0].concat((n.children||[]).map(depthOf))); }
+  countLeaves(root);
+  var maxDepth = Math.max(1, depthOf(root) - 1);
+  // Outer ring needs about minLeafGap px of arc per end point so labels don't collide.
+  var ringGap = Math.max(150, (root._leaves * minLeafGap) / (2 * Math.PI * maxDepth));
+  var positioned = [];
+  function assign(node, depth, a0, a1){
+    var mid = (a0 + a1) / 2;
+    var p = depth === 0 ? { x: 0, y: 0 } : polarToXY(0, 0, depth * ringGap, mid);
+    positioned.push({ node: node, x: p.x, y: p.y, angle: mid, depth: depth });
+    var acc = a0;
+    (node.children||[]).forEach(function(c){
+      var span = (a1 - a0) * c._leaves / node._leaves;
+      assign(c, depth + 1, acc, acc + span);
+      acc += span;
+    });
+  }
+  assign(root, 0, 0, 360);
+  return positioned;
+}
+
+function pietreeTrailsForTask(task, rows){
+  return rows.filter(function(r){ return rowIsTask(r, task); }).map(function(r){
     var t = r.trail != null ? r.trail : r.trail_json;
     if(typeof t === 'string'){ try{ t = JSON.parse(t); }catch(e){ t = null; } }
     return (t && t.length) ? t : null;
   }).filter(Boolean);
+}
 
+function pietreeSVGForTask(task, rows, tree, layout){
+  var correctSet = correctChainIdSet(tree, task.correctIds||[]);
+  var answerSet = {};
+  (task.correctIds||[]).forEach(function(id){ answerSet[id] = true; });
+  var trails = pietreeTrailsForTask(task, rows);
   if(!trails.length) return '<p style="margin:0">No click data recorded for this task yet.</p>';
 
   var stats = buildPietreeStats(trails, correctSet);
   var pruned = buildPrunedTree(tree, stats);
-  var xGap = 210, yGap = 92; // taller rows now that labels sit below each node, not beside it
-  // Main menu first, utility links after it, so the utility group sits at the bottom.
   pruned.children.sort(function(a, b){ return (a.utility ? 1 : 0) - (b.utility ? 1 : 0); });
-  var positioned = layoutHorizontalTree(pruned, xGap, yGap);
-  var hasMain = pruned.children.some(function(c){ return !c.utility; });
-  var utilTop = null, utilX = null;
-  positioned.forEach(function(p){
-    if(!p.node.utility) return;
-    if(hasMain) p.y += 34; // a little extra space between the menu and the utility group
-    if(utilTop == null || p.y < utilTop){ utilTop = p.y; utilX = p.x; }
-  });
+
+  var positioned, utilTop = null, utilX = null;
+  if(layout === 'radial'){
+    positioned = layoutRadialTree(pruned, 120);
+  } else {
+    positioned = layoutHorizontalTree(pruned, 210, 92);
+    var hasMain = pruned.children.some(function(c){ return !c.utility; });
+    positioned.forEach(function(p){
+      if(!p.node.utility) return;
+      if(hasMain) p.y += 34;
+      if(utilTop == null || p.y < utilTop){ utilTop = p.y; utilX = p.x; }
+    });
+  }
   var posById = {};
   positioned.forEach(function(p){ posById[p.node.id] = p; });
 
   var maxVisits = 1;
   positioned.forEach(function(p){ maxVisits = Math.max(maxVisits, stats[p.node.id].visits); });
-  function radiusFor(v){ return 8 + Math.sqrt(v/maxVisits) * 18; }
+  function radiusFor(p){
+    var v = stats[p.node.id].visits;
+    return p.node.utility ? 5 + Math.sqrt(v/maxVisits) * 9 : 8 + Math.sqrt(v/maxVisits) * 18;
+  }
+  // Line width follows how many people went down that branch (traffic into the child).
+  function lineWidthFor(childVisits, util){
+    var w = 1.5 + 12 * (childVisits / maxVisits);
+    return util ? Math.max(1.25, w * 0.6) : w;
+  }
 
-  var ys = positioned.map(function(p){ return p.y; });
-  var xs = positioned.map(function(p){ return p.x; });
-  var padding = 40;
-  var width = Math.max.apply(null, xs) + padding*2 + 130;
-  var height = Math.max.apply(null, ys) + padding*2 + 30;
+  // Bounds, with room for labels under nodes and to either side.
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  positioned.forEach(function(p){
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  });
+  var padX = layout === 'radial' ? 110 : 40, padTop = 40, padBottom = 46;
+  var offX = padX - minX, offY = padTop - minY;
+  var width = Math.round(maxX - minX + padX * 2 + (layout === 'radial' ? 0 : 130));
+  var height = Math.round(maxY - minY + padTop + padBottom);
 
   var edgesSvg = '';
   (function walkEdges(node){
@@ -1567,7 +1630,11 @@ function pietreeSVGForTask(task, rows, tree){
       var a = posById[node.id], b = posById[c.id];
       var onCorrect = !!correctSet[c.id];
       var util = c.utility;
-      edgesSvg += '<line x1="'+(a.x+padding)+'" y1="'+(a.y+padding)+'" x2="'+(b.x+padding)+'" y2="'+(b.y+padding)+'" stroke="'+(onCorrect?'var(--succ-d)':'var(--border)')+'" stroke-width="'+(onCorrect?(util?2.5:4):(util?1.25:2))+'"'+(util?' stroke-dasharray="5 4"':'')+'/>';
+      var w = lineWidthFor(stats[c.id].visits, util);
+      edgesSvg += '<line x1="'+(a.x+offX)+'" y1="'+(a.y+offY)+'" x2="'+(b.x+offX)+'" y2="'+(b.y+offY)+'"' +
+        ' stroke="'+(onCorrect ? 'var(--succ-d)' : 'var(--pt-line)')+'" stroke-opacity="'+(onCorrect ? '.5' : '1')+'"' +
+        ' stroke-width="'+w.toFixed(1)+'" stroke-linecap="round"'+(util ? ' stroke-dasharray="5 4"' : '')+'>' +
+        '<title>'+esc(nodeLabelPlain(c)+': '+stats[c.id].visits+' visit'+(stats[c.id].visits===1?'':'s'))+'</title></line>';
       walkEdges(c);
     });
   })(pruned);
@@ -1575,62 +1642,176 @@ function pietreeSVGForTask(task, rows, tree){
   var nodesSvg = '';
   positioned.forEach(function(p){
     var s = stats[p.node.id];
-    var cx = p.x+padding, cy = p.y+padding;
+    var cx = p.x + offX, cy = p.y + offY;
     var util = p.node.utility;
-    var r = util ? 5 + Math.sqrt(s.visits/maxVisits) * 9 : radiusFor(s.visits); // utility links stay small
+    var r = radiusFor(p);
     var isRoot = p.node.id === tree.id;
+    var onCorrect = !!correctSet[p.node.id];
+    var isAnswer = !!answerSet[p.node.id];
     if(util) nodesSvg += '<g opacity=".7">';
+    // Ring first so the pie sits on top of it: dark green on the root, light green along the correct path.
+    if(isRoot) nodesSvg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+5)+'" fill="var(--surface)" stroke="var(--succ-d)" stroke-width="3"/>';
+    else if(onCorrect) nodesSvg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+5)+'" fill="var(--surface)" stroke="var(--succ-d)" stroke-opacity=".5" stroke-width="3"/>';
     nodesSvg += pieSliceGroupSVG(cx, cy, r, [
       { pct: s.right, color: 'var(--succ-d)', label: 'Continued toward the right answer' },
       { pct: s.wrong, color: 'var(--fail-d)', label: 'Continued down a wrong path' },
       { pct: s.back, color: 'var(--direct-c)', label: 'Went back from here' },
       { pct: s.nominated, color: 'var(--nominated-c)', label: 'Picked as their answer' }
     ]);
-    if(isRoot) nodesSvg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+4)+'" fill="none" stroke="var(--succ-d)" stroke-width="2.5"/>';
-    // label sits below the node (and below any connecting line), not overlapping it
+    var ly = cy + r + (onCorrect || isRoot ? 22 : 17);
+    var weight = (isRoot || isAnswer) ? '700' : (onCorrect ? '600' : '500');
     nodesSvg += util
-      ? '<text x="'+cx+'" y="'+(cy+r+14)+'" text-anchor="middle" font-size="10.5" font-family="IBM Plex Sans, sans-serif" font-weight="400" fill="var(--ink-dim)">'+esc(p.node.label)+'</text></g>'
-      : '<text x="'+cx+'" y="'+(cy+r+18)+'" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="'+(isRoot?'700':'500')+'" fill="var(--ink)">'+esc(p.node.label)+'</text>';
+      ? '<text x="'+cx+'" y="'+(cy+r+14)+'" text-anchor="middle" font-size="10.5" font-family="IBM Plex Sans, sans-serif" fill="var(--ink-dim)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">'+esc(p.node.label)+'</text></g>'
+      : '<text x="'+cx+'" y="'+ly+'" text-anchor="middle" font-size="'+(isRoot ? 13 : 12)+'" font-family="IBM Plex Sans, sans-serif" font-weight="'+weight+'" fill="var(--ink)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">'+esc(p.node.label)+'</text>';
   });
-  // Group heading above the first utility link, with a halo so lines passing behind it don't cut through it.
-  if(utilTop != null) nodesSvg += '<text x="'+(utilX+padding)+'" y="'+(utilTop+padding-22)+'" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing=".06em" fill="var(--ink-dim)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">UTILITY LINKS</text>';
+  if(utilTop != null) nodesSvg += '<text x="'+(utilX+offX)+'" y="'+(utilTop+offY-22)+'" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing=".06em" fill="var(--ink-dim)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">UTILITY LINKS</text>';
 
-  return '<div class="pietree-scroll"><svg viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" style="min-width:'+Math.min(width,880)+'px;overflow:visible">'+edgesSvg+nodesSvg+'</svg></div>';
+  var aria = 'Click paths for: ' + (task.text || 'task') + '. ' + trails.length + ' responses.';
+  return '<div class="pietree-scroll"><svg class="pietree-svg" role="img" aria-label="'+esc(aria)+'" viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" style="min-width:'+Math.min(width,880)+'px;overflow:visible">'+edgesSvg+nodesSvg+'</svg></div>';
 }
+function nodeLabelPlain(n){ return n.label || ''; }
 
 function pietreeLegendHtml(){
-  function row(color, label){
-    return '<div class="legend-row"><span class="swatch" style="background:'+color+'"></span><span style="font-size:.82rem;color:var(--ink-dim)">'+label+'</span></div>';
+  function row(swatch, label){
+    return '<div class="legend-row">'+swatch+'<span style="font-size:.82rem;color:var(--ink-dim)">'+label+'</span></div>';
+  }
+  function sq(color){ return '<span class="swatch" style="background:'+color+'"></span>'; }
+  function ln(color, w, op, dash){
+    return '<svg width="26" height="12" aria-hidden="true" style="flex:none"><line x1="2" y1="6" x2="24" y2="6" stroke="'+color+'" stroke-opacity="'+op+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/></svg>';
+  }
+  function ring(op, w){
+    return '<svg width="26" height="18" aria-hidden="true" style="flex:none"><circle cx="13" cy="9" r="6.5" fill="none" stroke="var(--succ-d)" stroke-opacity="'+op+'" stroke-width="'+w+'"/></svg>';
   }
   return (
     '<div class="card" style="margin-bottom:16px">' +
       '<div class="row" style="gap:36px;flex-wrap:wrap;align-items:flex-start">' +
-        '<div><div class="eyebrow" style="margin-bottom:8px">Pies — what happened at each item</div>' +
-          row('var(--succ-d)','Continued toward the right answer') +
-          row('var(--fail-d)','Continued down a wrong path') +
-          row('var(--direct-c)','Went back from here') +
-          row('var(--nominated-c)','Picked this as their answer') +
+        '<div><div class="eyebrow" style="margin-bottom:8px">Pies: what happened at each item</div>' +
+          row(sq('var(--succ-d)'),'Continued toward the right answer') +
+          row(sq('var(--fail-d)'),'Continued down a wrong path') +
+          row(sq('var(--direct-c)'),'Went back from here') +
+          row(sq('var(--nominated-c)'),'Picked this as their answer') +
         '</div>' +
-        '<div><div class="eyebrow" style="margin-bottom:8px">Lines &amp; circles</div>' +
-          row('var(--succ-d)','On the correct path (thicker line)') +
-          row('var(--border)','Any other path taken') +
-          '<div style="font-size:.78rem;color:var(--ink-faint);margin-top:6px;max-width:240px">Circle size shows how much traffic passed through that item. Utility links are drawn smaller, with dashed lines, at the bottom.</div>' +
+        '<div><div class="eyebrow" style="margin-bottom:8px">Rings and lines</div>' +
+          row(ring(1, 3),'Home (where everyone starts)') +
+          row(ring(.5, 3),'On the correct path') +
+          row(ln('var(--succ-d)', 6, .5),'Line on the correct path') +
+          row(ln('var(--pt-line)', 6, 1),'Line on any other path') +
+          row(ln('var(--pt-line)', 2, 1, true),'Utility link') +
+          '<div style="font-size:.78rem;color:var(--ink-faint);margin-top:6px;max-width:260px">Thicker lines and bigger circles mean more people went that way. Correct answers are in bold.</div>' +
         '</div>' +
       '</div>' +
     '</div>'
   );
 }
 
+function pietreeToolbarHtml(task, idx){
+  var layout = pietreeLayoutByTask[task.id] || 'horizontal';
+  function seg(val, label){
+    return '<button type="button" class="seg-btn" data-pt-layout="'+val+'" data-pt-task="'+esc(task.id)+'" aria-pressed="'+(layout===val)+'">'+label+'</button>';
+  }
+  return '<div class="pt-tools">' +
+    '<div class="seg" role="group" aria-label="Layout for task '+(idx+1)+'">'+seg('horizontal','Horizontal')+seg('radial','Radial')+'</div>' +
+    '<button type="button" class="btn btn-sm" data-pt-download="'+esc(task.id)+'" data-pt-index="'+(idx+1)+'">Download SVG</button>' +
+  '</div>';
+}
+
 function clickPathsHtml(rows, tasks, tree){
-  return pietreeLegendHtml() + tasks.map(function(t){
+  return pietreeLegendHtml() + tasks.map(function(t, i){
+    var layout = pietreeLayoutByTask[t.id] || 'horizontal';
     return (
-      '<div class="task-card">' +
-        '<div class="task-card-head"><div class="task-title">'+esc(t.text||'(untitled task)')+'</div></div>' +
-        pietreeSVGForTask(t, rows, tree) +
+      '<div class="task-card" data-pt-card="'+esc(t.id)+'">' +
+        '<div class="task-card-head">' +
+          '<div><div class="task-title">Task '+(i+1)+'. '+esc(t.text||'(untitled task)')+'</div>' +
+          '<div class="task-meta">'+pietreeTrailsForTask(t, rows).length+' responses</div></div>' +
+          pietreeToolbarHtml(t, i) +
+        '</div>' +
+        pietreeSVGForTask(t, rows, tree, layout) +
       '</div>'
     );
   }).join('');
 }
+
+/* ---- Download SVG: a standalone file with colours resolved, a white (or dark) ground, the task as a title and a legend, ready to drop into a results deck ---- */
+function resolveCssVars(str, styles){
+  return str.replace(/var\((--[\w-]+)\)/g, function(m, name){ return (styles.getPropertyValue(name) || '').trim() || '#888'; });
+}
+function buildPietreeExport(card, task, index, studyTitle){
+  var svg = card.querySelector('svg.pietree-svg');
+  if(!svg) return null;
+  var clone = svg.cloneNode(true);
+  clone.querySelectorAll('.node-slice-pct').forEach(function(t){ t.parentNode.removeChild(t); });
+  var vb = clone.getAttribute('viewBox').split(' ').map(Number);
+  var w = vb[2], h = vb[3], head = 78, foot = 34;
+  var fullW = Math.max(w, 720), offX = (fullW - w) / 2;
+  var titleLines = wrapText('Task ' + index + '. ' + (task.text || ''), Math.floor((fullW - 48) / 7.4)).slice(0, 2);
+  var legend = [
+    ['var(--succ-d)','Continued toward the right answer'], ['var(--fail-d)','Continued down a wrong path'],
+    ['var(--direct-c)','Went back'], ['var(--nominated-c)','Picked as answer']
+  ];
+  var lx = 24, legendSvg = '';
+  legend.forEach(function(l){
+    legendSvg += '<rect x="'+lx+'" y="'+(head + h + 12)+'" width="10" height="10" rx="2" fill="'+l[0]+'"/>' +
+      '<text x="'+(lx+15)+'" y="'+(head + h + 21)+'" font-size="11" font-family="IBM Plex Sans, Arial, sans-serif" fill="var(--ink-dim)">'+esc(l[1])+'</text>';
+    lx += 30 + l[1].length * 6.1;
+  });
+  var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fullW+' '+(head + h + foot)+'" width="'+fullW+'" height="'+(head + h + foot)+'">' +
+    '<rect width="100%" height="100%" fill="var(--surface)"/>' +
+    '<text x="24" y="30" font-size="11" font-family="IBM Plex Mono, monospace" letter-spacing=".06em" fill="var(--ink-dim)">'+esc((studyTitle||'Tree test').toUpperCase())+' · CLICK PATHS</text>' +
+    titleLines.map(function(line, i){ return '<text x="24" y="'+(52 + i*18)+'" font-size="14" font-weight="600" font-family="IBM Plex Sans, Arial, sans-serif" fill="var(--ink)">'+esc(line)+'</text>'; }).join('') +
+    '<g transform="translate('+offX+','+head+')">' + clone.innerHTML + '</g>' +
+    legendSvg +
+  '</svg>';
+  // Always export in the light palette: these files mostly land on white slides.
+  var rootEl = document.documentElement, prevTheme = rootEl.getAttribute('data-theme');
+  rootEl.setAttribute('data-theme', 'light');
+  var resolved = resolveCssVars(out, getComputedStyle(rootEl));
+  if(prevTheme == null) rootEl.removeAttribute('data-theme'); else rootEl.setAttribute('data-theme', prevTheme);
+  return {
+    svg: resolved,
+    filename: (studyTitle || 'Tree test').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + ' task ' + index + ' click paths.svg'
+  };
+}
+function downloadPietreeSvg(card, task, index, studyTitle){
+  var file = buildPietreeExport(card, task, index, studyTitle);
+  if(!file) return;
+  var blob = new Blob([file.svg], { type: 'image/svg+xml' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file.filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function wrapText(text, maxChars){
+  var words = String(text).split(/\s+/), lines = [], cur = '';
+  words.forEach(function(wd){
+    if((cur + ' ' + wd).trim().length > maxChars && cur){ lines.push(cur); cur = wd; }
+    else cur = (cur + ' ' + wd).trim();
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+/* Wires the layout toggles and download buttons inside a rendered Click paths view. */
+function wireClickPaths(container, rows, tasks, tree, studyTitle, rerender){
+  container.querySelectorAll('[data-pt-layout]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-pt-task'), val = b.getAttribute('data-pt-layout');
+      pietreeLayoutByTask[id] = val;
+      rerender();
+      var again = container.querySelector('[data-pt-task="'+cssEscapeAttr(id)+'"][data-pt-layout="'+val+'"]');
+      if(again) again.focus();
+    };
+  });
+  container.querySelectorAll('[data-pt-download]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-pt-download');
+      var task = tasks.filter(function(t){ return t.id === id; })[0];
+      var card = container.querySelector('[data-pt-card="'+cssEscapeAttr(id)+'"]');
+      if(task && card) downloadPietreeSvg(card, task, b.getAttribute('data-pt-index'), studyTitle);
+    };
+  });
+}
+function cssEscapeAttr(s){ return String(s).replace(/["\\]/g, '\\$&'); }
 
 /* Root-to-target chain of node objects — used to trace the correct-answer
    path for the Click paths pietree. */
@@ -2008,6 +2189,7 @@ function renderResultsBody(body, allRows){
   if(sfq) sfq.onchange = function(){ screenerFilter = { q: sfq.value, a: '' }; renderResultsBody(body, allRows); var el = document.getElementById(sfq.value ? 'sf-a' : 'sf-q'); if(el) el.focus(); };
   if(sfa) sfa.onchange = function(){ screenerFilter.a = sfa.value; renderResultsBody(body, allRows); var el = document.getElementById('sf-a'); if(el) el.focus(); };
   if(sfc) sfc.onclick = function(){ screenerFilter = { q: '', a: '' }; renderResultsBody(body, allRows); var el = document.getElementById('sf-q'); if(el) el.focus(); };
+  if(resultsSubView === 'clickpaths') wireClickPaths(body, rows, s.tasks, s.tree, s.title, function(){ renderResultsBody(body, allRows); });
   body.querySelectorAll('.subtab').forEach(function(b){
     b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, allRows); var t = body.querySelector('.subtab[data-view="' + resultsSubView + '"]'); if(t) t.focus(); };
   });
