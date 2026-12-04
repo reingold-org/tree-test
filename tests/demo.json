@@ -3,6 +3,7 @@
   "title": "Cedar Grove Library — Website Navigation",
   "intro": "We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.",
   "thankYou": "",
+  "screenOutMessage": "Thanks for taking our survey! For this study we're looking for people who live, work or go to school in Cedar Grove County and aren't connected to the library staff, so there's nothing more for you to do. We really appreciate your time. Have a great day!",
   "closed": false,
   "tree": {
     "id": "root",
@@ -110,7 +111,96 @@
       }
     ]
   },
-  "screener": [],
+  "screener": [
+    {
+      "id": "rec2abOJyHhkRHlsw",
+      "text": "Do you live, work or go to school in Cedar Grove County?",
+      "type": "one",
+      "section": "qualify",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "screenOut": [
+        "No"
+      ]
+    },
+    {
+      "id": "recc7tXMYaEwB2f1r",
+      "text": "Do you or anyone in your household work for Cedar Grove Library?",
+      "type": "one",
+      "section": "qualify",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "screenOut": [
+        "Yes"
+      ]
+    },
+    {
+      "id": "rec2UnoRbyDNxXEF2",
+      "text": "How often do you use the library, in person or online?",
+      "type": "one",
+      "section": "about",
+      "options": [
+        "Weekly or more",
+        "A few times a month",
+        "A few times a year",
+        "Rarely or never"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recU04oEruWWM00UJ",
+      "text": "What do you use the library for?",
+      "type": "any",
+      "section": "about",
+      "options": [
+        "Borrowing books",
+        "eBooks and audiobooks",
+        "Kids' programs",
+        "Classes and events",
+        "Computers and Wi-Fi",
+        "A place to study or work"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recUZrXtHS139ltrf",
+      "text": "How comfortable are you using websites to find information?",
+      "type": "one",
+      "section": "about",
+      "options": [
+        "Very comfortable",
+        "Somewhat comfortable",
+        "Not very comfortable"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "recoPZvMrpwhBx0cP",
+      "text": "Overall, how easy was it to find things?",
+      "type": "one",
+      "section": "after",
+      "options": [
+        "Very easy",
+        "Easy",
+        "Neither easy nor difficult",
+        "Difficult",
+        "Very difficult"
+      ],
+      "screenOut": []
+    },
+    {
+      "id": "rec4zzZd7wbjkbf2q",
+      "text": "Anything else you'd like to tell us about finding things on the library website?",
+      "type": "text",
+      "section": "after",
+      "options": [],
+      "screenOut": []
+    }
+  ],
   "tasks": [
     {
       "id": "recLYVbDjtLyr0FWU",

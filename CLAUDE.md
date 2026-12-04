@@ -10,10 +10,10 @@ People follow its **How to** table; this file is the same process for an agent.
 
 | Table | ID | What it holds |
 | --- | --- | --- |
-| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Tree, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
+| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Screen-out message, Tree, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
 | Tasks | `tbl5DuZiZ9nv7Yv8a` | Linked Test, Order, Task wording, Correct answers (one `A > B > C` path per line), Team notes |
 | Invites | `tblkA0T2iJHifghoL` | Linked Test, Invitee; formulas Token, Invite link |
-| Screener | `tblzTTrs13RCEzCJq` | Optional questions before the tasks: linked Test, Order, Question, Answer type (Pick one/Pick any), Options and Screen out (one per line) |
+| Screener | `tblzTTrs13RCEzCJq` | Participant questions: linked Test, Order, Section (Qualifying / About you / After the tasks), Question, Answer type (Pick one / Pick any / Short answer), Options and Screen out (one per line) |
 | Sessions | `tbllB9ejvuV3RnGCP` | Written only by the automation "Save tree test session (multi-test)" (`wflILgYD9iMNlX323`) |
 | How to | `tbldN0VNtHAOsAILI` | Human directions |
 
@@ -51,6 +51,13 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   CORS preflight. Don't switch to JSON POSTs.
 - Accessibility (WCAG 2.1 AA) was verified on the participant screens; keep focus handling,
   the `#sr-status` live region and contrast tokens intact.
-- Screened-out people are saved (Screened out ticked, no tasks), marked done in their browser,
-  and left out of Results. Screener answers are saved as readable lines and as JSON (the
-  Results filter reads the JSON).
+- Participant questions run in order: Qualifying page, then About you page, then the tasks,
+  then After the tasks page. A blank Section means Qualifying if Screen out is filled in,
+  otherwise About you. Only Qualifying questions may have Screen out answers, and they can't
+  be Short answer (publish refuses both).
+- Anyone who picks a Screen out answer goes straight to the screen-out page (the test's
+  Screen-out message, or a standard one): no more questions, no tasks. Their session is saved
+  in the background (Screened out ticked, only qualifying answers), the browser is marked done,
+  and they're left out of Results except the Who took part recruitment funnel.
+- Every answer is saved in Screener JSON with its section and type. Results uses it for the
+  Compare groups (tasks x answers) and Who took part tabs, the filter, and both CSV exports.

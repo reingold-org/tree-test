@@ -73,6 +73,10 @@ main{flex:1;width:100%;}
 .sq label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);}
 .sq input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none;}
 .sq-error{color:var(--danger);font-size:.86rem;font-weight:600;margin:0 0 8px;}
+.sq-text label{display:block;border:0;padding:0;margin:0 0 8px;background:none;cursor:default;font-weight:600;font-size:1rem;color:var(--ink);}
+.sq-text label:has(input:checked){background:none;}
+.sq-text textarea{font-family:inherit;font-size:.95rem;border-color:var(--control-border);}
+.sq-optional{font-weight:400;color:var(--ink-dim);font-size:.88rem;}
 .setup-grid > .card + .card{margin-top:0;} /* cards inside the two-column Setup grid sit side by side, not stacked — undo the generic rule above so their tops line up */
 .drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .drawer summary::-webkit-details-marker{display:none;}
@@ -99,7 +103,7 @@ label{font-size:.8rem;font-weight:600;color:var(--ink-dim);display:block;margin-
 input[type=text],input[type=password],input[type=email],select,textarea{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);}
 textarea{resize:vertical;min-height:80px;font-family:"IBM Plex Mono";font-size:.8rem;}
 .field{margin-bottom:14px;}
-.hint{font-size:.78rem;color:var(--ink-faint);margin-top:4px;}
+.hint{font-size:.78rem;color:var(--ink-dim);margin-top:4px;}
 
 /* --- take-test flow --- */
 .intro-hero{text-align:left;margin-bottom:28px;}
@@ -155,7 +159,7 @@ tr:last-child td{border-bottom:none;}
 .task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px;}
 .task-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;}
 .task-card-head .task-title{font-weight:600;color:var(--ink);font-size:.95rem;max-width:640px;}
-.task-card-head .task-meta{font-size:.76rem;color:var(--ink-faint);margin-top:4px;}
+.task-card-head .task-meta{font-size:.76rem;color:var(--ink-dim);margin-top:4px;}
 .breakdown-grid{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:center;}
 @media(max-width:640px){.breakdown-grid{grid-template-columns:1fr;}}
 .pie-wrap{width:100%;max-width:260px;margin:0 auto;}
@@ -179,7 +183,45 @@ tr:last-child td{border-bottom:none;}
 .ci-whisker::after{right:0;}
 
 /* results sub-tabs */
-.subtabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;margin:14px 0 16px;width:fit-content;}
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;margin:14px 0 16px;width:fit-content;max-width:100%;}
+
+/* Compare groups (tasks x answers) */
+.cmp-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.cmp-tbl{min-width:560px;}
+.cmp-tbl th,.cmp-tbl td{border-bottom:1px solid var(--border);}
+.cmp-tbl thead th{vertical-align:bottom;text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--ink);font-weight:600;}
+.cmp-tbl .cmp-col{text-align:center;min-width:96px;max-width:160px;}
+.cmp-colname{display:block;}
+.cmp-n{display:block;font-weight:400;color:var(--ink-dim);font-size:.72rem;margin-top:2px;}
+.cmp-tbl tbody th{text-align:left;font-size:.84rem;text-transform:none;letter-spacing:0;color:var(--ink);padding:10px;max-width:280px;font-weight:600;}
+.cmp-rowtext{display:block;font-weight:400;color:var(--ink-dim);font-size:.76rem;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cmp-cell{text-align:center;vertical-align:middle;padding:9px 8px;}
+.cmp-v{display:block;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.95rem;color:var(--ink);}
+.cmp-sub{display:block;font-size:.72rem;color:var(--ink);margin-top:1px;white-space:nowrap;}
+.cmp-low .cmp-v{font-weight:500;font-style:italic;}
+.screens-out{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid currentColor;border-radius:999px;font-size:.7rem;font-weight:700;color:var(--danger);white-space:nowrap;}
+select{max-width:100%;min-width:0;}
+.row > label{min-width:0;}
+.cmp-everyone{border-right:2px solid var(--border);}
+.cmp-all th,.cmp-all td{border-bottom:2px solid var(--border);}
+.cmp-callout ul{margin:0;padding-left:0;list-style:none;}
+.cmp-callout li{margin-bottom:10px;font-size:.9rem;color:var(--ink);}
+.cmp-callout li:last-child{margin-bottom:0;}
+.cmp-task{display:block;color:var(--ink-dim);font-size:.78rem;margin-left:1.3em;}
+
+/* Who took part */
+.funnel{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.funnel .num{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:600;line-height:1;}
+.funnel .lbl{font-size:.78rem;color:var(--ink-dim);margin-top:4px;}
+.funnel-arrow{color:var(--ink-faint);font-size:1.3rem;}
+.funnel-why{margin:0 0 8px;padding-left:1.1em;font-size:.86rem;color:var(--ink);}
+.dist-tbl th{text-align:left;text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--ink);font-weight:500;padding:7px 10px 7px 0;border-bottom:1px solid var(--border);width:42%;}
+.dist-tbl td{padding:7px 6px;vertical-align:middle;}
+.dist-bar{width:40%;}
+.dist-num{text-align:right;white-space:nowrap;width:52px;}
+.text-answers{margin:0;padding:0;list-style:none;max-height:320px;overflow-y:auto;}
+.text-answers li{padding:9px 12px;background:var(--surface-2);border-radius:8px;margin-bottom:6px;font-size:.88rem;color:var(--ink);white-space:pre-wrap;}
+@media(max-width:640px){.dist-tbl th{width:auto;}.dist-bar{width:30%;}}
 .subtab{border:none;background:none;padding:7px 14px;border-radius:7px;font-size:.82rem;font-weight:600;color:var(--ink-dim);cursor:pointer;}
 .subtab.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
 .subtab:hover:not(.active){color:var(--ink);}
@@ -365,17 +407,19 @@ function nodeIdForPath(tree, normalised){
 // One Airtable record per session -> the per-task rows every Results view reads.
 var resultsRecordIdsBySession = {};
 var hiddenAdminSessions = 0, screenedOutSessions = 0;
+var SCREENED_OUT = []; // screener answers of each screened-out (non-admin) session, for the recruitment funnel
 function sessionRecordsToRows(records){
   var rows = [];
   resultsRecordIdsBySession = {};
   hiddenAdminSessions = 0;
   screenedOutSessions = 0;
+  SCREENED_OUT = [];
   records.forEach(function(rec){
     var f = rec.fields || {};
     if(f['Admin run']){ hiddenAdminSessions++; return; }
-    if(f['Screened out']){ screenedOutSessions++; return; }
     var screener = [];
     try{ screener = JSON.parse(f['Screener JSON'] || '[]'); }catch(e){ screener = []; }
+    if(f['Screened out']){ screenedOutSessions++; SCREENED_OUT.push(screener); return; }
     var sid = f['Session ID'] || rec.id;
     (resultsRecordIdsBySession[sid] = resultsRecordIdsBySession[sid] || []).push(rec.id);
     var answers = [];
@@ -527,24 +571,82 @@ function renderIntro(root){
     '</div>';
   document.getElementById('start-btn').onclick = function(){
     testSession = newTestSession();
-    if((s.screener || []).length) renderScreener(root);
-    else nextTask();
+    testSession.screener = [];
+    askQualifying(root);
   };
 }
 
-/* Screener: questions asked before the tasks, defined per test in Airtable. A person
-   who picks a "screen out" answer goes straight to a thank-you and takes no tasks; the
-   session is still saved (marked Screened out) so recruitment can be tracked. */
-function renderScreener(root){
+/* ---------- participant questions ----------
+   Defined per test in Airtable's Screener table, in three sections:
+     qualify  first page. Any "screen out" answer ends the study right there on the
+              screen-out page: no other questions, no tasks. The session is still saved
+              (Screened out) so recruitment can be tracked.
+     about    info-only questions after qualifying, for comparing groups in Results.
+     after    follow-up questions once the tasks are done.
+   Older test files have no section: a question with screen-out answers counts as
+   qualify, anything else as about. */
+function questionSection(q){ return q.section || ((q.screenOut || []).length ? 'qualify' : 'about'); }
+function questionsIn(section){
+  return (STATE.study.screener || []).filter(function(q){ return questionSection(q) === section; });
+}
+
+function askQualifying(root){
+  var qs = questionsIn('qualify');
+  if(!qs.length) return askAbout(root);
+  renderQuestionPage(root, qs, {
+    eyebrow: 'Before you start', heading: 'A few quick questions',
+    hint: 'Please answer every question.', title: 'A few questions'
+  }, function(answers){
+    testSession.screener = testSession.screener.concat(answers);
+    testSession.screenedOut = qs.some(function(q, qi){
+      return answers[qi].answers.some(function(a){ return (q.screenOut || []).indexOf(a) !== -1; });
+    });
+    if(testSession.screenedOut) renderTestDone();
+    else askAbout(root);
+  });
+}
+function askAbout(root){
+  var qs = questionsIn('about');
+  if(!qs.length) return nextTask();
+  renderQuestionPage(root, qs, {
+    eyebrow: 'About you', heading: 'Tell us a little about yourself',
+    hint: 'This helps us understand the results. Please answer every question unless it says optional.', title: 'About you'
+  }, function(answers){
+    testSession.screener = testSession.screener.concat(answers);
+    nextTask();
+  });
+}
+function askAfter(root){
+  var qs = questionsIn('after');
+  testSession.afterAsked = true;
+  if(!qs.length) return renderTestDone();
+  renderQuestionPage(root, qs, {
+    eyebrow: 'Last step', heading: 'A few final questions',
+    hint: 'Thanks for finishing the tasks. Answer these and you\'re done.', title: 'Final questions', button: 'Finish'
+  }, function(answers){
+    testSession.screener = testSession.screener.concat(answers);
+    renderTestDone();
+  });
+}
+
+/* One page of questions. Pick one = radios, Pick any = checkboxes, Short answer =
+   optional text box. Calls done(answers) with one entry per question, in order. */
+function renderQuestionPage(root, qs, copy, done){
   var s = STATE.study;
-  document.title = 'A few questions \u2013 ' + s.title;
+  document.title = copy.title + ' – ' + s.title;
   root.innerHTML =
     '<div class="wrap"><div class="card">' +
-      '<span class="eyebrow">Before you start</span>' +
-      '<h1 style="font-size:1.5rem" id="screener-heading" tabindex="-1">A few quick questions about you</h1>' +
-      '<p class="hint" style="margin-bottom:18px">These help us understand the results. Please answer every question.</p>' +
+      '<span class="eyebrow">' + esc(copy.eyebrow) + '</span>' +
+      '<h1 style="font-size:1.5rem" id="screener-heading" tabindex="-1">' + esc(copy.heading) + '</h1>' +
+      '<p class="hint" style="margin-bottom:18px">' + esc(copy.hint) + '</p>' +
       '<form id="screener-form" novalidate>' +
-        s.screener.map(function(q, qi){
+        qs.map(function(q, qi){
+          if(q.type === 'text'){
+            return '<div class="sq sq-text">' +
+              '<label for="sq-text-' + qi + '">' + (qi + 1) + '. ' + esc(q.text) + ' <span class="sq-optional">(optional)</span></label>' +
+              '<textarea id="sq-text-' + qi + '" rows="3" maxlength="2000"></textarea>' +
+            '</div>';
+          }
           var type = q.type === 'any' ? 'checkbox' : 'radio';
           return '<fieldset class="sq" id="sq-' + qi + '" aria-describedby="sq-err-' + qi + (q.type === 'any' ? ' sq-hint-' + qi : '') + '">' +
             '<legend>' + (qi + 1) + '. ' + esc(q.text) + '</legend>' +
@@ -555,22 +657,28 @@ function renderScreener(root){
             }).join('') +
           '</fieldset>';
         }).join('') +
-        '<button type="submit" class="btn btn-primary">Continue <span aria-hidden="true">→</span></button>' +
+        '<button type="submit" class="btn btn-primary">' + esc(copy.button || 'Continue') + ' <span aria-hidden="true">→</span></button>' +
       '</form>' +
     '</div></div>';
   focusEl(document.getElementById('screener-heading'));
   document.getElementById('screener-form').onsubmit = function(e){
     e.preventDefault();
     var answers = [], firstMissing = null;
-    s.screener.forEach(function(q, qi){
-      var picked = Array.prototype.slice.call(root.querySelectorAll('input[name="sq' + qi + '"]:checked')).map(function(i){ return q.options[+i.value]; });
-      var err = document.getElementById('sq-err-' + qi);
-      if(!picked.length){
-        err.textContent = q.type === 'any' ? 'Please select at least one option.' : 'Please choose an answer.';
-        err.hidden = false;
-        if(firstMissing === null) firstMissing = qi;
-      } else { err.hidden = true; err.textContent = ''; }
-      answers.push({ id: q.id, question: q.text, answers: picked });
+    qs.forEach(function(q, qi){
+      var picked;
+      if(q.type === 'text'){
+        var v = String(document.getElementById('sq-text-' + qi).value || '').trim();
+        picked = v ? [v] : [];
+      } else {
+        picked = Array.prototype.slice.call(root.querySelectorAll('input[name="sq' + qi + '"]:checked')).map(function(i){ return q.options[+i.value]; });
+        var err = document.getElementById('sq-err-' + qi);
+        if(!picked.length){
+          err.textContent = q.type === 'any' ? 'Please select at least one option.' : 'Please choose an answer.';
+          err.hidden = false;
+          if(firstMissing === null) firstMissing = qi;
+        } else { err.hidden = true; err.textContent = ''; }
+      }
+      answers.push({ id: q.id, question: q.text, section: questionSection(q), type: q.type || 'one', answers: picked });
     });
     if(firstMissing !== null){
       announce('Please answer every question.');
@@ -578,18 +686,16 @@ function renderScreener(root){
       if(first) first.focus();
       return;
     }
-    testSession.screener = answers;
-    testSession.screenedOut = s.screener.some(function(q, qi){
-      return answers[qi].answers.some(function(a){ return (q.screenOut || []).indexOf(a) !== -1; });
-    });
-    if(testSession.screenedOut) renderTestDone();
-    else nextTask();
+    done(answers);
   };
 }
 
 function nextTask(){
   testSession.taskIndex++;
-  if(testSession.taskIndex >= STATE.study.tasks.length){ renderTestDone(); return; }
+  if(testSession.taskIndex >= STATE.study.tasks.length){
+    if(!testSession.afterAsked) return askAfter(document.getElementById('app'));
+    renderTestDone(); return;
+  }
   testSession.path = [STATE.study.tree.id];
   testSession.backtracks = 0;
   testSession.selectedLeafId = null;
@@ -748,6 +854,14 @@ function renderTestDone(){
   // Remember this browser finished, so opening the link again shows "already taken".
   if(!ACCESS.admin) storageSet(doneKey(), resultRecord.submittedAt);
 
+  // Screened out: show the screen-out page straight away and save in the background.
+  // They aren't asked to wait or retry; their answers only feed recruitment numbers.
+  if(resultRecord.screenedOut){
+    if(CONFIG.webhookUrl) sendQuietly(CONFIG.webhookUrl, resultRecord, 0);
+    renderScreenedOut(root);
+    return;
+  }
+
   if(!CONFIG.webhookUrl){
     renderThankYou(root);
     return;
@@ -812,13 +926,38 @@ function renderThankYou(root){
       '<div class="card">' +
         '<span class="eyebrow">All done</span>' +
         '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Thank you!</h1>' +
-        '<p>' + (testSession && testSession.screenedOut
-          ? 'Thanks for your interest. This study is looking for people with a different background, so there\'s nothing more to do. You can close this tab now.'
-          : (STATE.study.thankYou ? esc(STATE.study.thankYou).replace(/\n/g,'<br>') : 'Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.')) + '</p>' +
+        '<p>' + (STATE.study.thankYou ? esc(STATE.study.thankYou).replace(/\n/g,'<br>') : 'Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.') + '</p>' +
       '</div>' +
     '</div>';
   document.title = 'Thank you \u2013 ' + STATE.study.title;
   focusEl(document.getElementById('end-heading'));
+}
+
+// The page someone sees when a Qualifying answer screens them out. Its own page, not the
+// end-of-study thank-you, so nobody wonders where the tasks went.
+var DEFAULT_SCREEN_OUT = 'Thanks for taking our survey. For this study we\'re looking for respondents with a different background, so there\'s nothing more for you to do. We really appreciate your time. Have a great day!';
+function renderScreenedOut(root){
+  var msg = STATE.study.screenOutMessage || DEFAULT_SCREEN_OUT;
+  root.innerHTML =
+    '<div class="wrap">' +
+      '<div class="card">' +
+        '<span class="eyebrow">Thanks for your interest</span>' +
+        '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Thanks for taking our survey</h1>' +
+        '<p>' + esc(msg).replace(/\n/g,'<br>') + '</p>' +
+        '<p style="margin-bottom:0">You can close this tab now.</p>' +
+      '</div>' +
+    '</div>';
+  document.title = 'Thanks for your interest – ' + STATE.study.title;
+  focusEl(document.getElementById('end-heading'));
+}
+// Fire-and-forget save with one retry, for screened-out sessions.
+function sendQuietly(endpointUrl, resultRecord, attempt){
+  var body = sessionFormBody(resultRecord);
+  fetch(endpointUrl, {
+    method: 'POST', mode: 'no-cors', keepalive: body.length < 60000,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: body
+  }).catch(function(){ if(attempt < 1) setTimeout(function(){ sendQuietly(endpointUrl, resultRecord, attempt + 1); }, 1500); });
 }
 
 function renderSaveError(root, endpointUrl, resultRecord, attempt){
@@ -1512,6 +1651,276 @@ function ancestorChain(tree, targetId){
   return chain.length ? chain : [tree];
 }
 
+/* ================= Participant questions in Results ================= */
+/* Every answer a person gave (qualifying, about-you and after-the-tasks questions)
+   travels with each of their task rows as r.screener, so any view can split the
+   tree test results by any answer. */
+var SECTION_LABEL = { qualify: 'Qualifying', about: 'About you', after: 'After the tasks' };
+function allQuestions(){ return (STATE.study.screener || []).slice(); }
+// Questions with fixed options: the ones you can split results by.
+// About-you questions first (they're what you compare by), then after-the-tasks, then qualifying.
+function groupableQuestions(){
+  var rank = { about: 0, after: 1, qualify: 2 };
+  return allQuestions().filter(function(q){
+      if(q.type === 'text' || !(q.options || []).length) return false;
+      // a qualifying question everyone who got through must have answered the same way can't split anyone
+      return questionSection(q) !== 'qualify' || q.type === 'any' || q.options.length - (q.screenOut || []).length > 1;
+    })
+    .map(function(q, i){ return { q: q, i: i }; })
+    .sort(function(a, b){ return (rank[questionSection(a.q)] - rank[questionSection(b.q)]) || (a.i - b.i); })
+    .map(function(x){ return x.q; });
+}
+function answersOf(screener, qid){
+  var x = (screener || []).filter(function(y){ return y.id === qid; })[0];
+  return x ? (x.answers || []) : null; // null = this person wasn't asked (older session)
+}
+function questionLabel(q, i){ return (i != null ? (i + 1) + '. ' : '') + q.text; }
+function sessionCount(rows){ var s = {}; rows.forEach(function(r){ s[r.session_id] = 1; }); return Object.keys(s).length; }
+
+/* ---- Compare groups: tasks x answers, one measure at a time ---- */
+var compareState = { q: '', measure: 'success' };
+var MEASURES = {
+  success: { label: 'Success rate', unit: '%', higherIsBetter: true },
+  direct:  { label: 'Directness (no backtracking)', unit: '%', higherIsBetter: true },
+  time:    { label: 'Average time per task', unit: 's', higherIsBetter: false },
+  people:  { label: 'Number of people', unit: '', higherIsBetter: true }
+};
+var LOW_N = 5;
+function measureOf(rows, measure){
+  if(measure === 'people') return { v: sessionCount(rows), n: rows.length };
+  if(!rows.length) return { v: null, n: 0 };
+  if(measure === 'time') return { v: Math.round(rows.reduce(function(t, r){ return t + Number(r.time_seconds || 0); }, 0) / rows.length * 10) / 10, n: rows.length };
+  var c = classifyRows(rows);
+  return { v: measure === 'direct' ? c.directPct : c.succPct, n: rows.length };
+}
+function compareGroups(rows, q){
+  var groups = [{ label: 'Everyone', rows: rows, everyone: true }];
+  q.options.forEach(function(o){
+    groups.push({ label: o, rows: rows.filter(function(r){ var a = answersOf(r.screener, q.id); return a && a.indexOf(o) !== -1; }) });
+  });
+  var unasked = rows.filter(function(r){ return answersOf(r.screener, q.id) === null; });
+  if(unasked.length) groups.push({ label: 'Not asked', rows: unasked, muted: true });
+  return groups;
+}
+function fmtMeasure(v, measure){ return v == null ? '—' : v + MEASURES[measure].unit; }
+function heatStyle(v, measure, maxTime){
+  if(v == null) return '';
+  if(measure === 'success' || measure === 'direct') return 'background:color-mix(in srgb, var(--success) ' + Math.round(v * 0.42) + '%, var(--surface));';
+  if(measure === 'time') return 'background:color-mix(in srgb, var(--warn) ' + Math.round((maxTime ? v / maxTime : 0) * 38) + '%, var(--surface));';
+  return '';
+}
+function compareHtml(rows, tasks){
+  var qs = groupableQuestions();
+  if(!qs.length) return '<div class="card"><p style="margin:0">This test has no multiple-choice participant questions yet, so there\'s nothing to compare by. Add some in Airtable\'s Screener table (Section: About you or After the tasks) and publish again.</p></div>';
+  var q = qs.filter(function(x){ return x.id === compareState.q; })[0] || qs[0];
+  compareState.q = q.id;
+  var m = compareState.measure;
+  var groups = compareGroups(rows, q);
+  var lines = [{ label: 'All tasks', rows: rows, all: true }].concat(tasks.map(function(t, i){
+    return { label: 'Task ' + (i + 1), text: t.text, rows: rows.filter(function(r){ return rowIsTask(r, t); }) };
+  }));
+  // every cell, so we can find the biggest gaps and scale the time heat
+  var maxTime = 0;
+  var grid = lines.map(function(line){
+    return groups.map(function(g){
+      var sub = line.rows.filter(function(r){ return g.rows.indexOf(r) !== -1; });
+      var cell = measureOf(sub, m);
+      if(m === 'time' && cell.v > maxTime) maxTime = cell.v;
+      return cell;
+    });
+  });
+  // Biggest differences from everyone, among groups with enough people
+  var notable = [];
+  if(m !== 'people'){
+    lines.forEach(function(line, li){
+      if(line.all) return;
+      groups.forEach(function(g, gi){
+        if(g.everyone || g.muted) return;
+        var c = grid[li][gi], base = grid[li][0];
+        if(c.v == null || base.v == null || c.n < LOW_N) return;
+        var d = Math.round((c.v - base.v) * 10) / 10;
+        var threshold = m === 'time' ? Math.max(5, base.v * 0.3) : 15;
+        if(Math.abs(d) >= threshold) notable.push({ line: line, group: g, c: c, base: base, d: d });
+      });
+    });
+    notable.sort(function(a, b){ return Math.abs(b.d) - Math.abs(a.d); });
+  }
+  var people = groups.map(function(g){ return sessionCount(g.rows); });
+  var picker =
+    '<div class="row" style="gap:12px;align-items:flex-end;margin-bottom:14px">' +
+      '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim);flex:1 1 320px;margin:0">Compare by' +
+        '<select id="cmp-q">' + qs.map(function(x, i){
+          return '<option value="' + esc(x.id) + '"' + (x.id === q.id ? ' selected' : '') + '>' + esc(SECTION_LABEL[questionSection(x)] + ' · ' + x.text) + '</option>';
+        }).join('') + '</select></label>' +
+      '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim);flex:0 1 240px;margin:0">Measure' +
+        '<select id="cmp-m">' + Object.keys(MEASURES).map(function(k){
+          return '<option value="' + k + '"' + (k === m ? ' selected' : '') + '>' + esc(MEASURES[k].label) + '</option>';
+        }).join('') + '</select></label>' +
+    '</div>';
+  var callout = '';
+  if(m !== 'people'){
+    var top = notable.slice(0, 4);
+    callout = '<div class="card cmp-callout" style="margin-bottom:16px">' +
+      '<span class="eyebrow">Biggest differences</span>' +
+      (top.length ? '<ul>' + top.map(function(x){
+        var better = MEASURES[m].higherIsBetter ? x.d > 0 : x.d < 0;
+        var amount = m === 'time' ? Math.abs(x.d) + 's ' + (x.d > 0 ? 'slower' : 'faster') : Math.abs(x.d) + ' points ' + (x.d > 0 ? 'higher' : 'lower');
+        return '<li><span class="cmp-arrow" style="color:' + (better ? 'var(--success)' : 'var(--danger)') + '" aria-hidden="true">' + (x.d > 0 ? '▲' : '▼') + '</span> ' +
+          '<strong>' + esc(x.group.label) + '</strong> on <strong>' + esc(x.line.label) + '</strong>: ' + amount +
+          ' than everyone (' + fmtMeasure(x.c.v, m) + ' vs ' + fmtMeasure(x.base.v, m) + ', ' + plural(x.c.n, 'person', 'people') + ')' +
+          '<span class="cmp-task">' + esc(x.line.text) + '</span></li>';
+      }).join('') + '</ul>'
+      : '<p style="margin:0">No group with ' + LOW_N + ' or more people differs much from everyone on ' + esc(MEASURES[m].label.toLowerCase()) + '. That can simply mean the sample is still small.</p>') +
+    '</div>';
+  }
+  var table =
+    '<div class="tbl-wrap cmp-wrap"><table class="cmp-tbl">' +
+      '<caption class="sr-only">' + esc(MEASURES[m].label) + ' for each task, split by answer to: ' + esc(q.text) + '</caption>' +
+      '<thead><tr><th scope="col">Task</th>' + groups.map(function(g, gi){
+        return '<th scope="col" class="cmp-col' + (g.everyone ? ' cmp-everyone' : '') + '"><span class="cmp-colname">' + esc(g.label) + '</span><span class="cmp-n">' + plural(people[gi], 'person', 'people') + '</span></th>';
+      }).join('') + '</tr></thead>' +
+      '<tbody>' + lines.map(function(line, li){
+        return '<tr' + (line.all ? ' class="cmp-all"' : '') + '><th scope="row"' + (line.text ? ' title="' + esc(line.text) + '"' : '') + '><span class="cmp-rowname">' + esc(line.label) + '</span>' + (line.text ? '<span class="cmp-rowtext">' + esc(line.text) + '</span>' : '') + '</th>' +
+          groups.map(function(g, gi){
+            var c = grid[li][gi], base = grid[li][0];
+            var low = m !== 'people' && c.n > 0 && c.n < LOW_N;
+            var delta = (!g.everyone && m !== 'people' && c.v != null && base.v != null) ? Math.round((c.v - base.v) * 10) / 10 : null;
+            return '<td class="cmp-cell' + (low ? ' cmp-low' : '') + (g.everyone ? ' cmp-everyone' : '') + '" style="' + heatStyle(c.v, m, maxTime) + '">' +
+              '<span class="cmp-v">' + fmtMeasure(c.v, m) + (low ? '<span aria-hidden="true">*</span>' : '') + '</span>' +
+              (m !== 'people' ? '<span class="cmp-sub">' + (c.n ? 'n=' + c.n : 'no answers') + (delta != null && delta !== 0 ? ' · ' + (delta > 0 ? '+' : '−') + Math.abs(delta) : '') + '</span>' : '') +
+              (low ? '<span class="sr-only"> (fewer than ' + LOW_N + ' answers)</span>' : '') +
+            '</td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody>' +
+    '</table></div>' +
+    '<p class="hint" style="margin-top:10px">n = task answers in that cell. ' + (m !== 'people' ? '* fewer than ' + LOW_N + ' answers: treat as a hint, not a finding. +/− is the difference from Everyone. ' : '') +
+      (q.type === 'any' ? 'This question allowed several answers, so one person can count in more than one column. ' : '') +
+      'Click "Who took part" to see how many people gave each answer.</p>';
+  return picker + callout + table;
+}
+
+/* ---- Who took part: recruitment funnel + answer counts for every question ---- */
+function whoHtml(rows, filtered){
+  var bySession = {};
+  rows.forEach(function(r){ if(!bySession[r.session_id]) bySession[r.session_id] = r.screener || []; });
+  var people = Object.keys(bySession).map(function(k){ return bySession[k]; });
+  var completed = people.length;
+  var out = '';
+  // Funnel (whole test; screened-out people can't be filtered by later answers)
+  if(!filtered){
+    var started = completed + SCREENED_OUT.length;
+    var qualQs = questionsIn('qualify');
+    var byQ = qualQs.map(function(q){
+      var counts = {};
+      SCREENED_OUT.forEach(function(scr){
+        (answersOf(scr, q.id) || []).forEach(function(a){ if((q.screenOut || []).indexOf(a) !== -1) counts[a] = (counts[a] || 0) + 1; });
+      });
+      var total = SCREENED_OUT.filter(function(scr){ return (answersOf(scr, q.id) || []).some(function(a){ return (q.screenOut || []).indexOf(a) !== -1; }); }).length;
+      return { q: q, total: total, counts: counts };
+    });
+    out += '<div class="card" style="margin-bottom:16px">' +
+      '<span class="eyebrow">Recruitment</span>' +
+      '<div class="funnel">' +
+        '<div><div class="num">' + started + '</div><div class="lbl">started</div></div>' +
+        '<div aria-hidden="true" class="funnel-arrow">→</div>' +
+        '<div><div class="num" style="color:var(--danger)">' + SCREENED_OUT.length + '</div><div class="lbl">screened out' + (started ? ' (' + Math.round(100 * SCREENED_OUT.length / started) + '%)' : '') + '</div></div>' +
+        '<div aria-hidden="true" class="funnel-arrow">→</div>' +
+        '<div><div class="num" style="color:var(--success)">' + completed + '</div><div class="lbl">completed</div></div>' +
+      '</div>' +
+      (qualQs.length ? '<p class="hint" style="margin:14px 0 6px">Screened out by:</p><ul class="funnel-why">' + byQ.map(function(x){
+        return '<li><strong>' + esc(x.q.text) + '</strong>: ' + plural(x.total, 'person', 'people') +
+          (x.total ? ' (' + Object.keys(x.counts).map(function(a){ return esc(a) + ' ' + x.counts[a]; }).join(', ') + ')' : '') + '</li>';
+      }).join('') + '</ul><p class="hint" style="margin:0">People who failed more than one qualifying question count under each.</p>' : '<p class="hint" style="margin:12px 0 0">This test has no qualifying questions, so nobody is screened out.</p>') +
+    '</div>';
+  } else {
+    out += '<div class="banner"><span aria-hidden="true">ℹ️</span><span>A filter is on, so these counts cover only the ' + plural(completed, 'person', 'people') + ' it matches. Clear it to see recruitment numbers.</span></div>';
+  }
+  var qs = allQuestions();
+  if(!qs.length) return out + '<div class="card"><p style="margin:0">This test has no participant questions.</p></div>';
+  out += qs.map(function(q, i){
+    var sec = questionSection(q);
+    var head = '<div class="task-card-head"><div><div class="task-title">' + esc(q.text) + '</div><div class="task-meta">' + esc(SECTION_LABEL[sec]) +
+      (q.type === 'any' ? ' · pick any' : q.type === 'text' ? ' · short answer' : ' · pick one') + '</div></div>' +
+      (groupableQuestions().indexOf(q) !== -1 ? '<button type="button" class="btn btn-sm" data-compare-by="' + esc(q.id) + '">Compare by this</button>' : '') + '</div>';
+    if(q.type === 'text'){
+      var texts = [];
+      people.forEach(function(scr){ (answersOf(scr, q.id) || []).forEach(function(a){ if(a) texts.push(a); }); });
+      return '<div class="task-card">' + head +
+        (texts.length ? '<p class="hint" style="margin:-6px 0 8px">' + plural(texts.length, 'answer', 'answers') + ' from ' + plural(completed, 'person', 'people') + '</p><ul class="text-answers">' + texts.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
+          : '<p style="margin:0">No answers yet.</p>') + '</div>';
+    }
+    var asked = people.filter(function(scr){ return answersOf(scr, q.id) !== null; });
+    var counts = q.options.map(function(o){ return asked.filter(function(scr){ return answersOf(scr, q.id).indexOf(o) !== -1; }).length; });
+    var max = Math.max.apply(null, counts.concat([1]));
+    return '<div class="task-card">' + head +
+      '<table class="dist-tbl"><caption class="sr-only">Answers to: ' + esc(q.text) + '</caption><tbody>' +
+      q.options.map(function(o, oi){
+        var c = counts[oi], pct = asked.length ? Math.round(100 * c / asked.length) : 0;
+        var screens = (q.screenOut || []).indexOf(o) !== -1;
+        return '<tr><th scope="row">' + esc(o) + (screens ? '<span class="screens-out">screens out</span>' : '') + '</th>' +
+          '<td class="dist-bar"><span class="bar-track" style="width:100%;display:block"><span class="bar-fill" style="display:block;width:' + Math.round(100 * c / max) + '%"></span></span></td>' +
+          '<td class="mono dist-num">' + c + '</td><td class="mono dist-num">' + pct + '%</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="hint" style="margin:8px 0 0">' + plural(asked.length, 'person', 'people') + ' answered' + (q.type === 'any' ? '; several answers allowed, so percentages can add up to more than 100' : '') + '.</p>' +
+    '</div>';
+  }).join('');
+  return out;
+}
+
+/* ---- CSV exports, shaped for pivot tables ---- */
+function csvString(table){
+  return table.map(function(row){ return row.map(function(v){ v = String(v == null ? '' : v).replace(/"/g, '""'); return /[",\n\r]/.test(v) ? '"' + v + '"' : v; }).join(','); }).join('\r\n');
+}
+function downloadCsv(name, table){
+  var blob = new Blob(['﻿' + csvString(table)], { type: 'text/csv;charset=utf-8' }); // BOM so Excel reads accents
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+// Question columns: one per question, plus a 1/0 column per option for pick-any questions
+// (so "Uses a transit app" can be a pivot filter on its own).
+function questionColumns(){
+  var cols = [];
+  allQuestions().forEach(function(q){
+    var sec = SECTION_LABEL[questionSection(q)];
+    cols.push({ head: sec + ': ' + q.text, val: function(scr){ var a = answersOf(scr, q.id); return a ? a.join('; ') : ''; } });
+    if(q.type === 'any') q.options.forEach(function(o){
+      cols.push({ head: sec + ': ' + q.text + ' [' + o + ']', val: function(scr){ var a = answersOf(scr, q.id); return a ? (a.indexOf(o) !== -1 ? 1 : 0) : ''; } });
+    });
+  });
+  return cols;
+}
+function slugFile(kind){ return (STATE.study.slug || 'tree-test') + '-' + kind + '.csv'; }
+function exportTaskRows(rows, tasks){
+  var qcols = questionColumns();
+  var head = ['Session ID','Submitted','Respondent','Task number','Task','Outcome','Success (1/0)','Direct (1/0)','Gave up','Time (s)','Backtracks','Landed on','Landed path','Click path','Possible repeat'].concat(qcols.map(function(c){ return c.head; }));
+  var body = rows.map(function(r){
+    var ti = -1; tasks.forEach(function(t, i){ if(rowIsTask(r, t)) ti = i; });
+    return [r.session_id, r.timestamp, r.respondent, ti + 1 || '', r.task, classifyOutcome(r).label,
+      r.correct === 'yes' ? 1 : 0, isDirectRow(r) ? 1 : 0, r.skipped === 'yes' ? 'yes' : 'no',
+      r.time_seconds, r.backtracks, r.landed_on, r.landed_path, r.path, r.flagged || '']
+      .concat(qcols.map(function(c){ return c.val(r.screener); }));
+  });
+  downloadCsv(slugFile('task-answers'), [head].concat(body));
+}
+function exportRespondents(rows, tasks){
+  var qcols = questionColumns();
+  var g = groupRowsBySession(rows);
+  var head = ['Session ID','Submitted','Respondent','Tasks answered','Successes','Success rate (%)','Directness (%)','Total time (s)']
+    .concat(tasks.map(function(t, i){ return 'Task ' + (i + 1) + ' outcome'; }))
+    .concat(qcols.map(function(c){ return c.head; }));
+  var body = g.order.map(function(sid){
+    var rs = g.groups[sid], c = classifyRows(rs);
+    var total = Math.round(rs.reduce(function(t, r){ return t + Number(r.time_seconds || 0); }, 0) * 10) / 10;
+    return [sid, rs[0].timestamp, rs[0].respondent, rs.length, c.succTotal, c.succPct, c.directPct, total]
+      .concat(tasks.map(function(t){ var r = rs.filter(function(x){ return rowIsTask(x, t); })[0]; return r ? classifyOutcome(r).label : ''; }))
+      .concat(qcols.map(function(col){ return col.val(rs[0].screener); }));
+  });
+  downloadCsv(slugFile('respondents'), [head].concat(body));
+}
+
 function renderResults(root){
   var s = STATE.study;
   var baseLink = 'https://airtable.com/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(CONFIG.sessionsTableId);
@@ -1551,13 +1960,13 @@ function screenerFiltered(rows){
   });
 }
 function screenerFilterHtml(){
-  var qs = STATE.study.screener || [];
+  var qs = groupableQuestions();
   if(!qs.length) return '';
   var q = qs.filter(function(x){ return x.id === screenerFilter.q; })[0];
   return '<div class="row" style="margin:0 0 16px;gap:10px;align-items:flex-end;flex-wrap:wrap">' +
-    '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim);max-width:100%">Filter by screener question' +
-      '<select id="sf-q" class="input" style="max-width:520px"><option value="">All respondents</option>' +
-        qs.map(function(x, i){ return '<option value="'+esc(x.id)+'"'+(x.id===screenerFilter.q?' selected':'')+'>'+(i+1)+'. '+esc(x.text)+'</option>'; }).join('') +
+    '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim);max-width:100%">Filter everything by an answer' +
+      '<select id="sf-q" class="input" style="max-width:520px"><option value="">Everyone</option>' +
+        qs.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===screenerFilter.q?' selected':'')+'>'+esc(SECTION_LABEL[questionSection(x)] + ' · ' + x.text)+'</option>'; }).join('') +
       '</select></label>' +
     (q ? '<label style="display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--ink-dim)">Answer' +
       '<select id="sf-a" class="input"><option value="">Choose an answer</option>' +
@@ -1567,7 +1976,7 @@ function screenerFilterHtml(){
   '</div>';
 }
 
-var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'journeys' | 'clickpaths' | 'analysis' — not persisted, resets on reload
+var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'compare' | 'who' | 'journeys' | 'clickpaths' | 'analysis' — not persisted, resets on reload
 
 function renderResultsBody(body, allRows){
   var s = STATE.study;
@@ -1578,16 +1987,23 @@ function renderResultsBody(body, allRows){
     '<div class="subtabs">' +
       '<button class="subtab'+(resultsSubView==='sessions'?' active':'')+'" data-view="sessions">Sessions</button>' +
       '<button class="subtab'+(resultsSubView==='breakdown'?' active':'')+'" data-view="breakdown">Per-task breakdown</button>' +
+      '<button class="subtab'+(resultsSubView==='compare'?' active':'')+'" data-view="compare">Compare groups</button>' +
+      '<button class="subtab'+(resultsSubView==='who'?' active':'')+'" data-view="who">Who took part</button>' +
       '<button class="subtab'+(resultsSubView==='journeys'?' active':'')+'" data-view="journeys">User journeys</button>' +
       '<button class="subtab'+(resultsSubView==='clickpaths'?' active':'')+'" data-view="clickpaths">Click paths</button>' +
       '<button class="subtab'+(resultsSubView==='analysis'?' active':'')+'" data-view="analysis">Analysis</button>' +
     '</div>';
 
   var mainContentHtml;
-  if(rows.length === 0){
+  var filtered = !!(screenerFilter.q && screenerFilter.a);
+  if(resultsSubView === 'who'){
+    mainContentHtml = whoHtml(rows, filtered);
+  } else if(rows.length === 0){
     mainContentHtml = '<div class="card"><p style="margin:0">No submissions yet. Share the participant link (button above) — results appear here automatically as people finish.</p></div>';
   } else if(resultsSubView === 'sessions'){
     mainContentHtml = sessionsHtml(rows, s.tasks);
+  } else if(resultsSubView === 'compare'){
+    mainContentHtml = compareHtml(rows, s.tasks);
   } else if(resultsSubView === 'journeys'){
     mainContentHtml = journeysHtml(rows, s.tasks);
   } else if(resultsSubView === 'clickpaths'){
@@ -1611,14 +2027,24 @@ function renderResultsBody(body, allRows){
     (screenerFilter.q && screenerFilter.a ? '<p class="hint" style="margin:-6px 0 14px">Showing ' + plural(stats.totalSessions, 'session', 'sessions') + ' that answered “' + esc(screenerFilter.a) + '”.</p>' : '') +
     subTabsHtml +
     '<div id="results-subview">' + mainContentHtml + '</div>' +
-    (rows.length ? '<div class="row" style="margin-top:16px"><button class="btn" id="export-csv-btn">Export all results (CSV)</button><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>' : '<div class="row" style="margin-top:18px"><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>');
+    (rows.length
+      ? '<div class="card export-card" style="margin-top:18px"><span class="eyebrow">Export for a pivot table</span>' +
+          '<p style="margin-bottom:12px">Both files include every answer to every participant question as columns' + (filtered ? ', and only the people the filter above matches' : '') + '. Pick-any questions also get a 1/0 column per option.</p>' +
+          '<div class="row"><button class="btn" id="export-csv-btn">One row per task answer (CSV)</button><button class="btn" id="export-people-btn">One row per person (CSV)</button><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div></div>'
+      : '<div class="row" style="margin-top:18px"><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>');
 
   var sfq = document.getElementById('sf-q'), sfa = document.getElementById('sf-a'), sfc = document.getElementById('sf-clear');
   if(sfq) sfq.onchange = function(){ screenerFilter = { q: sfq.value, a: '' }; renderResultsBody(body, allRows); var el = document.getElementById(sfq.value ? 'sf-a' : 'sf-q'); if(el) el.focus(); };
   if(sfa) sfa.onchange = function(){ screenerFilter.a = sfa.value; renderResultsBody(body, allRows); var el = document.getElementById('sf-a'); if(el) el.focus(); };
   if(sfc) sfc.onclick = function(){ screenerFilter = { q: '', a: '' }; renderResultsBody(body, allRows); var el = document.getElementById('sf-q'); if(el) el.focus(); };
   body.querySelectorAll('.subtab').forEach(function(b){
-    b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, allRows); };
+    b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, allRows); var t = body.querySelector('.subtab[data-view="' + resultsSubView + '"]'); if(t) t.focus(); };
+  });
+  var cmpQ = document.getElementById('cmp-q'), cmpM = document.getElementById('cmp-m');
+  if(cmpQ) cmpQ.onchange = function(){ compareState.q = cmpQ.value; renderResultsBody(body, allRows); var el = document.getElementById('cmp-q'); if(el) el.focus(); };
+  if(cmpM) cmpM.onchange = function(){ compareState.measure = cmpM.value; renderResultsBody(body, allRows); var el = document.getElementById('cmp-m'); if(el) el.focus(); };
+  body.querySelectorAll('[data-compare-by]').forEach(function(b){
+    b.onclick = function(){ compareState.q = b.getAttribute('data-compare-by'); resultsSubView = 'compare'; renderResultsBody(body, allRows); var el = document.getElementById('cmp-q'); if(el) el.focus(); };
   });
   body.querySelectorAll('[data-sort-key]').forEach(function(th){
     th.onclick = function(){
@@ -1665,24 +2091,9 @@ function renderResultsBody(body, allRows){
   };
 
   var exportBtn = document.getElementById('export-csv-btn');
-  if(exportBtn) exportBtn.onclick = function(){
-    // One column per screener question instead of the raw screener object.
-    var qs = s.screener || [];
-    var header = Object.keys(rows[0]).filter(function(h){ return h !== 'screener'; });
-    var csvRows = [header.concat(qs.map(function(q, i){ return 'Screener ' + (i+1) + ': ' + q.text; }))].concat(rows.map(function(r){
-      return header.map(function(h){ return r[h]; }).concat(qs.map(function(q){
-        var x = (r.screener || []).filter(function(y){ return y.id === q.id; })[0];
-        return x ? (x.answers || []).join('; ') : '';
-      }));
-    }));
-    var csv = csvRows.map(function(row){ return row.map(function(v){ v = String(v==null?'':v).replace(/"/g,'""'); return /[",\n]/.test(v) ? '"'+v+'"' : v; }).join(','); }).join('\n');
-    var blob = new Blob([csv], {type:'text/csv'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'tree-test-results.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  };
+  if(exportBtn) exportBtn.onclick = function(){ exportTaskRows(rows, s.tasks); };
+  var exportPeopleBtn = document.getElementById('export-people-btn');
+  if(exportPeopleBtn) exportPeopleBtn.onclick = function(){ exportRespondents(rows, s.tasks); };
 }
 /* ================= render dispatcher ================= */
 function render(){
