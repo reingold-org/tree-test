@@ -256,6 +256,55 @@ select{max-width:100%;min-width:0;}
 .seg-btn[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
 .seg-btn:hover:not([aria-pressed="true"]){color:var(--ink);}
 .seg-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* per-task breakdown */
+.bd-task-num{font-size:.74rem;font-weight:600;color:var(--ink-dim);margin-bottom:2px;}
+.bd-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.8rem;color:var(--ink-dim);margin-top:6px;}
+.bd-path-icon{flex:none;}
+.bd-path-sep{color:var(--ink-faint);}
+.bd-path-end{color:var(--success);font-weight:600;font-style:italic;}
+.bd-path-or{font-size:.72rem;color:var(--ink-faint);width:14px;text-align:center;}
+.bd-path-missing{color:var(--warn);}
+.swatch-split{background:linear-gradient(var(--a) 50%, var(--b) 50%)!important;width:14px;height:14px;}
+.breakdown-tbl .did-split{line-height:1.9;}
+.bd-dir{display:inline-block;min-width:54px;font-size:.74rem;}
+.bd-count{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:none;border-radius:6px;padding:1px 6px;margin-left:2px;cursor:pointer;color:var(--ink-dim);font:inherit;min-height:24px;}
+.bd-count b{color:var(--ink);font-weight:600;}
+.bd-count svg{opacity:.55;}
+.bd-count:hover{border-color:var(--border);background:var(--surface-2);}
+.bd-count:hover svg{opacity:1;}
+.bd-count[aria-expanded="true"]{border-color:var(--control-border);background:var(--surface-2);}
+.bd-count:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.bd-count-zero{display:inline-block;padding:1px 7px;margin-left:2px;color:var(--ink-faint);font-weight:600;}
+.breakdown-tbl .bd-sub-pct{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:.76rem;line-height:1.9;white-space:nowrap;}
+.bd-drawer{margin:16px 0 4px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface-2);}
+.bd-drawer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.bd-drawer-n{font-size:.82rem;color:var(--ink-dim);margin-right:auto;}
+.bd-drawer table{background:var(--surface);}
+
+/* compare tasks */
+.cmp-intro{margin-bottom:16px;}
+.cmp-intro p{font-size:.86rem;color:var(--ink-dim);}
+.cmp-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.cmp-metric{background:var(--surface);padding:14px 16px;}
+.cmp-metric-name{font-size:.76rem;color:var(--ink-dim);font-weight:600;}
+.cmp-metric-vals{font-family:"IBM Plex Mono",monospace;font-size:.95rem;margin-top:4px;display:flex;gap:8px;align-items:baseline;color:var(--ink);white-space:nowrap;}
+.cmp-arrow{color:var(--ink-faint);}
+.cmp-delta{font-family:Fraunces,Georgia,serif;font-size:1.6rem;font-weight:600;line-height:1.1;margin-top:4px;color:var(--ink-dim);white-space:nowrap;}
+.cmp-delta.cmp-up{color:var(--success);}
+.cmp-delta.cmp-down{color:var(--danger);}
+.cmp-verdict{font-size:.76rem;color:var(--ink-faint);margin-top:4px;}
+.cmp-verdict.is-real{color:var(--ink);font-weight:600;}
+.cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+@media(max-width:820px){.cmp-grid{grid-template-columns:minmax(0,1fr);}}
+.cmp-pick{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--ink-dim);margin-bottom:10px;}
+.cmp-pick select{font:16px "IBM Plex Sans",sans-serif;padding:9px 10px;border:1px solid var(--control-border);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;}
+.cmp-source{font-size:.74rem;font-weight:600;color:var(--accent-strong);margin:0 0 6px 2px;}
+.cmp-side .breakdown-grid{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;}
+@media(max-width:640px){.cmp-side .breakdown-grid{grid-template-columns:minmax(0,1fr);}}
+.cmp-loader{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:16px;padding:14px 18px;}
+.cmp-add{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--ink-dim);min-width:min(100%,260px);}
+.cmp-add select{font:16px "IBM Plex Sans",sans-serif;padding:8px 10px;border:1px solid var(--control-border);border-radius:8px;background:var(--surface);color:var(--ink);}
+.task-card[tabindex="-1"]:focus{outline:2px solid var(--accent);outline-offset:2px;}
 
 /* Interactive pie charts: hovering a slice grows its own % readout without
    moving anything else or distorting the arc itself. */
@@ -1269,44 +1318,352 @@ function ciBarHtml(label, pct, ci, colorVar){
   );
 }
 
-/* Renders one task's Direct/Indirect Success/Fail/Skip pie + table,
-   in the style of Optimal Workshop's Treejack task breakdown. */
-function taskBreakdownHtml(row){
-  var c = row.stats;
+/* ================= Per-task breakdown: correct path, View click paths, Compare, clickable counts ================= */
+
+/* Which count is open under which task ('<taskId>|succD' etc.); one at a time. Not persisted. */
+var breakdownOpenFilter = '';
+
+var OUTCOME_KEYS = {
+  succD: { label: 'Direct success', test: function(r){ return r.skipped !== 'yes' && r.correct === 'yes' && isDirectRow(r); } },
+  succI: { label: 'Indirect success', test: function(r){ return r.skipped !== 'yes' && r.correct === 'yes' && !isDirectRow(r); } },
+  failD: { label: 'Direct fail', test: function(r){ return r.skipped !== 'yes' && r.correct !== 'yes' && isDirectRow(r); } },
+  failI: { label: 'Indirect fail', test: function(r){ return r.skipped !== 'yes' && r.correct !== 'yes' && !isDirectRow(r); } }
+};
+
+/* "✓ Home › Services › On-Demand (SMART FLEX)", one line per correct answer. */
+function correctPathHtml(task, tree){
+  var ids = task.correctIds || [];
+  if(!ids.length) return '<div class="bd-path bd-path-missing">No correct answer set for this task in Airtable.</div>';
+  return ids.map(function(id, i){
+    var chain = ancestorChain(tree, id);
+    var parts = chain.map(function(n, j){
+      var last = j === chain.length - 1;
+      return '<span'+(last ? ' class="bd-path-end"' : '')+'>'+esc(n.label)+'</span>';
+    }).join('<span class="bd-path-sep" aria-hidden="true">›</span>');
+    return '<div class="bd-path">' +
+      (i === 0
+        ? '<svg class="bd-path-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="var(--ink-dim)"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<span class="bd-path-or">or</span>') +
+      '<span class="sr-only">Correct answer: </span>' + parts +
+    '</div>';
+  }).join('');
+}
+
+function countButtonHtml(taskId, key, n){
+  var id = taskId + '|' + key;
+  var open = breakdownOpenFilter === id;
+  if(!n) return '<b class="bd-count bd-count-zero">0</b>';
+  return '<button type="button" class="bd-count" data-bd-filter="'+esc(id)+'" aria-expanded="'+open+'" title="See these '+n+' responses">' +
+    '<b>'+n+'</b><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M1.5 2h9L7 6.3V10L5 9V6.3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>';
+}
+
+function breakdownResponsesHtml(row, rows, key){
+  var list = rows.filter(function(r){ return rowIsTask(r, row.task) && OUTCOME_KEYS[key].test(r); });
+  var o = classifyOutcome(list[0] || {});
+  return '<div class="bd-drawer" id="bd-drawer-'+esc(row.task.id)+'">' +
+    '<div class="bd-drawer-head"><span class="badge" style="--tint:'+o.tint+'">'+OUTCOME_KEYS[key].label+'</span>' +
+      '<span class="bd-drawer-n">'+plural(list.length, 'response', 'responses')+'</span>' +
+      '<button type="button" class="btn btn-sm btn-ghost" data-bd-filter="'+esc(row.task.id+'|'+key)+'">Close</button></div>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Respondent</th><th>Path clicked</th><th>Time</th></tr></thead><tbody>' +
+      list.map(function(r){
+        return '<tr><td class="mono" style="white-space:nowrap">'+esc(r.respondent||r.session_id||'')+'</td>' +
+          '<td style="font-size:.82rem;color:var(--ink-dim)">'+esc(r.path || r.landed_on || '(no path recorded)')+'</td>' +
+          '<td class="mono">'+(r.time_seconds!=null && r.time_seconds!=='' ? r.time_seconds+'s' : '—')+'</td></tr>';
+      }).join('') +
+    '</tbody></table></div></div>';
+}
+
+/* One task's card. opts.compact drops the header tools (used inside Compare). */
+function taskBreakdownHtml(row, tree, rows, idx, opts){
+  opts = opts || {};
+  var c = row.stats, tid = row.task.id;
   var slices = [
     { pct: c.succD, color: 'var(--succ-d)', label: 'Success (direct)' },
     { pct: c.succI, color: 'var(--succ-i)', label: 'Success (indirect)' },
     { pct: c.failD, color: 'var(--fail-d)', label: 'Fail (direct)' },
     { pct: c.failI, color: 'var(--fail-i)', label: 'Fail (indirect)' }
   ];
-  function tblRow(label, color, d, i, total, pct){
+  function pctOf(x){ return c.total ? Math.round(100*x/c.total) : 0; }
+  function tblRow(label, kD, kI, colorD, colorI, total, pct){
     return '<tr>' +
-      '<td><span class="swatch" style="background:'+color+'"></span>'+label+'</td>' +
-      '<td class="did-split">Direct <b>'+d+'</b> &nbsp; Indirect <b>'+i+'</b></td>' +
+      '<td><span class="swatch swatch-split" style="--a:'+colorD+';--b:'+colorI+'"></span>'+label+'</td>' +
+      '<td class="did-split"><span class="bd-dir" style="color:'+colorD+'">Direct</span>'+(opts.compact ? '<b>'+c[kD]+'</b>' : countButtonHtml(tid, kD, c[kD]))+
+        '<br><span class="bd-dir" style="color:'+colorI+'">Indirect</span>'+(opts.compact ? '<b>'+c[kI]+'</b>' : countButtonHtml(tid, kI, c[kI]))+'</td>' +
       '<td class="total-col">'+total+'</td>' +
+      '<td class="bd-sub-pct"><span style="color:'+colorD+'">'+pctOf(c[kD])+'%</span><br><span style="color:'+colorI+'">'+pctOf(c[kI])+'%</span></td>' +
       '<td class="pct-col">'+pct+'%</td>' +
     '</tr>';
   }
+  var parts = [pctOf(c.succD), pctOf(c.succI), pctOf(c.failD), pctOf(c.failI)];
+  var roundingOff = c.total && parts.reduce(function(a,b){ return a+b; }, 0) !== 100;
+  var openKey = breakdownOpenFilter.indexOf(tid + '|') === 0 ? breakdownOpenFilter.slice(tid.length + 1) : '';
   var succCI = wilsonCI(c.succTotal, c.total);
   var dirCI = wilsonCI(c.succD + c.failD + c.skipD, c.total);
   return (
-    '<div class="task-card">' +
+    '<div class="task-card" id="bd-task-'+esc(tid)+'">' +
       '<div class="task-card-head">' +
-        '<div><div class="task-title">'+esc(row.task.text||'(untitled task)')+'</div>' +
-        '<div class="task-meta">'+c.total+' response'+(c.total===1?'':'s')+' · avg '+row.avgTime+'s</div></div>' +
+        '<div><div class="bd-task-num">Task '+idx+'</div>' +
+          '<div class="task-title">'+esc(row.task.text||'(untitled task)')+'</div>' +
+          correctPathHtml(row.task, tree) +
+          '<div class="task-meta">'+plural(c.total, 'response', 'responses')+' · avg '+row.avgTime+'s</div></div>' +
+        (opts.compact ? '' :
+          '<div class="pt-tools">' +
+            '<button type="button" class="btn btn-sm" data-bd-clickpaths="'+esc(tid)+'">View click paths</button>' +
+            '<button type="button" class="btn btn-sm" data-bd-compare="'+esc(tid)+'">Compare</button>' +
+          '</div>') +
       '</div>' +
       '<div class="breakdown-grid">' +
         '<div class="pie-wrap">'+pieChartSVG(slices, 200)+'</div>' +
-        '<table class="breakdown-tbl"><tbody>' +
-          tblRow('Success','var(--succ-d)',c.succD,c.succI,c.succTotal,c.succPct) +
-          tblRow('Fail','var(--fail-d)',c.failD,c.failI,c.failTotal,c.failPct) +
+        '<div><table class="breakdown-tbl"><tbody>' +
+          tblRow('Success','succD','succI','var(--succ-d)','var(--succ-i)',c.succTotal,c.succPct) +
+          tblRow('Fail','failD','failI','var(--fail-d)','var(--fail-i)',c.failTotal,c.failPct) +
         '</tbody></table>' +
+        (roundingOff ? '<div class="breakdown-foot" style="margin-top:8px">Percentages may not add up to 100 because of rounding.</div>' : '') +
+        (opts.compact ? '' : '<div class="breakdown-foot" style="margin-top:4px;font-style:normal">Select a count to see those responses.</div>') +
+        '</div>' +
       '</div>' +
+      (!opts.compact && openKey && OUTCOME_KEYS[openKey] ? breakdownResponsesHtml(row, rows, openKey) : '') +
       ciBarHtml('Success', c.succPct, succCI, 'var(--success)') +
       ciBarHtml('Directness', c.directPct, dirCI, 'var(--direct-c)') +
-      '<div class="breakdown-foot">Direct = got there without clicking Back. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>' +
+      (opts.compact ? '' : '<div class="breakdown-foot">Direct = got there without clicking Back. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>') +
     '</div>'
   );
+}
+
+/* Wires the breakdown cards. goTo(view, taskId) switches Results tab and scrolls to that task. */
+function wireBreakdown(container, rerender, goTo){
+  container.querySelectorAll('[data-bd-filter]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-bd-filter');
+      breakdownOpenFilter = breakdownOpenFilter === id ? '' : id;
+      rerender();
+      var again = container.querySelector('.bd-count[data-bd-filter="'+cssEscapeAttr(id)+'"]');
+      if(again) again.focus();
+    };
+  });
+  container.querySelectorAll('[data-bd-clickpaths]').forEach(function(b){
+    b.onclick = function(){ goTo('clickpaths', b.getAttribute('data-bd-clickpaths')); };
+  });
+  container.querySelectorAll('[data-bd-compare]').forEach(function(b){
+    b.onclick = function(){
+      compareSel.left = 'this|' + b.getAttribute('data-bd-compare');
+      goTo('compare', null);
+    };
+  });
+}
+
+/* ================= Compare tasks ================= */
+/* A "source" is one test's results: { key, title, tree, tasks, rows }. The current test is key 'this';
+   other tests are loaded on demand from Airtable (same Sessions table, filtered by their slug). */
+var compareSel = { left: '', right: '' };
+
+function compareOptionsHtml(sources, selected){
+  return sources.map(function(src){
+    return '<optgroup label="'+esc(src.title)+'">' + src.tasks.map(function(t, i){
+      var v = src.key + '|' + t.id;
+      var short = String(t.text||'').length > 70 ? String(t.text).slice(0, 68) + '…' : t.text;
+      return '<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>Task '+(i+1)+'. '+esc(short)+'</option>';
+    }).join('') + '</optgroup>';
+  }).join('');
+}
+
+function resolveCompareSide(sources, value){
+  var bits = String(value||'').split('|');
+  var src = sources.filter(function(s){ return s.key === bits[0]; })[0];
+  if(!src) return null;
+  var idx = -1;
+  src.tasks.forEach(function(t, i){ if(t.id === bits[1]) idx = i; });
+  if(idx < 0) return null;
+  var row = computeStatsFromRows(src.rows, [src.tasks[idx]]).perTask[0];
+  return { src: src, row: row, index: idx + 1 };
+}
+
+/* Two-proportion z-test: is the gap bigger than chance would give at these sample sizes? */
+function diffVerdict(x1, n1, x2, n2){
+  if(!n1 || !n2) return { real: false, text: 'Not enough responses to compare.' };
+  var p = (x1 + x2) / (n1 + n2);
+  var se = Math.sqrt(p * (1 - p) * (1/n1 + 1/n2));
+  if(!se) return { real: false, text: 'No difference.' };
+  var z = Math.abs(x1/n1 - x2/n2) / se;
+  return z >= 1.96
+    ? { real: true, text: 'Likely a real difference' }
+    : { real: false, text: 'Could be chance with this many responses' };
+}
+
+function compareTasksHtml(sources){
+  var first = sources[0];
+  if(!compareSel.left) compareSel.left = first.key + '|' + first.tasks[0].id;
+  if(!compareSel.right){
+    var other = sources[1];
+    compareSel.right = other ? other.key + '|' + compareSel.left.split('|')[1] : first.key + '|' + (first.tasks[1] || first.tasks[0]).id;
+    if(other && !resolveCompareSide(sources, compareSel.right)) compareSel.right = other.key + '|' + other.tasks[0].id;
+  }
+  var L = resolveCompareSide(sources, compareSel.left), R = resolveCompareSide(sources, compareSel.right);
+
+  function side(label, id, sel, s){
+    return '<div class="cmp-side">' +
+      '<label class="cmp-pick" for="'+id+'"><span>'+label+'</span><select id="'+id+'">'+compareOptionsHtml(sources, sel)+'</select></label>' +
+      (s ? '<div class="cmp-source">'+esc(s.src.title)+'</div>' + taskBreakdownHtml(s.row, s.src.tree, s.src.rows, s.index, { compact: true }) : '<div class="card">Pick a task.</div>') +
+    '</div>';
+  }
+
+  var strip = '';
+  if(L && R){
+    var a = L.row.stats, b = R.row.stats;
+    function metric(name, va, vb, unit, better, verdict){
+      var d = Math.round((vb - va) * 10) / 10;
+      var good = better === 'up' ? d > 0 : d < 0;
+      var cls = (d === 0 || better === 'none') ? '' : (good ? ' cmp-up' : ' cmp-down');
+      var sign = d > 0 ? '+' : (d < 0 ? '−' : '±');
+      return '<div class="cmp-metric">' +
+        '<div class="cmp-metric-name">'+name+'</div>' +
+        '<div class="cmp-metric-vals"><span>'+va+unit+'</span><span class="cmp-arrow" aria-hidden="true">→</span><span>'+vb+unit+'</span></div>' +
+        '<div class="cmp-delta'+cls+'">'+sign+Math.abs(d)+(unit==='%'?' pts':unit)+'</div>' +
+        (verdict ? '<div class="cmp-verdict'+(verdict.real?' is-real':'')+'">'+verdict.text+'</div>' : '') +
+      '</div>';
+    }
+    strip = '<div class="cmp-strip" aria-label="Difference, left to right">' +
+      metric('Success', a.succPct, b.succPct, '%', 'up', diffVerdict(a.succTotal, a.total, b.succTotal, b.total)) +
+      metric('Directness', a.directPct, b.directPct, '%', 'up', diffVerdict(a.succD + a.failD, a.total, b.succD + b.failD, b.total)) +
+      metric('Avg. time', L.row.avgTime, R.row.avgTime, 's', 'down', null) +
+      metric('Responses', a.total, b.total, '', 'none', null) +
+    '</div>';
+  }
+  return '<div class="card cmp-intro"><p style="margin:0">Put any two tasks side by side: two from this test, or add another test (an earlier round, say) to compare the same task. The strip shows the change from left to right and whether it’s bigger than chance would explain.</p></div>' +
+    strip +
+    '<div class="cmp-grid">' + side('Left', 'cmp-left', compareSel.left, L) + side('Right', 'cmp-right', compareSel.right, R) + '</div>';
+}
+
+function wireCompareTasks(container, rerender){
+  var l = container.querySelector('#cmp-left'), r = container.querySelector('#cmp-right');
+  if(l) l.onchange = function(){ compareSel.left = l.value; rerender(); var e = container.querySelector('#cmp-left'); if(e) e.focus(); };
+  if(r) r.onchange = function(){ compareSel.right = r.value; rerender(); var e = container.querySelector('#cmp-right'); if(e) e.focus(); };
+}
+
+/* ---- Compare: bringing in another test's results ----
+   Other tests come from the Tests table (Live or Closed, so their tests/<slug>.json is published).
+   Their tree and tasks come from that JSON, correct answers from Tasks, responses from Sessions,
+   all read with the researcher's own token. Loaded tests stay until the page reloads. */
+var compareTestList = null;      // [{ slug, title }] once fetched
+var compareExtraSources = [];    // loaded sources, in the order they were added
+var compareLoadState = { busy: false, error: '' };
+
+function fetchCompareTestList(){
+  return fetchAllRecords(CONFIG.testsTableId, 'OR({Status}="Live",{Status}="Closed")').then(function(recs){
+    compareTestList = recs.map(function(rec){
+      var f = rec.fields || {};
+      return { slug: String(f['Slug'] || '').trim().toLowerCase(), title: f['Participant title'] || f['Slug'] || '' };
+    }).filter(function(t){ return t.slug && t.slug !== SLUG; })
+      .sort(function(a, b){ return String(a.title).localeCompare(String(b.title)); });
+    return compareTestList;
+  });
+}
+
+// Like normPath, but for another test's tree (its root label may differ).
+function normPathForTree(p, tree){
+  var parts = String(p || '').split(/\s*[>›]\s*/).map(function(x){ return x.trim().replace(/\s+/g,' ').toLowerCase(); }).filter(Boolean);
+  var root = String((tree && tree.label) || 'home').toLowerCase();
+  if(parts.length && parts[0] === root) parts.shift();
+  return parts.join(' > ');
+}
+function nodeIdForPathInTree(tree, normalised){
+  var found = null;
+  (function walk(node, labels){
+    if(found) return;
+    if(node !== tree && labels.join(' > ').toLowerCase() === normalised){ found = node.id; return; }
+    (node.children || []).forEach(function(c){ walk(c, labels.concat([c.label.trim().replace(/\s+/g,' ')])); });
+  })(tree, []);
+  return found;
+}
+
+function loadCompareSource(slug){
+  var meta = (compareTestList || []).filter(function(t){ return t.slug === slug; })[0] || { slug: slug, title: slug };
+  return fetch('tests/' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' })
+    .then(function(r){ if(!r.ok) throw new Error('This test isn’t published yet.'); return r.json(); })
+    .then(function(study){
+      return Promise.all([
+        fetchAllRecords(CONFIG.tasksTableId, 'ARRAYJOIN({Test slug})=' + airtableString(slug)),
+        fetchAllRecords(CONFIG.sessionsTableId, '{Test slug}=' + airtableString(slug))
+      ]).then(function(res){
+        var key = {};
+        res[0].forEach(function(rec){
+          var lines = String((rec.fields || {})['Correct answers'] || '').split(/\r?\n/).map(function(l){ return normPathForTree(l, study.tree); }).filter(Boolean);
+          key[rec.id] = { correct: lines, correctIds: lines.map(function(l){ return nodeIdForPathInTree(study.tree, l); }).filter(Boolean) };
+        });
+        var tasks = (study.tasks || []).map(function(t){
+          return { id: t.id, text: t.text, correctIds: key[t.id] ? key[t.id].correctIds : [] };
+        });
+        var rows = [];
+        res[1].forEach(function(rec){
+          var f = rec.fields || {};
+          if(f['Admin run'] || f['Screened out']) return;
+          var answers = [];
+          try{ answers = JSON.parse(f['Answers JSON'] || '[]'); }catch(e){ answers = []; }
+          answers.forEach(function(a){
+            a.session_id = f['Session ID'] || rec.id;
+            a.respondent = f['Respondent'] || a.respondent || '';
+            var k = key[a.task_id];
+            if(k && a.landed_path != null && a.skipped !== 'yes') a.correct = k.correct.indexOf(normPathForTree(a.landed_path, study.tree)) !== -1 ? 'yes' : 'no';
+            rows.push(a);
+          });
+        });
+        return { key: 'test:' + slug, title: study.title || meta.title, tree: study.tree, tasks: tasks, rows: rows };
+      });
+    });
+}
+
+function compareLoaderHtml(){
+  var loadedSlugs = compareExtraSources.map(function(s){ return s.key.slice(5); });
+  var opts = (compareTestList || []).filter(function(t){ return loadedSlugs.indexOf(t.slug) === -1; });
+  var chips = compareExtraSources.map(function(s){
+    return '<span class="chip">'+esc(s.title)+' <button type="button" data-cmp-remove="'+esc(s.key)+'" aria-label="Remove '+esc(s.title)+'">×</button></span>';
+  }).join('');
+  var picker;
+  if(compareTestList == null) picker = '<span class="hint" style="margin:0">Loading the list of tests…</span>';
+  else if(!opts.length) picker = '<span class="hint" style="margin:0">'+(compareTestList.length ? 'Every other test is already added.' : 'No other published tests yet.')+'</span>';
+  else picker = '<label class="cmp-add" for="cmp-add-test"><span>Add another test</span>' +
+      '<select id="cmp-add-test"'+(compareLoadState.busy ? ' disabled' : '')+'><option value="">Choose a test…</option>' +
+      opts.map(function(t){ return '<option value="'+esc(t.slug)+'">'+esc(t.title)+'</option>'; }).join('') + '</select></label>';
+  return '<div class="card cmp-loader">' + picker +
+    (compareLoadState.busy ? '<span class="hint" style="margin:0" role="status">Loading results…</span>' : '') +
+    (compareLoadState.error ? '<span class="hint" style="margin:0;color:var(--danger)" role="alert">'+esc(compareLoadState.error)+'</span>' : '') +
+    (chips ? '<div>'+chips+'</div>' : '') +
+  '</div>';
+}
+
+function wireCompareLoader(container, rerender){
+  if(compareTestList == null && !compareLoadState.listing){
+    compareLoadState.listing = true;
+    fetchCompareTestList().catch(function(){ compareTestList = []; compareLoadState.error = 'Couldn’t read the list of tests from Airtable.'; })
+      .then(function(){ compareLoadState.listing = false; rerender(); });
+  }
+  var sel = container.querySelector('#cmp-add-test');
+  if(sel) sel.onchange = function(){
+    var slug = sel.value;
+    if(!slug) return;
+    compareLoadState = { busy: true, error: '' };
+    rerender();
+    loadCompareSource(slug).then(function(src){
+      compareExtraSources.push(src);
+      compareLoadState = { busy: false, error: '' };
+      // Put the same task (by wording) from the new test on the right, if it has one.
+      var leftTask = (compareSel.left.split('|')[1] || '');
+      var leftText = ((STATE.study.tasks.filter(function(t){ return t.id === leftTask; })[0]) || {}).text;
+      var match = src.tasks.filter(function(t){ return leftText && t.text === leftText; })[0] || src.tasks[0];
+      if(match) compareSel.right = src.key + '|' + match.id;
+    }).catch(function(err){
+      compareLoadState = { busy: false, error: (err && err.status) ? airtableErrorText(err.status) : ((err && err.message) || 'Couldn’t load that test.') };
+    }).then(function(){ rerender(); var e = container.querySelector('#cmp-add-test') || container.querySelector('#cmp-right'); if(e) e.focus(); });
+  };
+  container.querySelectorAll('[data-cmp-remove]').forEach(function(b){
+    b.onclick = function(){
+      var k = b.getAttribute('data-cmp-remove');
+      compareExtraSources = compareExtraSources.filter(function(s){ return s.key !== k; });
+      if(compareSel.left.indexOf(k + '|') === 0) compareSel.left = '';
+      if(compareSel.right.indexOf(k + '|') === 0) compareSel.right = '';
+      rerender();
+    };
+  });
 }
 
 /* ---- outcome classification shared by the breakdown table + journeys view ---- */
@@ -2134,7 +2491,7 @@ function screenerFilterHtml(){
   '</div>';
 }
 
-var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'who' (Survey Pre-Test Questions) | 'journeys' | 'clickpaths' — not persisted, resets on reload
+var resultsSubView = 'sessions'; // 'sessions' | 'breakdown' | 'who' (Survey Pre-Test Questions) | 'journeys' | 'clickpaths' | 'compare' — not persisted, resets on reload
 
 function renderResultsBody(body, allRows){
   var s = STATE.study;
@@ -2148,6 +2505,7 @@ function renderResultsBody(body, allRows){
       '<button class="subtab'+(resultsSubView==='breakdown'?' active':'')+'" data-view="breakdown">Per-task breakdown</button>' +
       '<button class="subtab'+(resultsSubView==='journeys'?' active':'')+'" data-view="journeys">User journeys</button>' +
       '<button class="subtab'+(resultsSubView==='clickpaths'?' active':'')+'" data-view="clickpaths">Click paths</button>' +
+      '<button class="subtab'+(resultsSubView==='compare'?' active':'')+'" data-view="compare">Compare tasks</button>' +
     '</div>';
 
   var mainContentHtml;
@@ -2162,8 +2520,10 @@ function renderResultsBody(body, allRows){
     mainContentHtml = journeysHtml(rows, s.tasks);
   } else if(resultsSubView === 'clickpaths'){
     mainContentHtml = clickPathsHtml(rows, s.tasks, s.tree);
+  } else if(resultsSubView === 'compare'){
+    mainContentHtml = compareLoaderHtml() + compareTasksHtml([{ key: 'this', title: s.title, tree: s.tree, tasks: s.tasks, rows: rows }].concat(compareExtraSources));
   } else {
-    mainContentHtml = stats.perTask.map(taskBreakdownHtml).join('');
+    mainContentHtml = stats.perTask.map(function(row, i){ return taskBreakdownHtml(row, s.tree, rows, i + 1); }).join('');
   }
 
   body.innerHTML =
@@ -2189,6 +2549,17 @@ function renderResultsBody(body, allRows){
   if(sfq) sfq.onchange = function(){ screenerFilter = { q: sfq.value, a: '' }; renderResultsBody(body, allRows); var el = document.getElementById(sfq.value ? 'sf-a' : 'sf-q'); if(el) el.focus(); };
   if(sfa) sfa.onchange = function(){ screenerFilter.a = sfa.value; renderResultsBody(body, allRows); var el = document.getElementById('sf-a'); if(el) el.focus(); };
   if(sfc) sfc.onclick = function(){ screenerFilter = { q: '', a: '' }; renderResultsBody(body, allRows); var el = document.getElementById('sf-q'); if(el) el.focus(); };
+  var rerenderResults = function(){ renderResultsBody(body, allRows); };
+  if(resultsSubView === 'breakdown') wireBreakdown(body, rerenderResults, function(view, taskId){
+    resultsSubView = view;
+    rerenderResults();
+    var target = taskId ? body.querySelector('[data-pt-card="' + cssEscapeAttr(taskId) + '"]') : body.querySelector('#cmp-left');
+    if(target){
+      if(taskId){ target.setAttribute('tabindex', '-1'); target.scrollIntoView({ block: 'start' }); }
+      target.focus({ preventScroll: !!taskId });
+    }
+  });
+  if(resultsSubView === 'compare'){ wireCompareTasks(body, rerenderResults); wireCompareLoader(body, rerenderResults); }
   if(resultsSubView === 'clickpaths') wireClickPaths(body, rows, s.tasks, s.tree, s.title, function(){ renderResultsBody(body, allRows); });
   body.querySelectorAll('.subtab').forEach(function(b){
     b.onclick = function(){ resultsSubView = b.getAttribute('data-view'); renderResultsBody(body, allRows); var t = body.querySelector('.subtab[data-view="' + resultsSubView + '"]'); if(t) t.focus(); };
