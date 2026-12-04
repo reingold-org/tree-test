@@ -2,7 +2,7 @@
 
 A free, self-hosted tree-testing tool. One page runs every test:
 
-    https://reingold-research.github.io/tree-test/?test=<slug>
+    https://reingold-org.github.io/tree-test/?test=<slug>
 
 - **Set up a test in Airtable** (base *Wayfinder Tree Test Results*): a record in **Tests**
   with the menu tree, optional utility (header) links and participant copy, a record per task in **Tasks** with its correct

@@ -1,7 +1,7 @@
 # Wayfinder tree test: notes for Claude
 
 One static page (`index.html`) runs every tree test. A test's link is
-`https://reingold-research.github.io/tree-test/?test=<slug>`; with no `?test=` the page
+`https://reingold-org.github.io/tree-test/?test=<slug>`; with no `?test=` the page
 loads `demo`. The page loads `tests/<slug>.json`, which is built from Airtable. Don't edit
 `tests/*.json` by hand.
 
