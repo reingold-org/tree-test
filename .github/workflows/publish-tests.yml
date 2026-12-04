@@ -1,0 +1,43 @@
+name: Publish tests from Airtable
+
+# Run this from the Actions tab ("Run workflow") after setting up or changing a
+# test in Airtable. It rebuilds tests/<slug>.json for every Live or Closed test
+# and opens a pull request; merging it puts the change live.
+#
+# One-time setup (repository Settings):
+#   - Secrets and variables > Actions > New repository secret:
+#       AIRTABLE_TOKEN = a personal access token with data.records:read on the
+#       Wayfinder Tree Test Results base
+#   - Actions > General > Workflow permissions: allow GitHub Actions to create
+#     and approve pull requests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build test files from Airtable
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+        run: node scripts/publish-tests.mjs
+      - name: Open a pull request with the changes
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: publish-tests
+          delete-branch: true
+          commit-message: Publish tests from Airtable
+          title: Publish tests from Airtable
+          body: |
+            Rebuilt `tests/*.json` from the Tests, Tasks and Invites tables in Airtable.
+            Merge to put these tests live. Correct answers are not in these files.
+          add-paths: tests/

@@ -2,7 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wayfinder Tree Test</title>
+<title>Tree test</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
 <style>
 :root{
@@ -229,23 +230,23 @@ body.participant .topbar .tabs{display:none;}
 </style>
 </head>
 <body class="shell">
-<script type="application/json" id="study-data">{"study":{"title":"Cedar Grove Library — Website Navigation","intro":"We're testing a proposed navigation structure for the Cedar Grove Public Library website. You'll be given a few short tasks — just click through the categories the way you would on a real site.","contactEmail":"abikowski@reingold.com","isExample":true,"tree":{"id":"root_home","label":"Home","children":[{"id":"n_books","label":"Books & Media","children":[{"id":"n_catalog","label":"Search the Catalog","children":[]},{"id":"n_ebooks","label":"eBooks & Audiobooks","children":[]},{"id":"n_renew","label":"Renew or Return Items","children":[]}]},{"id":"n_programs","label":"Programs & Events","children":[{"id":"n_storytime","label":"Story Time for Kids","children":[]},{"id":"n_classes","label":"Adult Classes & Workshops","children":[]},{"id":"n_calendar","label":"Event Calendar","children":[]}]},{"id":"n_account","label":"Library Card & Account","children":[{"id":"n_apply","label":"Apply for a Card","children":[]},{"id":"n_manage","label":"Manage Your Account","children":[]},{"id":"n_fines","label":"Fines & Fees","children":[]}]},{"id":"n_locations","label":"Locations & Hours","children":[{"id":"n_branches","label":"Branch Locations","children":[]},{"id":"n_holidayhours","label":"Holiday Hours","children":[]}]},{"id":"n_about","label":"About the Library","children":[{"id":"n_mission","label":"Mission & History","children":[]},{"id":"n_board","label":"Board Meetings","children":[]},{"id":"n_careers","label":"Careers","children":[]}]}]},"tasks":[{"id":"t1","text":"You want to know if the library is open on Thanksgiving.","correctIds":["n_holidayhours"]},{"id":"t2","text":"Your child wants to go to a weekend story time. Where would you look to find out when it happens?","correctIds":["n_storytime","n_calendar"]}],"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflHjthEgfpkrVyIc/wtr2xZV8MWrZ23AjK","airtableBaseId":"appIT5nBvbDXS8Qzj","airtableTableId":"tbllB9ejvuV3RnGCP"},"results":[]}</script>
+<script type="application/json" id="site-config">{"webhookUrl":"https://hooks.airtable.com/workflows/v1/genericWebhook/appIT5nBvbDXS8Qzj/wflILgYD9iMNlX323/wtr0wU2MmGqjuSWE4","airtableBaseId":"appIT5nBvbDXS8Qzj","sessionsTableId":"tbllB9ejvuV3RnGCP","tasksTableId":"tbl5DuZiZ9nv7Yv8a","testsTableId":"tblGueFjb2sIQUIB4","defaultTest":"demo"}</script>
 <div id="app"></div>
 <script>
 (function(){
 "use strict";
 
-/* ---------- state ---------- */
-var raw = document.getElementById('study-data').textContent;
-var STATE = JSON.parse(raw);
-// STATE = { study: {title, intro, tree, tasks, webhookUrl, airtableBaseId, airtableTableId}, results: [] }
-// Secrets never live in the page. Older versions saved the results key and a
-// passphrase into this public file; discard them so the next save can't carry them.
-delete STATE.study.resultsKey;
-delete STATE.study.adminPass;
-// Results used to go to a Google Apps Script + Sheet; that connection is retired.
-delete STATE.study.endpointUrl;
-delete STATE.study.sheetUrl;
+/* ---------- state ----------
+   One page serves every test. The test comes from ?test=<slug> and its public
+   file tests/<slug>.json (made by the publish step from Airtable). That file
+   holds the tree, the task wording and the participant copy, never the correct
+   answers: those stay in Airtable, where the save automation and the Results
+   view score answers against them. */
+var CONFIG = JSON.parse(document.getElementById('site-config').textContent);
+var STATE = { study: null };   // study = the loaded tests/<slug>.json
+var PARAMS = new URLSearchParams(location.search);
+var SLUG = (PARAMS.get('test') || CONFIG.defaultTest || '').trim().toLowerCase();
+var ACCESS = { admin: false, token: '', panelId: '', blocked: null }; // set by checkAccess()
 
 function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
 
@@ -276,61 +277,93 @@ function route(){ return (location.hash || '#test').replace('#',''); }
 window.addEventListener('hashchange', render);
 
 /* ---------- researcher gate + Airtable connection ----------
-   Results live in an Airtable base. Participants' sessions arrive through the
-   base's "Save tree test session" automation (its webhook URL is the only
-   Airtable detail in the published page, and it can only add sessions).
-   Reading and deleting results needs an Airtable personal access token, which each
-   researcher types in; it is kept in sessionStorage for this browser tab only and
-   is never written into the published file. */
+   Participants' sessions reach Airtable through the "Save tree test session
+   (multi-test)" automation's webhook, which can only add sessions. Reading results
+   needs an Airtable personal access token that each researcher types in; it is kept
+   in sessionStorage for this browser tab only and is never published. */
 function accessToken(){ try{ return sessionStorage.getItem('wf_airtable_token') || ''; }catch(e){ return ''; } }
 function setAccessToken(k){ try{ if(k) sessionStorage.setItem('wf_airtable_token', k); else sessionStorage.removeItem('wf_airtable_token'); }catch(e){} }
-function airtableReady(){ return !!(STATE.study.airtableBaseId && STATE.study.airtableTableId); }
-function isUnlocked(){
-  // With no results connection yet there is nothing private to protect: the editor
-  // only holds the tree and tasks, which participants already see.
-  if(!airtableReady()) return true;
-  try{ return sessionStorage.getItem('wf_unlocked') === '1' && !!accessToken(); }catch(e){ return false; }
-}
-function airtableApiUrl(query){
-  var s = STATE.study;
-  return 'https://api.airtable.com/v0/' + encodeURIComponent(s.airtableBaseId) + '/' + encodeURIComponent(s.airtableTableId) + (query ? '?' + query : '');
-}
-function airtableFetch(query, opts, token){
+function isUnlocked(){ return !!accessToken(); }
+function airtableFetch(tableId, query, opts, token){
   opts = opts || {};
   opts.headers = Object.assign({ 'Authorization': 'Bearer ' + (token || accessToken()) }, opts.headers || {});
-  return fetch(airtableApiUrl(query), opts);
+  var url = 'https://api.airtable.com/v0/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(tableId) + (query ? '?' + query : '');
+  return fetch(url, opts);
 }
 // Resolves to 'ok' | 'wrong' | 'unreachable'
 function checkAccessToken(token){
-  return airtableFetch('pageSize=1', {}, token)
+  return airtableFetch(CONFIG.sessionsTableId, 'pageSize=1', {}, token)
     .then(function(r){ return r.ok ? 'ok' : ((r.status === 401 || r.status === 403 || r.status === 404) ? 'wrong' : 'unreachable'); })
     .catch(function(){ return 'unreachable'; });
 }
-// Every Sessions record for this study, following Airtable's 100-per-page paging.
-function fetchAllSessionRecords(){
+function airtableString(v){ return "'" + String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'") + "'"; }
+// Every record a formula matches, following Airtable's 100-per-page paging.
+function fetchAllRecords(tableId, formula){
   var out = [];
   function page(offset){
-    return airtableFetch('pageSize=100' + (offset ? '&offset=' + encodeURIComponent(offset) : ''))
-      .then(function(r){
-        if(!r.ok){ var e = new Error('http'); e.status = r.status; throw e; }
-        return r.json();
-      })
-      .then(function(d){
-        out = out.concat(d.records || []);
-        return d.offset ? page(d.offset) : out;
-      });
+    var q = 'pageSize=100' + (formula ? '&filterByFormula=' + encodeURIComponent(formula) : '') + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    return airtableFetch(tableId, q)
+      .then(function(r){ if(!r.ok){ var e = new Error('http'); e.status = r.status; throw e; } return r.json(); })
+      .then(function(d){ out = out.concat(d.records || []); return d.offset ? page(d.offset) : out; });
   }
-  return page(null).then(function(recs){
-    return recs.filter(function(rec){ return (rec.fields || {})['Study'] === STATE.study.title; });
+  return page(null);
+}
+// This test's sessions, plus sessions saved before tests had slugs (matched by study title).
+function fetchAllSessionRecords(){
+  var s = STATE.study;
+  var f = '{Test slug}=' + airtableString(s.slug);
+  if(s.legacyStudyTitle) f = 'OR(' + f + ',AND({Test slug}="",{Study}=' + airtableString(s.legacyStudyTitle) + '))';
+  return fetchAllRecords(CONFIG.sessionsTableId, f);
+}
+// This test's tasks with their correct answers (read with the researcher's token only).
+var TASK_KEY = {}; // task id -> { correct: Set of normalised paths, correctIds: [], notes, recordId }
+function fetchTaskKey(){
+  return fetchAllRecords(CONFIG.tasksTableId, 'ARRAYJOIN({Test slug})=' + airtableString(STATE.study.slug)).then(function(recs){
+    TASK_KEY = {};
+    recs.forEach(function(rec){
+      var f = rec.fields || {};
+      var lines = String(f['Correct answers'] || '').split(/\r?\n/).map(function(l){ return normPath(l); }).filter(Boolean);
+      var ids = [];
+      lines.forEach(function(l){ var id = nodeIdForPath(STATE.study.tree, l); if(id) ids.push(id); });
+      TASK_KEY[rec.id] = { correct: lines, correctIds: ids, notes: f['Team notes'] || '' };
+    });
+    STATE.study.tasks.forEach(function(t){
+      var k = TASK_KEY[t.id];
+      t.correctIds = k ? k.correctIds : [];
+      t.analysisNote = k ? k.notes : '';
+    });
   });
+}
+// "Home > Members > What Tier Am I?" and "members › what tier am i?" are the same page.
+function normPath(p){
+  var parts = String(p || '').split(/\s*[>›]\s*/).map(function(x){ return x.trim().replace(/\s+/g,' ').toLowerCase(); }).filter(Boolean);
+  var root = String((STATE.study && STATE.study.tree && STATE.study.tree.label) || 'home').toLowerCase();
+  if(parts.length && parts[0] === root) parts.shift();
+  return parts.join(' > ');
+}
+function labelPath(tree, id){
+  var ids = findPathIds(tree, id) || [];
+  return ids.slice(1).map(function(x){ return nodeLabel(tree, x); }).join(' > ');
+}
+function nodeIdForPath(tree, normalised){
+  var found = null;
+  (function walk(node){
+    if(found) return;
+    if(node !== tree && normPath(labelPath(tree, node.id)) === normalised){ found = node.id; return; }
+    (node.children || []).forEach(walk);
+  })(tree);
+  return found;
 }
 // One Airtable record per session -> the per-task rows every Results view reads.
 var resultsRecordIdsBySession = {};
+var hiddenAdminSessions = 0;
 function sessionRecordsToRows(records){
   var rows = [];
   resultsRecordIdsBySession = {};
+  hiddenAdminSessions = 0;
   records.forEach(function(rec){
     var f = rec.fields || {};
+    if(f['Admin run']){ hiddenAdminSessions++; return; }
     var sid = f['Session ID'] || rec.id;
     (resultsRecordIdsBySession[sid] = resultsRecordIdsBySession[sid] || []).push(rec.id);
     var answers = [];
@@ -339,49 +372,65 @@ function sessionRecordsToRows(records){
       a.session_id = sid;
       a.timestamp = f['Submitted'] || a.timestamp;
       a.respondent = f['Respondent'] || a.respondent || '';
+      a.flagged = f['Possible duplicate'] ? (f['Duplicate reason'] || 'possible repeat') : '';
+      // Score against the current answer key when this row recorded where it landed;
+      // older rows keep the score they were saved with.
+      var key = TASK_KEY[a.task_id];
+      if(key && a.landed_path != null && a.skipped !== 'yes') a.correct = key.correct.indexOf(normPath(a.landed_path)) !== -1 ? 'yes' : 'no';
       rows.push(a);
     });
   });
   return rows;
 }
 function airtableErrorText(status){
-  if(status === 401 || status === 403 || status === 404) return 'Your Airtable token can’t read this base. Check it has the data.records:read and data.records:write scopes and access to this base, then re-enter it under Results connection in Researcher tools.';
+  if(status === 401 || status === 403 || status === 404) return 'Your Airtable token can’t read this base. Check it has the data.records:read and data.records:write scopes and access to the Wayfinder base, then enter it again.';
+  if(status === 422) return 'Airtable didn’t accept the request. The base may be missing a field this page expects (Test slug on Sessions and Tasks).';
   if(status === 429) return 'Airtable is rate-limiting requests. Wait a few seconds and refresh.';
   return 'Could not read results from Airtable. Your responses are still saved there; open the base directly.';
 }
 
-/* ---------- rebuild the whole page as a downloadable static file ---------- */
-function buildFullDocument(){
-  // Work on a detached copy of the page so nothing live is disturbed, and remove
-  // runtime-only elements by DOM rather than by text pattern (a text pattern can
-  // also match this script's own source and corrupt the saved file).
-  // renderChrome() inserts the topbar fresh on every load, and srStatus() adds the
-  // screen-reader live region, so neither may be baked into the saved file. Removing
-  // every .topbar also self-heals files saved by older versions with stray copies.
-  var clone = document.documentElement.cloneNode(true);
-  clone.querySelectorAll('.topbar, #sr-status').forEach(function(el){ el.remove(); });
-  var body = clone.querySelector('body');
-  if(body) body.classList.remove('participant');
-  // #app is rebuilt by render() on every load; the researcher screen it holds at
-  // download time must not be baked in (its form fields carry values).
-  var appEl = clone.querySelector('#app');
-  if(appEl) appEl.innerHTML = '';
-  var data = JSON.parse(JSON.stringify(STATE));
-  delete data.study.resultsKey;
-  delete data.study.adminPass;
-  delete data.study.endpointUrl;
-  delete data.study.sheetUrl;
-  var dataEl = clone.querySelector('#study-data');
-  dataEl.textContent = JSON.stringify(data).replace(/</g,'\\u003c');
-  return '<!doctype html>\n' + clone.outerHTML;
+/* ---------- loading the test and checking who may take it ---------- */
+function sha256Hex(text){
+  var data = new TextEncoder().encode(text);
+  return crypto.subtle.digest('SHA-256', data).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  });
 }
-function downloadUpdatedSite(){
-  var blob = new Blob([buildFullDocument()], {type:'text/html'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url; a.download = 'index.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+function loadStudy(){
+  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(SLUG)) return Promise.reject(new Error('badslug'));
+  return fetch('tests/' + SLUG + '.json', { cache: 'no-cache' }).then(function(r){
+    if(!r.ok) throw new Error('notfound');
+    return r.json();
+  }).then(function(study){ STATE.study = study; return study; });
+}
+function storageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function storageSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function browserId(){
+  var id = storageGet('wf_browser_id');
+  if(!id){ id = 'b_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); storageSet('wf_browser_id', id); }
+  return id;
+}
+function doneKey(){ return 'wf_done_' + STATE.study.slug; }
+// Works out ACCESS: admin link, invite token, panel ID, already finished, closed.
+function checkAccess(){
+  var s = STATE.study;
+  var rp = s.repeatProtection || { mode: 'open' };
+  var adminCode = PARAMS.get('admin') || '';
+  var token = (PARAMS.get('t') || '').trim();
+  return Promise.all([
+    adminCode && s.adminHash ? sha256Hex(s.slug + ':admin:' + adminCode) : Promise.resolve(''),
+    token ? sha256Hex(s.slug + ':' + token) : Promise.resolve('')
+  ]).then(function(h){
+    ACCESS.admin = !!(h[0] && h[0] === s.adminHash);
+    ACCESS.token = token;
+    ACCESS.panelId = rp.mode === 'panel' && rp.panelParam ? (PARAMS.get(rp.panelParam) || '').trim() : '';
+    ACCESS.blocked = null;
+    if(ACCESS.admin) return;
+    if(s.closed) ACCESS.blocked = 'closed';
+    else if(storageGet(doneKey())) ACCESS.blocked = 'done';
+    else if(rp.mode === 'tokens' && (!token || (rp.tokenHashes || []).indexOf(h[1].slice(0, 24)) === -1)) ACCESS.blocked = 'token';
+    else if(rp.mode === 'panel' && !ACCESS.panelId) ACCESS.blocked = 'panel';
+  });
 }
 
 function toast(msg){
@@ -422,13 +471,34 @@ function announce(msg){
 function focusEl(el){ if(el){ el.focus({preventScroll:false}); } }
 function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
 
+function renderBlocked(root, why){
+  var s = STATE.study;
+  var msg = {
+    closed: ['This study is closed', 'Thanks for your interest. This study is no longer accepting responses.'],
+    done:   ['You\'ve already taken this study', 'Thank you, we already have your responses from this browser. There\'s nothing more to do.'],
+    token:  ['This link isn\'t valid', 'This study uses personal links. Please open the exact link from your invitation; if it still doesn\'t work, reply to the invitation and let us know.'],
+    panel:  ['Please start from your panel', 'This study has to be opened from the link in the research panel that invited you, so your participation can be credited.'],
+    missing:['We couldn\'t find this study', 'The link may be incomplete or out of date. Please check it and try again.']
+  }[why] || ['Something went wrong', 'Please try the link again.'];
+  document.title = msg[0];
+  root.innerHTML =
+    '<div class="wrap"><div class="card">' +
+      '<span class="eyebrow">Tree test</span>' +
+      '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">' + esc(msg[0]) + '</h1>' +
+      '<p>' + esc(msg[1]) + '</p>' +
+    '</div></div>';
+  focusEl(document.getElementById('end-heading'));
+}
+
 function renderIntro(root){
   var s = STATE.study;
+  if(ACCESS.blocked) return renderBlocked(root, ACCESS.blocked);
   var n = s.tasks.length;
   document.title = s.title;
   root.innerHTML =
     '<div class="wrap">' +
-      '<div class="intro-hero"><span class="eyebrow">Tree Test</span><h1>' + esc(s.title) + '</h1><p>' + esc(s.intro).replace(/\\n/g,'<br>') + '</p></div>' +
+      (ACCESS.admin ? '<div class="banner warn" style="margin-bottom:16px"><span aria-hidden="true">🛠</span><span><strong>Team test run.</strong> You can retake this as often as you like, invite and panel checks are skipped, and your answers are saved as an admin run so they stay out of the results.' + (s.closed ? ' This study is closed to participants.' : '') + '</span></div>' : '') +
+      '<div class="intro-hero"><span class="eyebrow">Tree Test</span><h1>' + esc(s.title) + '</h1><p>' + esc(s.intro).replace(/\n/g,'<br>') + '</p></div>' +
       '<div class="card">' +
         '<h2 style="font-size:1rem;font-family:inherit;margin-bottom:10px">Here\'s how it works</h2>' +
         '<ul style="margin:0 0 16px 1.1em;padding:0;color:var(--ink-dim)">' +
@@ -571,13 +641,13 @@ function recordAnswer(destId, skipped){
   var s = STATE.study;
   var t = s.tasks[testSession.taskIndex];
   var elapsed = Math.round(performance.now() - testSession.startedAt);
-  var correct = !skipped && t.correctIds && t.correctIds.indexOf(destId) !== -1;
   var direct = testSession.backtracks === 0;
   var pathLabels = testSession.clickLog.map(function(e){ return nodeLabel(s.tree, e.id); });
   testSession.answers.push({
     taskId: t.id, taskText: t.text, destId: destId,
     destLabel: (skipped || destId==null) ? '' : nodeLabel(s.tree, destId),
-    skipped: skipped, correct: !!correct, direct: direct,
+    landedPath: (skipped || destId==null) ? '' : labelPath(s.tree, destId),
+    skipped: skipped, direct: direct,
     timeMs: elapsed, backtracks: testSession.backtracks, pathLen: testSession.path.length - 1,
     path: pathLabels.join(' › '),
     /* structured id+action trail, for the Click paths pietree — mirrors `path`
@@ -594,19 +664,26 @@ function renderTestDone(){
   var resultRecord = {
     id: uid('s'),
     submittedAt: new Date().toISOString(),
+    slug: s.slug,
     studyTitle: s.title,
     respondent: '',
+    admin: ACCESS.admin,
+    inviteToken: ACCESS.token,
+    panelId: ACCESS.panelId,
+    browserId: browserId(),
     answers: testSession.answers
   };
   window.__lastResult = resultRecord;
+  // Remember this browser finished, so opening the link again shows "already taken".
+  if(!ACCESS.admin) storageSet(doneKey(), resultRecord.submittedAt);
 
-  if(!s.webhookUrl){
+  if(!CONFIG.webhookUrl){
     renderThankYou(root);
     return;
   }
 
   renderSaving(root);
-  attemptSubmit(root, s.webhookUrl, resultRecord, 0);
+  attemptSubmit(root, CONFIG.webhookUrl, resultRecord, 0);
 }
 
 // The fields the Airtable automation maps into a Sessions record. Each task becomes
@@ -616,7 +693,7 @@ function sessionFormBody(rec){
     return {
       task_id: a.taskId, task: a.taskText,
       landed_on: a.destLabel || '',
-      correct: a.correct ? 'yes' : 'no',
+      landed_path: a.landedPath || '',
       direct: a.direct ? 'yes' : 'no',
       skipped: a.skipped ? 'yes' : 'no',
       time_seconds: Math.round((a.timeMs || 0) / 100) / 10,
@@ -629,10 +706,14 @@ function sessionFormBody(rec){
   var p = new URLSearchParams();
   p.set('session_id', rec.id);
   p.set('submitted_at', rec.submittedAt);
+  p.set('test', rec.slug || '');
   p.set('study', rec.studyTitle || '');
   p.set('respondent', rec.respondent || '');
+  p.set('browser_id', rec.browserId || '');
+  p.set('invite_token', rec.inviteToken || '');
+  p.set('panel_id', rec.panelId || '');
+  p.set('admin', rec.admin ? 'yes' : 'no');
   p.set('tasks', String(rows.length));
-  p.set('correct', String(rows.filter(function(r){ return r.correct === 'yes'; }).length));
   p.set('direct', String(rows.filter(function(r){ return r.direct === 'yes'; }).length));
   p.set('total_time_s', String(Math.round(totalTime * 10) / 10));
   p.set('answers_json', JSON.stringify(rows));
@@ -658,7 +739,7 @@ function renderThankYou(root){
       '<div class="card">' +
         '<span class="eyebrow">All done</span>' +
         '<h1 style="font-size:1.6rem" id="end-heading" tabindex="-1">Thank you!</h1>' +
-        '<p>Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.</p>' +
+        '<p>' + (STATE.study.thankYou ? esc(STATE.study.thankYou).replace(/\n/g,'<br>') : 'Your responses have been recorded. We appreciate you taking the time to help us improve this experience. You can close this tab now.') + '</p>' +
       '</div>' +
     '</div>';
   document.title = 'Thank you \u2013 ' + STATE.study.title;
@@ -727,10 +808,10 @@ function attemptSubmit(root, endpointUrl, resultRecord, attempt){
 function renderGate(root, onOk, label){
   root.innerHTML =
     '<div class="wrap"><div class="gate card">' +
-      '<span class="eyebrow">Researcher tools</span>' +
+      '<span class="eyebrow">Results</span>' +
       '<h2 style="font-size:1.3rem">' + label + '</h2>' +
-      '<p>This area is for the people running the study. Enter your Airtable personal access token to continue. It stays in this browser tab only and is never saved into the published page.</p>' +
-      '<div class="field"><label for="pass-input">Airtable personal access token</label><input type="password" id="pass-input" autocomplete="off"><div class="hint">No token yet? Create one at <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> with the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to the results base.</div></div>' +
+      '<p>This area is for the people running the study. Enter your Airtable personal access token to see the results for <strong>' + esc(STATE.study.title) + '</strong>. It stays in this browser tab only and is never saved anywhere else.</p>' +
+      '<div class="field"><label for="pass-input">Airtable personal access token</label><input type="password" id="pass-input" autocomplete="off"><div class="hint">No token yet? Create one at <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> with the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to the Wayfinder Tree Test Results base.</div></div>' +
       '<button type="button" class="btn btn-primary" id="gate-btn">Continue</button>' +
       '<p class="hint" id="gate-err" role="alert" style="color:var(--danger)"></p>' +
     '</div></div>';
@@ -744,7 +825,6 @@ function renderGate(root, onOk, label){
       btn.disabled = false; btn.textContent = 'Continue';
       if(res === 'ok'){
         setAccessToken(key);
-        try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){}
         onOk();
       } else if(res === 'wrong'){
         err.textContent = 'That token can\u2019t read the results base. Check its scopes and that it has access to this base.';
@@ -759,204 +839,6 @@ function renderGate(root, onOk, label){
 
 function esc(str){
   return (str==null?'':String(str)).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
-}
-
-function treeNodeEditorHtml(node, isRoot){
-  var kids = (node.children||[]).map(function(c){ return '<li>'+treeNodeEditorHtml(c,false)+'</li>'; }).join('');
-  return '<div class="tree-node" data-id="'+node.id+'">' +
-    '<div class="tree-node-row">' +
-      (isRoot ? '<span class="mono" style="font-size:.78rem;color:var(--ink-faint);padding:6px 4px">home \u2192</span>' : '') +
-      '<input type="text" value="'+esc(node.label)+'" data-rename="'+node.id+'" '+(isRoot?'placeholder="Site / study name"':'')+'>' +
-      '<div class="node-actions">' +
-        '<button class="icon-btn" data-addchild="'+node.id+'" title="Add sub-item">+</button>' +
-        (isRoot ? '' : '<button class="icon-btn" data-delete="'+node.id+'" title="Delete">\u2715</button>') +
-      '</div>' +
-    '</div>' +
-    (kids ? '<ul>'+kids+'</ul>' : '') +
-  '</div>';
-}
-
-function allNodesFlat(node, depth, out){
-  out = out || []; depth = depth||0;
-  out.push({id:node.id, label:node.label, depth:depth});
-  (node.children||[]).forEach(function(c){ allNodesFlat(c, depth+1, out); });
-  return out;
-}
-
-function renderSetup(root){
-  var s = STATE.study;
-  var flat = allNodesFlat(s.tree);
-
-  var taskCards = s.tasks.map(function(t, idx){
-    var chips = (t.correctIds||[]).map(function(id){
-      return '<span class="chip">'+esc(nodeLabel(s.tree,id))+'<button data-unmark="'+idx+':'+id+'">\u2715</button></span>';
-    }).join('');
-    var pickerRows = flat.filter(function(n){return n.id!==s.tree.id;}).map(function(n){
-      var checked = (t.correctIds||[]).indexOf(n.id) !== -1;
-      return '<label><input type="checkbox" data-mark="'+idx+':'+n.id+'" '+(checked?'checked':'')+'> '+Array(n.depth).join('\u2003')+esc(n.label)+'</label>';
-    }).join('');
-    return '<div class="task-editor-card">' +
-      '<div class="field"><label>Task ' + (idx+1) + '</label><textarea data-task-text="'+idx+'" rows="2" placeholder="e.g. Where would you go to find out if the library is open on a holiday?">'+esc(t.text)+'</textarea></div>' +
-      '<label>Correct answer(s)</label><div style="margin-bottom:8px">' + (chips || '<span class="hint">None selected yet</span>') + '</div>' +
-      '<details><summary class="hint" style="cursor:pointer">Choose correct item(s) in the tree</summary><div class="node-picker" style="margin-top:8px">'+pickerRows+'</div></details>' +
-      '<div class="row" style="margin-top:10px"><button class="btn btn-sm btn-danger" data-del-task="'+idx+'">Delete task</button></div>' +
-    '</div>';
-  }).join('');
-
-  var shareUrl = location.href.split('#')[0];
-
-  root.innerHTML =
-    '<div class="wrap-wide">' +
-      '<div class="row between" style="margin-bottom:18px">' +
-        '<div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Set up your tree test</h1></div>' +
-        '<a href="#results" class="btn">View results \u2192</a>' +
-      '</div>' +
-
-      '<div class="card" style="margin-bottom:16px;background:var(--warn-soft)">' +
-        '<span class="eyebrow">Share with participants</span>' +
-        '<p style="margin-bottom:10px">Anyone with this link can take the test — no account or login needed.</p>' +
-        '<div class="row"><input type="text" readonly value="'+esc(shareUrl)+'" style="flex:1;min-width:220px"><button class="btn" id="copy-link-btn">Copy link</button></div>' +
-      '</div>' +
-
-      '<details class="card drawer" style="margin-bottom:16px">' +
-        '<summary><span class="eyebrow">Results connection</span></summary>' +
-        '<p style="margin:10px 0 10px">Each finished session is saved as one record in your Airtable base by its \u201cSave tree test session\u201d automation. Results are read back here with your own Airtable token.</p>' +
-        '<div class="field"><label for="f-webhook">Webhook URL (from the automation\u2019s \u201cWhen webhook received\u201d trigger)</label><input type="text" id="f-webhook" placeholder="https://hooks.airtable.com/workflows/v1/genericWebhook/..." value="'+esc(s.webhookUrl||'')+'"></div>' +
-        '<div class="row" style="gap:12px;align-items:flex-start">' +
-          '<div class="field" style="flex:1;min-width:180px"><label for="f-base">Base ID</label><input type="text" id="f-base" placeholder="app\u2026" value="'+esc(s.airtableBaseId||'')+'"></div>' +
-          '<div class="field" style="flex:1;min-width:180px"><label for="f-table">Table</label><input type="text" id="f-table" placeholder="Sessions" value="'+esc(s.airtableTableId||'')+'"></div>' +
-        '</div>' +
-        '<div class="field"><label for="f-key">Your Airtable personal access token</label><input type="password" id="f-key" autocomplete="off" value="'+esc(accessToken())+'"><div class="hint">Kept in this browser tab only and never saved into the published page. Needs the <span class="mono">data.records:read</span> and <span class="mono">data.records:write</span> scopes and access to this base.</div></div>' +
-        '<div class="row"><button class="btn" id="test-endpoint-btn">Test connection</button><span class="hint" id="endpoint-test-hint"></span></div>' +
-      '</details>' +
-
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start" class="setup-grid">' +
-        '<div class="card">' +
-          '<span class="eyebrow">Study details</span>' +
-          '<div class="field"><label>Title</label><input type="text" id="f-title" value="'+esc(s.title)+'"></div>' +
-          '<div class="field"><label>Introduction shown to participants</label><textarea id="f-intro" rows="4" style="font-family:inherit">'+esc(s.intro)+'</textarea></div>' +
-          '<div class="field"><label>Your contact email (used in the "email results" link)</label><input type="text" id="f-email" value="'+esc(s.contactEmail||'')+'"></div>' +
-
-          '<div class="divider"></div>' +
-          '<span class="eyebrow">Navigation tree</span>' +
-          (s.isExample ? '<div class="banner warn"><span>\u26A0\uFE0F</span><span><button class="btn btn-sm" id="clear-example-btn">Clear example &amp; start fresh</button></span></div>' : '') +
-          '<div class="tree-editor" id="tree-editor"><ul><li>'+treeNodeEditorHtml(s.tree, true)+'</li></ul></div>' +
-        '</div>' +
-
-        '<div class="card">' +
-          '<span class="eyebrow">Tasks</span>' +
-          '<p>Write a short scenario for each task, then mark which item(s) in the tree count as a correct answer.</p>' +
-          taskCards +
-          '<button class="btn" id="add-task-btn">+ Add task</button>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="card" style="margin-top:16px;background:var(--accent-soft);border-color:var(--accent)">' +
-        '<span class="eyebrow">Publish your changes</span>' +
-        '<p style="margin-bottom:10px">This page is a static file, so saving means downloading the updated file and replacing it in your GitHub repository (or wherever you host it). Participants using the old file won\'t see your edits until you do this.</p>' +
-        '<button class="btn btn-primary" id="save-btn">Download updated site file</button>' +
-      '</div>' +
-      '<style>@media(max-width:800px){.setup-grid{grid-template-columns:1fr!important}}</style>' +
-    '</div>';
-
-  document.getElementById('copy-link-btn').onclick = function(){
-    navigator.clipboard.writeText(shareUrl);
-    toast('Link copied.');
-  };
-
-  root.querySelectorAll('[data-rename]').forEach(function(inp){
-    inp.addEventListener('input', function(){
-      var n = findNode(s.tree, inp.getAttribute('data-rename'));
-      if(n) n.label = inp.value;
-    });
-  });
-  root.querySelectorAll('[data-addchild]').forEach(function(btn){
-    btn.onclick = function(){
-      var n = findNode(s.tree, btn.getAttribute('data-addchild'));
-      n.children = n.children || [];
-      n.children.push({id: uid('n'), label: 'New item', children: []});
-      renderSetup(root);
-    };
-  });
-  root.querySelectorAll('[data-delete]').forEach(function(btn){
-    btn.onclick = function(){
-      var id = btn.getAttribute('data-delete');
-      removeNode(s.tree, id);
-      renderSetup(root);
-    };
-  });
-  var clearEx = document.getElementById('clear-example-btn');
-  if(clearEx) clearEx.onclick = function(){
-    if(!confirm('Replace the example tree and tasks with a blank study?')) return;
-    s.isExample = false;
-    s.tree = { id: uid('n'), label: 'Home', children: [] };
-    s.tasks = [];
-    renderSetup(root);
-  };
-
-  root.querySelectorAll('[data-task-text]').forEach(function(ta){
-    ta.addEventListener('input', function(){ s.tasks[+ta.getAttribute('data-task-text')].text = ta.value; });
-  });
-  root.querySelectorAll('[data-mark]').forEach(function(cb){
-    cb.onchange = function(){
-      var parts = cb.getAttribute('data-mark').split(':'); var idx = +parts[0], id = parts[1];
-      var t = s.tasks[idx]; t.correctIds = t.correctIds || [];
-      var pos = t.correctIds.indexOf(id);
-      if(cb.checked && pos===-1) t.correctIds.push(id);
-      if(!cb.checked && pos!==-1) t.correctIds.splice(pos,1);
-      renderSetup(root);
-    };
-  });
-  root.querySelectorAll('[data-unmark]').forEach(function(btn){
-    btn.onclick = function(){
-      var parts = btn.getAttribute('data-unmark').split(':'); var idx = +parts[0], id = parts[1];
-      var t = s.tasks[idx]; t.correctIds = (t.correctIds||[]).filter(function(x){return x!==id;});
-      renderSetup(root);
-    };
-  });
-  root.querySelectorAll('[data-del-task]').forEach(function(btn){
-    btn.onclick = function(){ s.tasks.splice(+btn.getAttribute('data-del-task'),1); renderSetup(root); };
-  });
-  document.getElementById('add-task-btn').onclick = function(){
-    s.tasks.push({id: uid('t'), text:'', correctIds:[]});
-    renderSetup(root);
-  };
-
-  document.getElementById('f-title').addEventListener('input', function(e){ s.title = e.target.value; });
-  document.getElementById('f-intro').addEventListener('input', function(e){ s.intro = e.target.value; });
-  document.getElementById('f-email').addEventListener('input', function(e){ s.contactEmail = e.target.value; });
-  document.getElementById('f-webhook').addEventListener('input', function(e){ s.webhookUrl = e.target.value.trim(); });
-  document.getElementById('f-base').addEventListener('input', function(e){ s.airtableBaseId = e.target.value.trim(); });
-  document.getElementById('f-table').addEventListener('input', function(e){ s.airtableTableId = e.target.value.trim(); });
-  document.getElementById('f-key').addEventListener('input', function(e){ setAccessToken(e.target.value.trim()); });
-
-  document.getElementById('test-endpoint-btn').onclick = async function(){
-    var hint = document.getElementById('endpoint-test-hint');
-    if(!airtableReady()){ hint.textContent = 'Add the base ID and table first.'; return; }
-    if(!accessToken()){ hint.textContent = 'Add your Airtable token first.'; return; }
-    hint.textContent = 'Testing\u2026';
-    try{
-      var recs = await fetchAllSessionRecords();
-      try{ sessionStorage.setItem('wf_unlocked','1'); }catch(e){}
-      hint.textContent = '\u2713 Connected \u2014 found ' + recs.length + ' saved session(s) for this study.' + (s.webhookUrl ? '' : ' Add the webhook URL so new sessions are saved.');
-    }catch(e){
-      hint.textContent = e && e.status ? airtableErrorText(e.status) : 'Could not reach Airtable. Check your connection and try again.';
-    }
-  };
-
-  document.getElementById('save-btn').onclick = function(){
-    downloadUpdatedSite();
-    toast('Downloaded — upload this file to GitHub to replace the live version.');
-  };
-}
-
-function removeNode(tree, id){
-  if(!tree.children) return false;
-  for(var i=0;i<tree.children.length;i++){
-    if(tree.children[i].id === id){ tree.children.splice(i,1); return true; }
-    if(removeNode(tree.children[i], id)) return true;
-  }
-  return false;
 }
 
 /* ================= RESULTS (admin) ================= */
@@ -990,6 +872,9 @@ function classifyRows(list){
   };
 }
 
+// A row belongs to a task by its id, or by wording for rows saved before task ids came from Airtable.
+function rowIsTask(r, t){ return r.task_id === t.id || r.task === t.text; }
+
 function computeStatsFromRows(rows, tasks){
   var totalSessions = {};
   rows.forEach(function(r){ totalSessions[r.session_id] = true; });
@@ -998,7 +883,7 @@ function computeStatsFromRows(rows, tasks){
   var avgTime = n ? Math.round(rows.reduce(function(sum,r){return sum+Number(r.time_seconds||0);},0)/n*10)/10 : 0;
 
   var perTask = tasks.map(function(t){
-    var ans = rows.filter(function(r){ return r.task === t.text; });
+    var ans = rows.filter(function(r){ return rowIsTask(r, t); });
     var c = classifyRows(ans);
     var time = ans.length ? Math.round(ans.reduce(function(sum,r){return sum+Number(r.time_seconds||0);},0)/ans.length*10)/10 : 0;
     var destCounts = {};
@@ -1158,14 +1043,14 @@ function deleteSessionRows(sessionId, onDone){
   var batches = [];
   for(var i = 0; i < ids.length; i += 10) batches.push(ids.slice(i, i + 10));
   Promise.all(batches.map(function(batch){
-    return airtableFetch(batch.map(function(id){ return 'records[]=' + encodeURIComponent(id); }).join('&'), { method: 'DELETE' })
+    return airtableFetch(CONFIG.sessionsTableId, batch.map(function(id){ return 'records[]=' + encodeURIComponent(id); }).join('&'), { method: 'DELETE' })
       .then(function(r){ return r.ok; });
   })).then(function(oks){ onDone(oks.every(Boolean)); }).catch(function(){ onDone(false); });
 }
 
 function sessionsHtml(rows, tasks){
   if(!rows.length){
-    return '<div class="card"><p style="margin:0">No submissions yet. Share the link from Researcher tools — sessions will appear here automatically as people finish.</p></div>';
+    return '<div class="card"><p style="margin:0">No submissions yet. Share the participant link (button above) — sessions appear here automatically as people finish.</p></div>';
   }
   var grouped = groupRowsBySession(rows);
   var expectedTaskCount = tasks.length;
@@ -1179,6 +1064,7 @@ function sessionsHtml(rows, tasks){
     var when = sessionRows[0].timestamp ? new Date(sessionRows[0].timestamp).toLocaleString() : '—';
     var respondent = sessionRows[0].respondent || '';
     var isComplete = total >= expectedTaskCount;
+    var flag = sessionRows[0].flagged;
     return '<tr>' +
       '<td class="mono" style="white-space:nowrap">'+esc(sid)+'</td>' +
       '<td class="mono" style="white-space:nowrap">'+esc(respondent||'—')+'</td>' +
@@ -1187,13 +1073,14 @@ function sessionsHtml(rows, tasks){
       '<td class="mono">'+totalTime+'s</td>' +
       '<td>'+(isComplete
         ? '<span class="badge" style="--tint:var(--succ-d)">Complete</span>'
-        : '<span class="badge" style="--tint:var(--warn)">'+total+' of '+expectedTaskCount+'</span>') + '</td>' +
+        : '<span class="badge" style="--tint:var(--warn)">'+total+' of '+expectedTaskCount+'</span>') +
+        (flag ? ' <span class="badge" style="--tint:var(--fail-d)" title="'+esc(flag)+'">Possible repeat</span>' : '') + '</td>' +
       '<td><button class="btn btn-sm btn-danger" data-delete-session="'+esc(sid)+'">Delete</button></td>' +
     '</tr>';
   }).join('');
 
   return (
-    '<div class="card" style="margin-bottom:16px"><p style="margin:0;font-size:.84rem;color:var(--ink-dim)">Every completed session, most recent first. Responses only ever save once someone finishes the whole test, so "Complete" is the norm — a session showing fewer tasks than expected usually just means the study changed after they took it.</p></div>' +
+    '<div class="card" style="margin-bottom:16px"><p style="margin:0;font-size:.84rem;color:var(--ink-dim)">Every completed session, most recent first. Responses only ever save once someone finishes the whole test, so "Complete" is the norm. “Possible repeat” means an earlier session on this test came from the same browser, invite or panel ID (hover for which); it still counts until you delete it.</p></div>' +
     '<div class="tbl-wrap"><table><thead><tr><th>Session ID</th><th>Respondent</th><th>Submitted</th><th>Outcome</th><th>Total time</th><th>Status</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'
   );
 }
@@ -1245,7 +1132,7 @@ function journeysHtml(rows, tasks){
     sortTh('Backtracks','backtracks') +
   '</tr>';
   return tasks.map(function(t){
-    var ans = sortJourneyRows(rows.filter(function(r){ return r.task === t.text; }));
+    var ans = sortJourneyRows(rows.filter(function(r){ return rowIsTask(r, t); }));
     var rowsHtml = ans.map(function(r){
       var outcome = classifyOutcome(r);
       return '<tr>' +
@@ -1355,7 +1242,7 @@ function pieSliceGroupSVG(cx, cy, r, slices){
 
 function pietreeSVGForTask(task, rows, tree){
   var correctSet = correctChainIdSet(tree, task.correctIds||[]);
-  var ans = rows.filter(function(r){ return r.task === task.text; });
+  var ans = rows.filter(function(r){ return rowIsTask(r, task); });
   var trails = ans.map(function(r){
     var t = r.trail != null ? r.trail : r.trail_json;
     if(typeof t === 'string'){ try{ t = JSON.parse(t); }catch(e){ t = null; } }
@@ -1490,10 +1377,8 @@ function analyzeTask(row){
 function analysisTldrHtml(){
   var steps = [
     'Read the automated take on each task below — anything under 80% success, split, or clustered around a wrong answer is already flagged for you.',
-    'For a task worth digging into, pull its data (the stats here, or the exported CSV from User journeys) into your own Claude conversation and ask for a short write-up.',
-    'Paste that write-up into the “Team notes” box under that task.',
-    'Click “Save notes & download updated site file” at the bottom — this bakes your notes into the tool itself.',
-    'Upload that downloaded file to GitHub to replace the live version, the same way you would after any other study edit.'
+    'For a task worth digging into, export the CSV (bottom of the page) into your own Claude conversation and ask for a short write-up.',
+    'Paste that write-up into the “Team notes” box under that task and choose “Save notes to Airtable.” It lands on the task in Airtable for the whole team.'
   ];
   return (
     '<div class="card" style="margin-bottom:16px;background:var(--warn-soft)">' +
@@ -1530,8 +1415,8 @@ function analysisHtml(stats){
       );
     }).join('') +
     '<div class="card" style="margin-top:4px">' +
-      '<p style="margin-bottom:10px">Notes above are saved into the study itself, right alongside the data — same as any other edit here. Save, then re-upload the file to publish them for your team.</p>' +
-      '<button class="btn btn-primary" id="save-analysis-notes-btn">Save notes &amp; download updated site file</button>' +
+      '<p style="margin-bottom:10px">Notes are saved on each task in Airtable (Tasks › Team notes), so your whole team sees them there and here.</p>' +
+      '<button class="btn btn-primary" id="save-analysis-notes-btn">Save notes to Airtable</button>' +
     '</div>'
   );
 }
@@ -1554,32 +1439,26 @@ function ancestorChain(tree, targetId){
 
 function renderResults(root){
   var s = STATE.study;
-
-  if(!airtableReady()){
-    root.innerHTML =
-      '<div class="wrap-wide">' +
-        '<div class="row between" style="margin-bottom:18px"><div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Results</h1></div><a href="#setup" class="btn">← Edit study</a></div>' +
-        '<div class="banner warn"><span>⚠️</span><span>No Airtable base is connected yet — add it under Results connection in <a href="#setup">Researcher tools</a> to start collecting responses.</span></div>' +
-      '</div>';
-    return;
-  }
-
-  var baseLink = 'https://airtable.com/' + encodeURIComponent(s.airtableBaseId) + '/' + encodeURIComponent(s.airtableTableId);
+  var baseLink = 'https://airtable.com/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(CONFIG.sessionsTableId);
+  var testLink = location.origin + location.pathname + '?test=' + encodeURIComponent(s.slug);
   root.innerHTML =
     '<div class="wrap-wide">' +
       '<div class="row between" style="margin-bottom:18px">' +
-        '<div><span class="eyebrow">Researcher tools</span><h1 style="font-size:1.6rem">Results</h1></div>' +
+        '<div><span class="eyebrow">Results · ' + esc(s.slug) + (s.closed ? ' · closed' : '') + '</span><h1 style="font-size:1.6rem">' + esc(s.title) + '</h1></div>' +
         '<div class="row">' +
           '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' +
-          '<a href="#setup" class="btn">← Edit study</a>' +
+          '<button type="button" class="btn" id="copy-link-btn">Copy participant link</button>' +
         '</div>' +
       '</div>' +
       '<div id="results-body"><p class="hint">Loading results…</p></div>' +
     '</div>';
+  document.getElementById('copy-link-btn').onclick = function(){
+    try{ navigator.clipboard.writeText(testLink); toast('Participant link copied.'); }catch(e){ toast(testLink); }
+  };
 
   var body = document.getElementById('results-body');
-
-  fetchAllSessionRecords()
+  fetchTaskKey()
+    .then(fetchAllSessionRecords)
     .then(function(records){ renderResultsBody(body, sessionRecordsToRows(records)); })
     .catch(function(e){
       body.innerHTML = '<div class="banner warn"><span>⚠️</span><span>' +
@@ -1605,7 +1484,7 @@ function renderResultsBody(body, rows){
 
   var mainContentHtml;
   if(rows.length === 0){
-    mainContentHtml = '<div class="card"><p style="margin:0">No submissions yet. Share the link from Researcher tools — results will appear here automatically as people finish.</p></div>';
+    mainContentHtml = '<div class="card"><p style="margin:0">No submissions yet. Share the participant link (button above) — results appear here automatically as people finish.</p></div>';
   } else if(resultsSubView === 'sessions'){
     mainContentHtml = sessionsHtml(rows, s.tasks);
   } else if(resultsSubView === 'journeys'){
@@ -1625,6 +1504,7 @@ function renderResultsBody(body, rows){
       '<div class="stat-card"><div class="num">'+stats.overall.directPct+'%</div><div class="lbl">Direct paths (no backtracking)</div></div>' +
       '<div class="stat-card"><div class="num">'+stats.avgTime+'s</div><div class="lbl">Avg. time per task</div></div>' +
     '</div>' +
+    (hiddenAdminSessions ? '<p class="hint" style="margin:-6px 0 14px">' + plural(hiddenAdminSessions, 'admin run is', 'admin runs are') + ' left out of these numbers.</p>' : '') +
     subTabsHtml +
     '<div id="results-subview">' + mainContentHtml + '</div>' +
     (rows.length ? '<div class="row" style="margin-top:16px"><button class="btn" id="export-csv-btn">Export all results (CSV)</button><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>' : '<div class="row" style="margin-top:18px"><button class="btn btn-ghost" id="refresh-results-btn">Refresh</button></div>');
@@ -1658,14 +1538,22 @@ function renderResultsBody(body, rows){
 
   var saveNotesBtn = document.getElementById('save-analysis-notes-btn');
   if(saveNotesBtn) saveNotesBtn.onclick = function(){
+    var updates = [];
     body.querySelectorAll('textarea[data-task-id]').forEach(function(ta){
       var taskId = ta.getAttribute('data-task-id');
-      for(var i=0;i<s.tasks.length;i++){
-        if(s.tasks[i].id === taskId){ s.tasks[i].analysisNote = ta.value; break; }
-      }
+      s.tasks.forEach(function(t){ if(t.id === taskId) t.analysisNote = ta.value; });
+      if(TASK_KEY[taskId]) updates.push({ id: taskId, fields: { 'Team notes': ta.value } });
     });
-    downloadUpdatedSite();
-    toast('Downloaded — upload this file to GitHub to publish the notes for your team.');
+    if(!updates.length){ toast('Nothing to save.'); return; }
+    saveNotesBtn.disabled = true; saveNotesBtn.textContent = 'Saving…';
+    var batches = [];
+    for(var i=0;i<updates.length;i+=10) batches.push(updates.slice(i, i+10));
+    Promise.all(batches.map(function(batch){
+      return airtableFetch(CONFIG.tasksTableId, '', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ records: batch }) })
+        .then(function(r){ if(!r.ok) throw new Error('http'); });
+    })).then(function(){ toast('Notes saved to Airtable.'); })
+      .catch(function(){ toast('Couldn’t save notes. Check your token has the data.records:write scope.'); })
+      .then(function(){ saveNotesBtn.disabled = false; saveNotesBtn.textContent = 'Save notes to Airtable'; });
   };
 
   var exportBtn = document.getElementById('export-csv-btn');
@@ -1685,14 +1573,12 @@ function renderResultsBody(body, rows){
 function render(){
   var root = document.getElementById('app');
   var r = route();
-  var participant = (r !== 'setup' && r !== 'results');
+  if(r === 'setup'){ location.replace('#results'); return; } // the old editor lives in Airtable now
+  var participant = r !== 'results';
   document.body.classList.toggle('participant', participant);
-  if(!participant) document.title = 'Researcher tools \u2013 Wayfinder';
-  if(r === 'setup'){
-    if(!isUnlocked()) return renderGate(root, function(){ render(); }, 'Set up the study');
-    return renderSetup(root);
-  }
-  if(r === 'results'){
+  if(!STATE.study) return renderBlocked(root, 'missing');
+  if(!participant){
+    document.title = 'Results – ' + STATE.study.title;
     if(!isUnlocked()) return renderGate(root, function(){ render(); }, 'View results');
     return renderResults(root);
   }
@@ -1705,23 +1591,21 @@ function renderChrome(){
   bar.className = 'topbar';
   bar.setAttribute('role','banner');
   var treeMark = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L8 8H16L12 2Z M12 6L6 13H18L12 6Z M12 10L4 18H20L12 10Z M10 18H14V22H10V18Z" fill="currentColor"/></svg>';
-  bar.innerHTML = '<div class="brand"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study.title) + '</span></div>' +
+  bar.innerHTML = '<div class="brand"><span class="mark">' + treeMark + '</span><span>' + esc(STATE.study ? STATE.study.title : 'Tree test') + '</span></div>' +
     '<nav class="tabs" aria-label="Researcher">' +
       '<button type="button" class="tab" data-r="test">Take the test</button>' +
-      '<button type="button" class="tab" data-r="setup">Researcher tools</button>' +
+      '<button type="button" class="tab" data-r="results">Results</button>' +
     '</nav>';
   document.body.insertBefore(bar, document.getElementById('app'));
   function syncTabs(){
     var r = route();
     bar.querySelectorAll('.tab').forEach(function(b){
-      var on = b.getAttribute('data-r') === r || (r==='results' && b.getAttribute('data-r')==='setup');
+      var on = b.getAttribute('data-r') === r;
       b.classList.toggle('active', on);
       if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
   }
   bar.querySelectorAll('.tab').forEach(function(b){ b.onclick = function(){ location.hash = '#'+b.getAttribute('data-r'); }; });
-  // The title is plain text now (it used to be a button that silently reset a
-  // participant's test mid-task). Researchers get back via the "Take the test" tab.
   window.addEventListener('hashchange', syncTabs);
   syncTabs();
 }
@@ -1729,8 +1613,10 @@ function renderChrome(){
 document.body.classList.add('shell');
 document.getElementById('app').setAttribute('role','main');
 srStatus().textContent = '';
-renderChrome();
-render();
+loadStudy()
+  .then(checkAccess)
+  .catch(function(){ STATE.study = null; })
+  .then(function(){ renderChrome(); render(); });
 
 })();
 </script>
