@@ -39,3 +39,4 @@ and keeps those runs out of results.
 | `.github/workflows/publish-tests.yml` | Runs the script, commits `tests/` to main, reports back to Airtable |
 | `airtable/save-session.js` | Reference copy of the Airtable automation's script |
 | `CLAUDE.md` | How Claude publishes tests |
+| `hosting/` | Per-client hosting on Cloudflare Workers for Platforms, with an admin page to spin client apps up and down. See `hosting/README.md` |

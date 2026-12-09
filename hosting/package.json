@@ -1,0 +1,16 @@
+{
+  "name": "wayfinder-hosting",
+  "private": true,
+  "type": "module",
+  "description": "Per-client hosting of the Wayfinder tree test on Cloudflare Workers for Platforms",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --import ./test/register.mjs --test test/*.test.mjs",
+    "dev:client": "node scripts/build.mjs && wrangler dev -c client/wrangler.jsonc",
+    "dev:dispatch": "node scripts/build.mjs && wrangler dev -c dispatch/wrangler.jsonc",
+    "deploy:dispatch": "node scripts/build.mjs && wrangler deploy -c dispatch/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}

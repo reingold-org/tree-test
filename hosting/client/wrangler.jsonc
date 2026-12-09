@@ -1,0 +1,18 @@
+// Local development of one client app only (`npm run dev:client`, which builds first). In production the admin
+// page uploads this code into the dispatch namespace with each client's own bindings.
+// Put AIRTABLE_TOKEN in hosting/client/.dev.vars (git-ignored), never here.
+{
+  "name": "tree-test-client-dev",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "kv_namespaces": [{ "binding": "TESTS", "id": "local-tests" }],
+  "queues": {
+    "producers": [{ "binding": "SESSIONS_QUEUE", "queue": "tree-test-dev-sessions" }],
+    "consumers": [{ "queue": "tree-test-dev-sessions", "max_batch_size": 10, "max_batch_timeout": 5, "max_concurrency": 1 }]
+  },
+  "vars": {
+    "AIRTABLE_BASE_ID": "appXXXXXXXXXXXXXX",
+    "ALLOW_NO_ACCESS": "true"
+  }
+}

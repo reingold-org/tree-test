@@ -52,6 +52,13 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   personal access token (kept in sessionStorage only). Admin runs are left out of results.
 - Sessions are posted form-encoded in `no-cors` mode because Airtable's webhook doesn't answer
   CORS preflight. Don't switch to JSON POSTs.
+- Hosted per client (`hosting/`, see its README): the client Worker injects `"hosted": true`
+  into `site-config`, and the page then posts sessions to its own `/api/sessions`, reaches
+  Airtable through `/api/admin/airtable/*` (Cloudflare Access sign-in, no token box) and
+  publishes with `/api/admin/publish`. Keep both modes working when changing the page. The
+  publish checks live in `hosting/client/publish-core.mjs`, shared with
+  `scripts/publish-tests.mjs`; run `cd hosting && npm test` after changing either.
+  Never commit client names, base IDs or tokens: the repo is public.
 - Accessibility (WCAG 2.1 AA) was verified on the participant screens; keep focus handling,
   the `#sr-status` live region and contrast tokens intact.
 - Participant questions run in order: Qualifying page, then About you page, then the tasks,

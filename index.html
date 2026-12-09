@@ -569,9 +569,19 @@ window.addEventListener('hashchange', render);
    in sessionStorage for this browser tab only and is never published. */
 function accessToken(){ try{ return sessionStorage.getItem('wf_airtable_token') || ''; }catch(e){ return ''; } }
 function setAccessToken(k){ try{ if(k) sessionStorage.setItem('wf_airtable_token', k); else sessionStorage.removeItem('wf_airtable_token'); }catch(e){} }
-function isUnlocked(){ return !!accessToken(); }
+/* Hosted (Workers for Platforms, see hosting/): the client's Worker injects {"hosted":true} into
+   site-config. Researchers sign in with Cloudflare Access at /admin instead of typing a token,
+   and the Worker talks to Airtable with its own token, so none ever reaches this page. */
+var HOSTED_SIGNED_IN = false;
+function isUnlocked(){ return CONFIG.hosted ? HOSTED_SIGNED_IN : !!accessToken(); }
+function hostedSignInUrl(){ return '/admin?next=' + encodeURIComponent(location.search + location.hash); }
 function airtableFetch(tableId, query, opts, token){
   opts = opts || {};
+  if(CONFIG.hosted){
+    opts.credentials = 'same-origin';
+    return fetch('/api/admin/airtable/' + encodeURIComponent(tableId) + (query ? '?' + query : ''), opts)
+      .then(function(r){ if(r.status === 401) HOSTED_SIGNED_IN = false; return r; });
+  }
   opts.headers = Object.assign({ 'Authorization': 'Bearer ' + (token || accessToken()) }, opts.headers || {});
   var url = 'https://api.airtable.com/v0/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(tableId) + (query ? '?' + query : '');
   return fetch(url, opts);
@@ -675,6 +685,10 @@ function sessionRecordsToRows(records){
   return rows;
 }
 function airtableErrorText(status){
+  if(CONFIG.hosted){
+    if(status === 401) return 'Your sign-in has expired. Reload the page to sign in again.';
+    if(status === 403 || status === 404) return 'This site can’t reach its Airtable base. Ask your Wayfinder admin to check the site’s Airtable connection.';
+  }
   if(status === 401 || status === 403 || status === 404) return 'Your Airtable token can’t read this base. Check it has the data.records:read and data.records:write scopes and access to the Wayfinder base, then enter it again.';
   if(status === 422) return 'Airtable didn’t accept the request. The base may be missing a field this page expects (Test slug on Sessions and Tasks).';
   if(status === 429) return 'Airtable is rate-limiting requests. Wait a few seconds and refresh.';
@@ -1241,7 +1255,7 @@ function renderScreenedOut(root){
 function sendQuietly(endpointUrl, resultRecord, attempt){
   var body = sessionFormBody(resultRecord);
   fetch(endpointUrl, {
-    method: 'POST', mode: 'no-cors', keepalive: body.length < 60000,
+    method: 'POST', mode: CONFIG.hosted ? 'same-origin' : 'no-cors', keepalive: body.length < 60000,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     body: body
   }).catch(function(){ if(attempt < 1) setTimeout(function(){ sendQuietly(endpointUrl, resultRecord, attempt + 1); }, 1500); });
@@ -1286,11 +1300,15 @@ function attemptSubmit(root, endpointUrl, resultRecord, attempt){
 
   fetch(endpointUrl, {
     method: 'POST',
-    mode: 'no-cors',
+    mode: CONFIG.hosted ? 'same-origin' : 'no-cors',
     keepalive: body.length < 60000,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     body: body
-  }).then(succeed).catch(function(){
+  }).then(function(r){
+    // Hosted, the page posts to its own Worker and can read the reply; the Airtable webhook can't be read.
+    if(CONFIG.hosted && !r.ok) throw new Error('save ' + r.status);
+    succeed();
+  }).catch(function(){
     if(settled) return;
     settled = true;
     if(attempt < 1){
@@ -1307,6 +1325,7 @@ function attemptSubmit(root, endpointUrl, resultRecord, attempt){
 }
 /* ================= SETUP (admin) ================= */
 function renderGate(root, onOk, label, area){
+  if(CONFIG.hosted) return renderHostedGate(root, onOk, label, area);
   root.innerHTML =
     '<div class="wrap"><div class="gate card">' +
       '<span class="eyebrow">' + (area === 'setup' ? 'Setup' : 'Results') + '</span>' +
@@ -1336,6 +1355,25 @@ function renderGate(root, onOk, label, area){
   };
   document.getElementById('pass-input').addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
   document.getElementById('pass-input').focus();
+}
+
+// Hosted: check for an Access sign-in; without one, offer the sign-in page.
+function renderHostedGate(root, onOk, label, area){
+  root.innerHTML = '<div class="wrap"><div class="gate card"><p class="hint" role="status">Checking your sign-in…</p></div></div>';
+  fetch('/api/admin/me', { credentials: 'same-origin', redirect: 'manual' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; })
+    .then(function(me){
+      if(me && me.email){ HOSTED_SIGNED_IN = true; return onOk(); }
+      root.innerHTML =
+        '<div class="wrap"><div class="gate card">' +
+          '<span class="eyebrow">' + (area === 'setup' ? 'Setup' : 'Results') + '</span>' +
+          '<h2 style="font-size:1.3rem" id="gate-heading" tabindex="-1">' + label + '</h2>' +
+          '<p>This area is for the people running the study. Sign in with your work email to ' + (area === 'setup' ? 'create and edit tree tests' : 'see the results for <strong>' + esc(STATE.study.title) + '</strong>') + '.</p>' +
+          '<a class="btn btn-primary" id="gate-btn" href="' + esc(hostedSignInUrl()) + '">Sign in</a>' +
+        '</div></div>';
+      focusEl(document.getElementById('gate-heading'));
+    });
 }
 
 /* ================= SETUP: create and edit tests here, saved to Airtable =================
@@ -1453,6 +1491,8 @@ function setupLoadList(){
   }).catch(function(err){ SETUP.list = []; SETUP.listErr = setupErrText(err); });
 }
 
+// Hosted, links point at this site; Airtable's Test URL / Admin URL / Invite link formulas point at GitHub Pages.
+function hostedTestUrl(slug){ return SETUP_SITE + '?test=' + encodeURIComponent(setupStr(slug).trim()); }
 function setupDraftFrom(rec, tasks, qs, invites){
   var f = rec.fields || {};
   var d = {
@@ -1460,7 +1500,9 @@ function setupDraftFrom(rec, tasks, qs, invites){
     client: setupStr(f['Client']), title: setupStr(f['Participant title']), intro: setupStr(f['Intro']),
     thankYou: setupStr(f['Thank-you message']), screenOut: setupStr(f['Screen-out message']), notes: setupStr(f['Notes']),
     repeat: setupSelectName(f['Repeat protection']) || 'Open link', panelParam: setupStr(f['Panel ID parameter']),
-    testUrl: setupStr(f['Test URL']), adminUrl: setupStr(f['Admin URL']), responses: f['Responses'] || 0,
+    testUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) : setupStr(f['Test URL']),
+    adminUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) + '&admin=' + encodeURIComponent(rec.id.replace(/^rec/, '')) : setupStr(f['Admin URL']),
+    responses: f['Responses'] || 0,
     lastPublished: setupStr(f['Last published']), publishState: setupStr(f['Publish status']),
     tree: setupParseOutline(f['Tree']), utility: setupParseOutline(f['Utility links']),
     tasks: [], questions: [], invites: [], gone: { tasks: [], questions: [], invites: [] }
@@ -1478,7 +1520,7 @@ function setupDraftFrom(rec, tasks, qs, invites){
       section: setupSelectName(f2['Section']) || (screenOut.length ? 'Qualifying' : 'About you'),
       options: setupLines(f2['Options']), screenOut: screenOut });
   });
-  invites.forEach(function(v){ d.invites.push({ rec: v.id, invitee: setupStr(v.fields['Invitee']), link: setupStr(v.fields['Invite link']), used: v.fields['Times used'] || 0 }); });
+  invites.forEach(function(v){ d.invites.push({ rec: v.id, invitee: setupStr(v.fields['Invitee']), link: CONFIG.hosted ? hostedTestUrl(f['Slug']) + '&t=' + encodeURIComponent(v.id.replace(/^rec/, '')) : setupStr(v.fields['Invite link']), used: v.fields['Times used'] || 0 }); });
   return d;
 }
 // The draft in the shape Airtable stores it, so two drafts compare equal when Airtable would see no change.
@@ -1626,6 +1668,7 @@ function setupSave(){
 function setupPublish(newStatus){
   var d = SETUP.d;
   var go = setupDirty() ? setupSave() : Promise.resolve(true);
+  if(CONFIG.hosted) return go.then(function(ok){ if(ok) return hostedPublish(d, newStatus); });
   return go.then(function(ok){
     if(!ok) return;
     SETUP.busy = 'Publishing…'; setupRender();
@@ -1648,6 +1691,26 @@ function setupPublish(newStatus){
       SETUP.note = { kind: 'error', text: 'Couldn’t start publishing. ' + setupErrText(err) }; setupRender();
     });
   });
+}
+// Hosted: the client's Worker publishes straight from Airtable (no GitHub step), usually in seconds.
+function hostedPublish(d, newStatus){
+  SETUP.busy = 'Publishing…'; setupRender();
+  var fields = { 'Publish status': 'Publishing…' };
+  if(newStatus) fields['Status'] = newStatus;
+  return setupWrite('PATCH', SETUP_T.tests, [{ id: d.id, fields: fields }])
+    .then(function(){
+      return fetch('/api/admin/publish', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recordId: d.id }) });
+    })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { status: r.status, body: j }; }); })
+    .then(function(res){
+      return setupOpen(d.id).then(function(){
+        if(res.status === 200) SETUP.note = { kind: 'ok', text: (newStatus === 'Closed' ? 'Test closed.' : 'Published.') + ' Participants see the change within a minute.' };
+        else if(res.status === 422) SETUP.note = { kind: 'error', text: 'Nothing was published. Fix these first: ' + String(res.body.problems || '').replace(/\s*\n\s*-?\s*/g, ' ') };
+        else SETUP.note = { kind: 'error', text: 'Couldn’t publish. ' + (res.status === 401 ? 'Your sign-in has expired; reload the page.' : (res.body.error || 'Try again in a moment.')) };
+        setupRender();
+      });
+    })
+    .catch(function(err){ SETUP.busy = ''; SETUP.note = { kind: 'error', text: 'Couldn’t publish. ' + setupErrText(err) }; setupRender(); });
 }
 var setupWatchTimer = null;
 function setupWatchPublish(id){
@@ -3684,7 +3747,7 @@ function exportRespondents(rows, tasks){
 
 function renderResults(root){
   var s = STATE.study;
-  var baseLink = 'https://airtable.com/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(CONFIG.sessionsTableId);
+  var baseLink = CONFIG.hosted ? (CONFIG.airtableBaseId ? 'https://airtable.com/' + encodeURIComponent(CONFIG.airtableBaseId) : '') : 'https://airtable.com/' + encodeURIComponent(CONFIG.airtableBaseId) + '/' + encodeURIComponent(CONFIG.sessionsTableId);
   var testLink = location.origin + location.pathname + '?test=' + encodeURIComponent(s.slug);
   root.innerHTML =
     '<div class="wrap-wide">' +
@@ -3693,7 +3756,7 @@ function renderResults(root){
         '<div class="row">' +
           '<a href="#setup/'+esc(encodeURIComponent(s.slug))+'" class="btn">Setup</a>' +
           '<a href="'+esc(testLink)+'" target="_blank" rel="noopener" class="btn" id="view-test-btn">View the test ↗</a>' +
-          '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' +
+          (baseLink ? '<a href="'+esc(baseLink)+'" target="_blank" rel="noopener" class="btn">Open in Airtable ↗</a>' : '') +
           '<button type="button" class="btn" id="copy-link-btn">Copy participant link</button>' +
         '</div>' +
       '</div>' +

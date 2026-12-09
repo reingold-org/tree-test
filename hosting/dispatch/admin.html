@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfinder hosting admin</title>
+<style>
+  :root { --ink:#1f2a2e; --muted:#56646a; --line:#d9d6cc; --bg:#f7f5ef; --card:#fff; --accent:#1d5e4a; --danger:#a32020; --warn:#7a5200; --focus:#2f6fdf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:1.15rem; margin:0; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:20px; }
+  h2 { font-size:1.05rem; margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.85rem; color:var(--muted); font-weight:600; }
+  .muted { color:var(--muted); font-size:.875rem; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.8rem; font-weight:600; border:1px solid currentColor; }
+  .pill.active { color:var(--accent); } .pill.paused { color:var(--warn); } .pill.failed, .pill.deleting, .pill.provisioning { color:var(--danger); }
+  button, .btn { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; text-decoration:none; display:inline-block; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:var(--danger); border-color:var(--danger); }
+  button:disabled { opacity:.55; cursor:progress; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  form .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px 18px; }
+  label { display:block; font-weight:600; font-size:.9rem; margin-bottom:4px; }
+  input, textarea { width:100%; font:inherit; padding:7px 9px; border:1px solid #9aa3a6; border-radius:6px; }
+  textarea { min-height:64px; }
+  .hint { font-size:.82rem; color:var(--muted); margin-top:3px; }
+  .note { padding:10px 12px; border-radius:8px; margin:0 0 16px; }
+  .note.ok { background:#e5f4e4; } .note.error { background:#fbebeb; color:#6b1010; } .note.warn { background:#f9eeda; }
+  .warn-text { color:var(--warn); font-size:.85rem; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  dialog { border:1px solid var(--line); border-radius:10px; max-width:520px; width:92vw; }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wayfinder tree test: client apps</h1>
+  <span class="muted" id="who"></span>
+</header>
+<main>
+  <div id="note" role="status" aria-live="polite"></div>
+
+  <section class="card" aria-labelledby="clients-h">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 id="clients-h">Clients</h2>
+      <button type="button" id="update-all" hidden>Update all clients to the latest version</button>
+    </div>
+    <div id="clients"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="new-h">
+    <h2 id="new-h">Spin up a client app</h2>
+    <p class="muted">First copy the Wayfinder Airtable base for this client (turn off its two automations in the copy), and create an Airtable token with <code>data.records:read</code> and <code>data.records:write</code> on that base only. Spinning up takes about 10 seconds.</p>
+    <form id="new-form" novalidate>
+      <div class="grid">
+        <div><label for="f-name">Client name</label><input id="f-name" name="name" autocomplete="off" required><div class="hint">Shown here only.</div></div>
+        <div><label for="f-slug">Web address name</label><input id="f-slug" name="slug" autocomplete="off" required pattern="[a-z][a-z0-9-]{1,30}[a-z0-9]" aria-describedby="f-slug-hint"><div class="hint" id="f-slug-hint">Lowercase letters, numbers and dashes. The site will be <span id="host-preview">…</span></div></div>
+        <div><label for="f-base">Airtable base ID</label><input id="f-base" name="airtableBaseId" autocomplete="off" required placeholder="app…"></div>
+        <div><label for="f-token">Airtable token</label><input id="f-token" name="airtableToken" type="password" autocomplete="off" required placeholder="pat…"><div class="hint">Stored as a secret on the client's Worker. It isn't shown again.</div></div>
+        <div><label for="f-emails">Who can open Setup and Results: emails</label><textarea id="f-emails" name="emails" aria-describedby="f-emails-hint"></textarea><div class="hint" id="f-emails-hint">One per line or comma separated.</div></div>
+        <div><label for="f-domains">…or whole email domains</label><textarea id="f-domains" name="domains" placeholder="reingold.com"></textarea></div>
+        <div><label for="f-default">Default test (optional)</label><input id="f-default" name="defaultTest" autocomplete="off"><div class="hint">Shown when a link has no <code>?test=</code>.</div></div>
+      </div>
+      <p style="margin:16px 0 0"><button type="submit" class="primary" id="new-btn">Spin up</button></p>
+    </form>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form method="dialog" id="dlg-form">
+    <h2 id="dlg-h"></h2>
+    <div id="dlg-body"></div>
+    <p class="actions" style="margin-top:16px"><button type="submit" class="primary" id="dlg-ok" value="ok">Save</button><button type="submit" value="cancel" formnovalidate>Cancel</button></p>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+  var STATE = { clients: [], version: '', hostPattern: '{client}' };
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function note(kind, text){ $('note').innerHTML = text ? '<p class="note ' + kind + '">' + esc(text) + '</p>' : ''; }
+
+  function api(method, path, body){
+    var init = { method: method, credentials: 'same-origin', headers: {} };
+    if(method !== 'GET'){ init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body || {}); }
+    return fetch(path, init).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(r.status === 401) throw new Error('Your sign-in has expired. Reload the page.');
+        if(!r.ok) throw new Error(j.error || ('Request failed (' + r.status + ')'));
+        return j;
+      });
+    });
+  }
+
+  function load(){
+    return api('GET', '/api/clients').then(function(j){
+      STATE.clients = j.clients; STATE.version = j.version; renderClients();
+    }).catch(function(e){ $('clients').innerHTML = '<p class="note error">' + esc(e.message) + '</p>'; });
+  }
+
+  function renderClients(){
+    var cs = STATE.clients;
+    var stale = cs.filter(function(c){ return !c.upToDate && (c.status === 'active' || c.status === 'paused'); }).length;
+    $('update-all').hidden = !stale;
+    $('update-all').textContent = 'Update ' + stale + ' client' + (stale === 1 ? '' : 's') + ' to the latest version';
+    if(!cs.length){ $('clients').innerHTML = '<p class="muted">No client apps yet.</p>'; return; }
+    $('clients').innerHTML = '<table><thead><tr><th scope="col">Client</th><th scope="col">Status</th><th scope="col">Who can sign in</th><th scope="col">Actions</th></tr></thead><tbody>' +
+      cs.map(function(c){
+        var live = c.status === 'active' || c.status === 'paused';
+        return '<tr>' +
+          '<td><strong>' + esc(c.name) + '</strong><br><a href="' + esc(c.url) + '/#setup" target="_blank" rel="noopener">' + esc(c.hostname) + '</a>' +
+            '<div class="muted">Airtable ' + esc(c.airtableBaseId) + (c.defaultTest ? ' · default test ' + esc(c.defaultTest) : '') + '</div>' +
+            (c.warning ? '<div class="warn-text">' + esc(c.warning) + '</div>' : '') +
+            (c.lastError ? '<div class="warn-text">' + esc(c.lastError) + '</div>' : '') + '</td>' +
+          '<td><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' +
+            (live && !c.upToDate ? '<div class="muted">Older version</div>' : '') + '</td>' +
+          '<td class="muted">' + esc((c.emails || []).concat((c.domains || []).map(function(d){ return 'anyone @' + d; })).join(', ')) + '</td>' +
+          '<td><div class="actions">' +
+            (c.status === 'active' ? '<button type="button" data-act="pause" data-slug="' + esc(c.slug) + '">Pause</button>' : '') +
+            (c.status === 'paused' ? '<button type="button" data-act="resume" data-slug="' + esc(c.slug) + '">Resume</button>' : '') +
+            (live ? '<button type="button" data-act="edit" data-slug="' + esc(c.slug) + '">Edit</button>' : '') +
+            (live && !c.upToDate ? '<button type="button" data-act="redeploy" data-slug="' + esc(c.slug) + '">Update</button>' : '') +
+            '<button type="button" class="danger" data-act="delete" data-slug="' + esc(c.slug) + '">Delete</button>' +
+          '</div></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function byslug(slug){ return STATE.clients.filter(function(c){ return c.slug === slug; })[0]; }
+
+  function busy(btn, on, label){ btn.disabled = on; if(label) btn.textContent = label; }
+
+  $('clients').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]'); if(!btn) return;
+    var slug = btn.getAttribute('data-slug'), act = btn.getAttribute('data-act'), c = byslug(slug);
+    if(act === 'edit') return editDialog(c);
+    if(act === 'delete') return deleteDialog(c);
+    var label = btn.textContent; busy(btn, true, 'Working…'); note('', '');
+    api('POST', '/api/clients/' + encodeURIComponent(slug) + '/' + act).then(function(){
+      note('ok', { pause: c.name + ' is paused. Its links show “not available” until you resume it.', resume: c.name + ' is live again.', redeploy: c.name + ' is on the latest version.' }[act]);
+      return load();
+    }).catch(function(err){ busy(btn, false, label); note('error', err.message); });
+  });
+
+  $('update-all').onclick = function(){
+    var btn = this; busy(btn, true, 'Updating…'); note('', '');
+    api('POST', '/api/clients/_update-all').then(function(j){
+      var bad = j.results.filter(function(r){ return !r.ok; });
+      note(bad.length ? 'error' : 'ok', bad.length ? 'Some updates failed: ' + bad.map(function(r){ return r.slug + ' (' + r.error + ')'; }).join('; ') : 'Updated ' + j.results.length + ' client app' + (j.results.length === 1 ? '' : 's') + '.');
+      return load();
+    }).catch(function(err){ note('error', err.message); }).then(function(){ busy(btn, false); });
+  };
+
+  // ----- spin up -----
+  function hostPreview(){ $('host-preview').textContent = STATE.hostPattern.replace('{client}', $('f-slug').value.trim().toLowerCase() || 'name'); }
+  $('f-slug').addEventListener('input', hostPreview);
+  $('f-name').addEventListener('input', function(){
+    if($('f-slug').dataset.touched) return;
+    $('f-slug').value = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+    hostPreview();
+  });
+  $('f-slug').addEventListener('change', function(){ this.dataset.touched = '1'; });
+
+  $('new-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = e.target, btn = $('new-btn');
+    var body = {
+      name: f.name.value, slug: f.slug.value, airtableBaseId: f.airtableBaseId.value, airtableToken: f.airtableToken.value,
+      emails: f.emails.value, domains: f.domains.value, defaultTest: f.defaultTest.value
+    };
+    busy(btn, true, 'Spinning up…'); note('', '');
+    api('POST', '/api/clients', body).then(function(j){
+      f.reset(); delete $('f-slug').dataset.touched; hostPreview();
+      note(j.client.warning ? 'warn' : 'ok', j.client.name + ' is live at ' + j.client.url + '. Open ' + j.client.url + '/#setup to add tests.' + (j.client.warning ? ' ' + j.client.warning : ''));
+      return load();
+    }).catch(function(err){ note('error', err.message); load(); }).then(function(){ busy(btn, false, 'Spin up'); });
+  });
+
+  // ----- edit / delete dialogs -----
+  var dlg = $('dlg');
+  function openDialog(title, html, okLabel, okClass, onOk){
+    $('dlg-h').textContent = title; $('dlg-body').innerHTML = html;
+    $('dlg-ok').textContent = okLabel; $('dlg-ok').className = okClass;
+    dlg.onclose = function(){
+      if(dlg.returnValue !== 'ok') return;
+      onOk();
+    };
+    dlg.returnValue = '';
+    dlg.showModal();
+    var first = dlg.querySelector('input, textarea'); if(first) first.focus();
+  }
+
+  function editDialog(c){
+    openDialog('Edit ' + c.name,
+      '<p><label for="e-name">Client name</label><input id="e-name" value="' + esc(c.name) + '"></p>' +
+      '<p><label for="e-emails">Emails who can sign in</label><textarea id="e-emails">' + esc((c.emails || []).join('\n')) + '</textarea></p>' +
+      '<p><label for="e-domains">Email domains who can sign in</label><textarea id="e-domains">' + esc((c.domains || []).join('\n')) + '</textarea></p>' +
+      '<p><label for="e-default">Default test</label><input id="e-default" value="' + esc(c.defaultTest) + '"></p>' +
+      '<p><label for="e-token">New Airtable token (leave blank to keep the current one)</label><input id="e-token" type="password" autocomplete="off"></p>',
+      'Save', 'primary', function(){
+        var body = { name: $('e-name').value, emails: $('e-emails').value, domains: $('e-domains').value, defaultTest: $('e-default').value };
+        if($('e-token').value.trim()) body.airtableToken = $('e-token').value.trim();
+        note('ok', 'Saving…');
+        api('PATCH', '/api/clients/' + encodeURIComponent(c.slug), body)
+          .then(function(){ note('ok', 'Saved ' + c.name + '.'); return load(); })
+          .catch(function(err){ note('error', err.message); });
+      });
+  }
+
+  function deleteDialog(c){
+    openDialog('Delete ' + c.name + '?',
+      '<p>This removes the app at <strong>' + esc(c.hostname) + '</strong>: its Worker, published tests, queues and sign-in. Its links stop working at once.</p>' +
+      '<p>The client’s Airtable base, with every test and response, is kept. Delete it in Airtable if you need to.</p>' +
+      '<p>To pause the app instead, cancel and use Pause.</p>' +
+      '<p><label for="d-confirm">Type <strong>' + esc(c.slug) + '</strong> to confirm</label><input id="d-confirm" autocomplete="off"></p>',
+      'Delete', 'danger', function(){
+        var typed = $('d-confirm').value.trim();
+        note('ok', 'Deleting ' + c.name + '…');
+        api('DELETE', '/api/clients/' + encodeURIComponent(c.slug), { confirm: typed })
+          .then(function(){ note('ok', c.name + ' was deleted. Its Airtable base is untouched.'); return load(); })
+          .catch(function(err){ note('error', err.message); load(); });
+      });
+  }
+
+  api('GET', '/api/me').then(function(j){
+    $('who').textContent = 'Signed in as ' + j.email + ' · version ' + j.version;
+    STATE.hostPattern = j.hostPattern || STATE.hostPattern; hostPreview();
+  }).catch(function(e){ note('error', e.message); });
+  load();
+})();
+</script>
+</body>
+</html>

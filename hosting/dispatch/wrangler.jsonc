@@ -1,0 +1,23 @@
+// The dispatch Worker: routes client hostnames to client Workers and serves the admin page.
+// Fill in the REPLACE_ME values for your account (see hosting/README.md), then
+// `wrangler secret put CF_API_TOKEN -c dispatch/wrangler.jsonc` and `npm run deploy:dispatch`.
+{
+  "name": "tree-test-dispatch",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "dispatch_namespaces": [{ "binding": "DISPATCHER", "namespace": "tree-test" }],
+  "kv_namespaces": [{ "binding": "CLIENTS", "id": "REPLACE_ME_CLIENTS_KV_ID" }],
+  "routes": [
+    { "pattern": "*.tree-test.reingold.dev/*", "zone_name": "reingold.dev" }
+  ],
+  "vars": {
+    "HOST_PATTERN": "{client}.tree-test.reingold.dev",
+    "ADMIN_HOST": "admin.tree-test.reingold.dev",
+    "DISPATCH_NAMESPACE": "tree-test",
+    "CF_ACCOUNT_ID": "REPLACE_ME",
+    "ACCESS_TEAM_DOMAIN": "REPLACE_ME.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_ME_ADMIN_ACCESS_AUD"
+  },
+  "observability": { "enabled": true }
+}
