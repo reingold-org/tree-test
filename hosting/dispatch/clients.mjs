@@ -158,6 +158,19 @@ export async function redeployClient(env, slug, { fetcher = fetch } = {}) {
   return saveClient(env, c);
 }
 
+// Moves every live client that's behind onto the code this dispatch Worker was deployed with.
+// Used by the admin page's "Update N clients" button and, when AUTO_UPDATE_CLIENTS is "true",
+// by the scheduled trigger, so a merge that redeploys the dispatch Worker reaches every client.
+export async function updateAllClients(env, { fetcher = fetch } = {}) {
+  const results = [];
+  for (const c of await listClients(env)) {
+    if (!['active', 'paused'].includes(c.status) || c.version === CLIENT_VERSION) continue;
+    try { await redeployClient(env, c.slug, { fetcher }); results.push({ slug: c.slug, ok: true }); }
+    catch (err) { results.push({ slug: c.slug, ok: false, error: err.message }); }
+  }
+  return results;
+}
+
 export async function updateClient(env, slug, input, { fetcher = fetch } = {}) {
   const c = await mustGet(env, slug);
   const cf = cloudflare(env, fetcher);

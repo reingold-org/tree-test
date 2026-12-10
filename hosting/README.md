@@ -60,8 +60,28 @@ Airtable instead.
 
 **Pause** makes the client's links show "not available" at once and is undone by Resume.
 **Delete** removes the Worker, KV, queues and Access app; the client's Airtable base is kept.
-After a code change is merged, deploy the dispatch Worker again; the admin page then shows
-*Update N clients to the latest version*.
+## Shipping changes (no Cloudflare access needed)
+
+Merging a change to `index.html` or `hosting/` into `workers-for-platforms` or `main` runs the
+**Deploy hosting** workflow (`.github/workflows/deploy-hosting.yml`): tests, then
+`wrangler deploy` of the dispatch Worker with the client code bundled in. With
+`AUTO_UPDATE_CLIENTS = "true"`, the dispatch Worker's cron trigger (every 5 minutes) moves every
+active or paused client onto the new code, keeping its secrets. The admin page's
+*Update N clients* button still works for doing it at once.
+
+One-time setup, by someone with Cloudflare access, under the repo's Settings > Secrets and
+variables > Actions:
+
+| Secret | What |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | API token: Account > Workers Scripts Edit, Workers KV Storage Edit, Account Settings Read; Zone (reingold.dev) > Workers Routes Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID |
+| `DISPATCH_WRANGLER_CONFIG` | The whole filled-in `dispatch/wrangler.jsonc` used for manual deploys (real KV ID, Access values, hostnames). It stays out of the public repo. |
+
+`scripts/ci-config.mjs` turns that secret into `dispatch/wrangler.ci.json` (git-ignored), adds the
+cron and `AUTO_UPDATE_CLIENTS` if missing, and refuses to deploy if any `REPLACE_ME` is left.
+Without the secrets the workflow runs the tests and skips the deploy with a warning. To deploy by
+hand instead: `npm run deploy:dispatch`.
 
 ## Development
 

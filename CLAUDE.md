@@ -58,7 +58,10 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   publishes with `/api/admin/publish`. Keep both modes working when changing the page. The
   publish checks live in `hosting/client/publish-core.mjs`, shared with
   `scripts/publish-tests.mjs`; run `cd hosting && npm test` after changing either.
-  Never commit client names, base IDs or tokens: the repo is public.
+  Never commit client names, base IDs or tokens: the repo is public. Merging a change to
+  `index.html` or `hosting/` deploys it (workflow *Deploy hosting*); clients move onto it within
+  about 5 minutes (dispatch cron, `AUTO_UPDATE_CLIENTS`). The real Cloudflare config is the repo
+  secret `DISPATCH_WRANGLER_CONFIG`, never a file in the repo.
 - Accessibility (WCAG 2.1 AA) was verified on the participant screens; keep focus handling,
   the `#sr-status` live region and contrast tokens intact.
 - Participant questions run in order: Qualifying page, then About you page, then the tasks,
