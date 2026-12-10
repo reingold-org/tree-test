@@ -548,6 +548,10 @@ select{max-width:100%;min-width:0;}
 .xt-hint{margin:14px 2px 0;font-size:.85rem;color:var(--ink-dim);line-height:1.5;}
 @media (prefers-reduced-motion: reduce){.xt-chev{transition:none;}}
 @media (max-width:520px){.xt-row{padding-right:14px;padding-left:calc(11px + var(--d,0) * 20px);}.xt-util,.xt-foot{padding-left:14px;padding-right:14px;}.xt-util-tree{margin:0 -14px;}.xt-actions{width:100%;}.xt-actions .btn{flex:1;}}
+.su-shuffle{margin-bottom:16px;}
+.su-switch{display:flex;gap:10px;align-items:center;font-size:.95rem;cursor:pointer;}
+.su-switch input{width:20px;height:20px;accent-color:var(--accent);flex:none;}
+.su-shuffle .hint{margin:8px 0 0 30px;}
 </style>
 
 </head>
@@ -787,7 +791,23 @@ function toast(msg){
 var testSession = null; // {taskIndex, path:[rootid], startedAt, backtracks, answers:[], clickLog:[]}
 
 function newTestSession(){
-  return { taskIndex: -1, path: [STATE.study.tree.id], startedAt: 0, backtracks: 0, answers: [], clickLog: [], selectedLeafId: null };
+  return { taskIndex: -1, order: taskOrder(STATE.study), path: [STATE.study.tree.id], startedAt: 0, backtracks: 0, answers: [], clickLog: [], selectedLeafId: null };
+}
+// The order this participant sees the tasks in, as indexes into study.tasks. With Shuffle task
+// order on, task 1 stays first (a warm-up) and the rest are shuffled for each participant.
+function taskOrder(study){
+  var order = (study.tasks || []).map(function(t, i){ return i; });
+  if(study.shuffleTasks){
+    for(var i = order.length - 1; i > 1; i--){
+      var j = 1 + Math.floor(Math.random() * i); // 1..i
+      var x = order[i]; order[i] = order[j]; order[j] = x;
+    }
+  }
+  return order;
+}
+function currentTask(){
+  var i = testSession.taskIndex, o = testSession.order;
+  return STATE.study.tasks[o && o[i] != null ? o[i] : i];
 }
 
 /* ---------- accessibility helpers (participant screens) ---------- */
@@ -1056,7 +1076,7 @@ function renderTaskScreen(opts){
   opts = opts || {};
   var root = document.getElementById('app');
   var s = STATE.study;
-  var t = s.tasks[testSession.taskIndex];
+  var t = currentTask();
   var taskOf = 'Task ' + (testSession.taskIndex+1) + ' of ' + s.tasks.length;
   document.title = taskOf + ' – ' + s.title;
   var open = testSession.open || (testSession.open = {});
@@ -1172,12 +1192,12 @@ function renderTaskScreen(opts){
 
 function recordAnswer(destId, skipped){
   var s = STATE.study;
-  var t = s.tasks[testSession.taskIndex];
+  var t = currentTask();
   var elapsed = Math.round(performance.now() - testSession.startedAt);
   var direct = testSession.backtracks === 0;
   var pathLabels = testSession.clickLog.map(function(e){ return nodeLabel(s.tree, e.id); });
   testSession.answers.push({
-    taskId: t.id, taskText: t.text, destId: destId,
+    taskId: t.id, taskText: t.text, position: testSession.taskIndex + 1, destId: destId,
     destLabel: (skipped || destId==null) ? '' : nodeLabel(s.tree, destId),
     landedPath: (skipped || destId==null) ? '' : labelPath(s.tree, destId),
     skipped: skipped, direct: direct,
@@ -1235,7 +1255,7 @@ function renderTestDone(){
 function sessionFormBody(rec){
   var rows = rec.answers.map(function(a){
     return {
-      task_id: a.taskId, task: a.taskText,
+      task_id: a.taskId, task: a.taskText, position: a.position,
       landed_on: a.destLabel || '',
       landed_path: a.landedPath || '',
       direct: a.direct ? 'yes' : 'no',
@@ -1558,6 +1578,7 @@ function setupDraftFrom(rec, tasks, qs, invites){
     client: setupStr(f['Client']), title: setupStr(f['Participant title']), intro: setupStr(f['Intro']),
     thankYou: setupStr(f['Thank-you message']), screenOut: setupStr(f['Screen-out message']), notes: setupStr(f['Notes']),
     repeat: setupSelectName(f['Repeat protection']) || 'Open link', panelParam: setupStr(f['Panel ID parameter']),
+    shuffle: !!f['Shuffle task order'],
     testUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) : setupStr(f['Test URL']),
     adminUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) + '&admin=' + encodeURIComponent(rec.id.replace(/^rec/, '')) : setupStr(f['Admin URL']),
     responses: f['Responses'] || 0,
@@ -1586,7 +1607,7 @@ function setupSnapshot(d){
   var keyPath = {};
   setupAllNodes(d).forEach(function(x){ keyPath[x.node.k] = x.path; });
   return JSON.stringify({
-    t: [d.name, d.slug, d.status, d.client, d.title, d.intro, d.thankYou, d.screenOut, d.notes, d.repeat, d.panelParam, setupOutline(d.tree), setupOutline(d.utility)],
+    t: [d.name, d.slug, d.status, d.client, d.title, d.intro, d.thankYou, d.screenOut, d.notes, d.repeat, d.panelParam, setupOutline(d.tree), setupOutline(d.utility), !!d.shuffle],
     tasks: d.tasks.map(function(t){ return [t.rec, t.text, t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n')]; }),
     qs: d.questions.map(function(q){ return [q.rec, q.text, q.type, q.section, q.options.join('\n'), q.screenOut.join('\n')]; }),
     inv: d.invites.map(function(v){ return [v.rec, v.invitee]; })
@@ -1613,7 +1634,7 @@ function setupOpen(slugOrId){
     .then(setupRender);
 }
 function setupManagedFields(f){
-  return ['Name', 'Slug', 'Status', 'Client', 'Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Notes', 'Repeat protection', 'Panel ID parameter', 'Tree', 'Utility links']
+  return ['Name', 'Slug', 'Status', 'Client', 'Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Notes', 'Repeat protection', 'Panel ID parameter', 'Tree', 'Utility links', 'Shuffle task order']
     .map(function(k){ return setupSelectName(f[k]); }).concat([(f['Tasks'] || []).slice().sort().join(','), (f['Screener'] || []).slice().sort().join(',')]);
 }
 
@@ -1683,6 +1704,8 @@ function setupSave(){
         'Repeat protection': d.repeat, 'Panel ID parameter': d.panelParam.trim(),
         'Tree': setupOutline(d.tree), 'Utility links': setupOutline(d.utility)
       };
+      // Only sent when changed, so bases made before this field existed still save.
+      if(!!(rec.fields || {})['Shuffle task order'] !== !!d.shuffle) testFields['Shuffle task order'] = !!d.shuffle;
       var taskRows = d.tasks.map(function(t, i){
         return { rec: t.rec, fields: { 'Task': t.text.trim(), 'Order': i + 1, 'Correct answers': t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n'), 'Test': [d.id] } };
       });
@@ -1804,6 +1827,7 @@ function setupCreate(form){
     ['Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Tree', 'Utility links', 'Repeat protection', 'Panel ID parameter'].forEach(function(k){
       if(f[k]) base[k] = setupSelectName(f[k]);
     });
+    if(f['Shuffle task order']) base['Shuffle task order'] = true;
     if(!base['Client'] && f['Client']) base['Client'] = f['Client'];
     return Promise.all([setupFetchIds(SETUP_T.tasks, f['Tasks']), setupFetchIds(SETUP_T.screener, f['Screener'])]);
   }) : Promise.resolve([[], []]);
@@ -1841,6 +1865,7 @@ function setupBuildStudy(d){
     tree: tree, tasks: d.tasks.map(function(t, i){ return { id: t.rec || ('draft' + i), text: t.text }; }),
     screener: d.questions.map(function(q, i){ return { id: q.rec || ('q' + i), text: q.text, type: typeMap[q.type] || 'one', section: secMap[q.section] || 'about', options: q.type === 'Short answer' ? [] : q.options, screenOut: q.section === 'Qualifying' ? q.screenOut : [] }; })
       .sort(function(a, b){ return order[a.section] - order[b.section]; }),
+    shuffleTasks: !!d.shuffle && d.tasks.length > 2,
     repeatProtection: { mode: 'open' }
   };
 }
@@ -2115,7 +2140,11 @@ function setupPickerHtml(d, taskIndex){
     rows(d.tree, []) + (d.utility.length ? '<div class="su-pick-util">Utility links</div>' + rows(d.utility, []) : '') + '</div>';
 }
 function setupTasksHtml(d){
-  return setupLiveWarn(d) + '<div class="su-tasks">' + d.tasks.map(function(t, i){
+  var n = d.tasks.length;
+  return setupLiveWarn(d) +
+    '<div class="card su-card su-shuffle"><label class="su-switch"><input type="checkbox" id="su-shuffle" data-su-shuffle' + (d.shuffle ? ' checked' : '') + '> <span><strong>Shuffle task order</strong> for each participant</span></label>' +
+    '<p class="hint">' + (n > 2 ? 'Task 1 stays first for everyone as a warm-up. Tasks 2–' + n + ' come in a different random order for each person, so no task is always seen last, when people are tired. Results still report each task under its number here.' : 'Needs at least 3 tasks: task 1 stays first and the rest are shuffled.') + '</p></div>' +
+    '<div class="su-tasks">' + d.tasks.map(function(t, i){
     var ans = t.answers.map(function(k){ var x = setupFindKey(d, k); return x ? { k: k, path: x.path, section: x.node.children.length > 0 } : null; }).filter(Boolean);
     return '<div class="card su-card su-task">' +
       '<div class="su-task-head"><span class="su-num">Task ' + (i + 1) + '</span><span class="su-node-tools">' +
@@ -2251,6 +2280,7 @@ function setupWire(root){
     d[k] = k === 'slug' ? el.value.trim().toLowerCase() : el.value;
     setupSyncSavebar();
   });
+  on('[data-su-shuffle]', 'change', function(el){ d.shuffle = el.checked; setupSyncSavebar(); });
   on('select[data-su-field]', 'change', function(el){ d[el.getAttribute('data-su-field')] = el.value; setupRerenderKeep('#' + el.id); });
 
   // sitemap
@@ -3777,10 +3807,10 @@ function questionColumns(){
 function slugFile(kind){ return (STATE.study.slug || 'tree-test') + '-' + kind + '.csv'; }
 function exportTaskRows(rows, tasks){
   var qcols = questionColumns();
-  var head = ['Session ID','Submitted','Respondent','Task number','Task','Outcome','Success (1/0)','Direct (1/0)','Gave up','Time (s)','Backtracks','Landed on','Landed path','Click path','Possible repeat'].concat(qcols.map(function(c){ return c.head; }));
+  var head = ['Session ID','Submitted','Respondent','Task number','Shown as task','Task','Outcome','Success (1/0)','Direct (1/0)','Gave up','Time (s)','Backtracks','Landed on','Landed path','Click path','Possible repeat'].concat(qcols.map(function(c){ return c.head; }));
   var body = rows.map(function(r){
     var ti = -1; tasks.forEach(function(t, i){ if(rowIsTask(r, t)) ti = i; });
-    return [r.session_id, r.timestamp, r.respondent, ti + 1 || '', r.task, classifyOutcome(r).label,
+    return [r.session_id, r.timestamp, r.respondent, ti + 1 || '', r.position || '', r.task, classifyOutcome(r).label,
       r.correct === 'yes' ? 1 : 0, isDirectRow(r) ? 1 : 0, r.skipped === 'yes' ? 'yes' : 'no',
       r.time_seconds, r.backtracks, r.landed_on, r.landed_path, r.path, r.flagged || '']
       .concat(qcols.map(function(c){ return c.val(r.screener); }));
@@ -3790,13 +3820,16 @@ function exportTaskRows(rows, tasks){
 function exportRespondents(rows, tasks){
   var qcols = questionColumns();
   var g = groupRowsBySession(rows);
-  var head = ['Session ID','Submitted','Respondent','Tasks answered','Successes','Success rate (%)','Directness (%)','Total time (s)']
+  var head = ['Session ID','Submitted','Respondent','Tasks answered','Successes','Success rate (%)','Directness (%)','Total time (s)','Task order shown']
     .concat(tasks.map(function(t, i){ return 'Task ' + (i + 1) + ' outcome'; }))
     .concat(qcols.map(function(c){ return c.head; }));
   var body = g.order.map(function(sid){
     var rs = g.groups[sid], c = classifyRows(rs);
     var total = Math.round(rs.reduce(function(t, r){ return t + Number(r.time_seconds || 0); }, 0) * 10) / 10;
-    return [sid, rs[0].timestamp, rs[0].respondent, rs.length, c.succTotal, c.succPct, c.directPct, total]
+    // Task order shown: the Setup task numbers in the order this person saw them (blank for older sessions).
+    var shown = rs.every(function(r){ return r.position; }) ? rs.slice().sort(function(a, b){ return a.position - b.position; })
+      .map(function(r){ var n = ''; tasks.forEach(function(t, i){ if(rowIsTask(r, t)) n = i + 1; }); return n; }).join(' ') : '';
+    return [sid, rs[0].timestamp, rs[0].respondent, rs.length, c.succTotal, c.succPct, c.directPct, total, shown]
       .concat(tasks.map(function(t){ var r = rs.filter(function(x){ return rowIsTask(x, t); })[0]; return r ? classifyOutcome(r).label : ''; }))
       .concat(qcols.map(function(col){ return col.val(rs[0].screener); }));
   });
