@@ -126,6 +126,8 @@ export async function buildTest(test, allTasks, allInvites, allScreener, sha256)
     repeatProtection,
     adminHash: await sha256(`${slug}:admin:${adminCode}`)
   };
+  // Each participant gets tasks 2..N in their own random order; task 1 stays first as a warm-up.
+  if (f['Shuffle task order'] && tasks.length > 2) out.shuffleTasks = true;
   const legacy = str(f['Earlier study title']).trim();
   if (legacy) out.legacyStudyTitle = legacy;
   // Never published. The hosted Worker keeps this server-side to score sessions and link

@@ -512,6 +512,46 @@ select{max-width:100%;min-width:0;}
 .su-savebar > span{margin-right:auto;font-size:.88rem;font-weight:600;color:var(--warn);}
 .su-preview-bar{position:relative;z-index:40;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px max(16px,4vw);background:var(--warn-soft);border-bottom:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:.88rem;}
 .su-quote{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;}
+/* participant task screen: the menu expands in place */
+.xt-wrap{max-width:760px;}
+.xt-task{background:var(--accent-soft);border-radius:12px;padding:18px 22px;margin-bottom:20px;}
+.xt-task-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px;}
+.xt-task-label{font-size:.82rem;font-weight:600;color:var(--accent-strong);}
+.xt-task-count{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-dim);white-space:nowrap;}
+.xt-task-text{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:1.13rem;font-weight:400;line-height:1.45;color:var(--ink);text-wrap:pretty;}
+.xt-task-text:focus{outline:none;}
+.xt-task-text:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px;}
+.xt-menu{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding-top:8px;overflow:hidden;}
+.xt-list{list-style:none;margin:0;padding:0;}
+.xt-row{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:6px 22px 6px calc(19px + var(--d,0) * 28px);border:0;border-left:3px solid transparent;background:none;color:var(--ink);font:500 .95rem "IBM Plex Sans",system-ui,sans-serif;text-align:left;cursor:pointer;}
+.xt-row.xt-top{font-weight:600;font-size:1rem;}
+.xt-row:hover{background:var(--surface-2);}
+.xt-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;}
+.xt-row.selected{background:var(--accent-soft);border-left-color:var(--accent);font-weight:600;}
+.xt-chev{flex:none;color:var(--ink-dim);transition:transform .15s ease;transform:rotate(-90deg);}
+.xt-row[aria-expanded="true"] .xt-chev{transform:rotate(0deg);}
+.xt-spacer{width:18px;flex:none;}
+.xt-label{flex:1;min-width:0;}
+.xt-tag{font-size:.8rem;font-weight:600;color:var(--accent-strong);white-space:nowrap;}
+.xt-util{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:12px 22px 6px;margin-top:6px;border-top:1px solid var(--surface-2);}
+.xt-util-label{font-size:.8rem;color:var(--ink-dim);margin-right:4px;}
+.xt-chip{min-height:32px;padding:0 11px;border:1px solid transparent;border-radius:999px;background:none;color:var(--accent-strong);font:500 .82rem "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;}
+.xt-chip:hover{background:var(--surface-2);}
+.xt-chip.selected{border-color:var(--accent);background:var(--accent-soft);}
+.xt-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.xt-util-tree{flex-basis:100%;margin:0 -22px;}
+.xt-foot{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-top:10px;padding:14px 22px 18px;border-top:1px solid var(--border);}
+.xt-picked{font-size:.88rem;color:var(--ink-dim);min-width:0;overflow-wrap:anywhere;}
+.xt-picked b{color:var(--ink);font-weight:600;}
+.xt-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.xt-actions .btn{border-radius:999px;min-height:44px;}
+.xt-hint{margin:14px 2px 0;font-size:.85rem;color:var(--ink-dim);line-height:1.5;}
+@media (prefers-reduced-motion: reduce){.xt-chev{transition:none;}}
+@media (max-width:520px){.xt-row{padding-right:14px;padding-left:calc(11px + var(--d,0) * 20px);}.xt-util,.xt-foot{padding-left:14px;padding-right:14px;}.xt-util-tree{margin:0 -14px;}.xt-actions{width:100%;}.xt-actions .btn{flex:1;}}
+.su-shuffle{margin-bottom:16px;}
+.su-switch{display:flex;gap:10px;align-items:center;font-size:.95rem;cursor:pointer;}
+.su-switch input{width:20px;height:20px;accent-color:var(--accent);flex:none;}
+.su-shuffle .hint{margin:8px 0 0 30px;}
 </style>
 
 </head>
@@ -751,7 +791,23 @@ function toast(msg){
 var testSession = null; // {taskIndex, path:[rootid], startedAt, backtracks, answers:[], clickLog:[]}
 
 function newTestSession(){
-  return { taskIndex: -1, path: [STATE.study.tree.id], startedAt: 0, backtracks: 0, answers: [], clickLog: [], selectedLeafId: null };
+  return { taskIndex: -1, order: taskOrder(STATE.study), path: [STATE.study.tree.id], startedAt: 0, backtracks: 0, answers: [], clickLog: [], selectedLeafId: null };
+}
+// The order this participant sees the tasks in, as indexes into study.tasks. With Shuffle task
+// order on, task 1 stays first (a warm-up) and the rest are shuffled for each participant.
+function taskOrder(study){
+  var order = (study.tasks || []).map(function(t, i){ return i; });
+  if(study.shuffleTasks){
+    for(var i = order.length - 1; i > 1; i--){
+      var j = 1 + Math.floor(Math.random() * i); // 1..i
+      var x = order[i]; order[i] = order[j]; order[j] = x;
+    }
+  }
+  return order;
+}
+function currentTask(){
+  var i = testSession.taskIndex, o = testSession.order;
+  return STATE.study.tasks[o && o[i] != null ? o[i] : i];
 }
 
 /* ---------- accessibility helpers (participant screens) ---------- */
@@ -809,8 +865,8 @@ function renderIntro(root){
         '<h2 style="font-size:1rem;font-family:inherit;margin-bottom:10px">Here\'s how it works</h2>' +
         '<ul style="margin:0 0 16px 1.1em;padding:0;color:var(--ink-dim)">' +
           '<li style="margin-bottom:6px">You\'ll get ' + plural(n, 'short task', 'short tasks') + '. Each one asks you to find something on a website, shown as a list of menu options.</li>' +
-          '<li style="margin-bottom:6px">Choose options to move through the menu until you reach the page where you think you\'d find the answer. Select that page, then choose “I\'d find my answer here.”</li>' +
-          '<li style="margin-bottom:6px">If you take a wrong turn, use the <strong>Back</strong> button above the list to try a different path.</li>' +
+          '<li style="margin-bottom:6px">Open sections of the menu with their arrows until you find the page where you think you\'d find the answer. Select that page, then choose “I’d find it here.”</li>' +
+          '<li style="margin-bottom:6px">If you take a wrong turn, close that section and try another. Everything you open stays in view.</li>' +
           '<li>You can use a mouse, touch, or keyboard (Tab to move, Enter to choose). There\'s no time limit.</li>' +
         '</ul>' +
         '<p style="margin-bottom:10px">This is not a test of your ability, there are no right or wrong answers.</p>' +
@@ -877,9 +933,9 @@ function renderTasksIntro(root){
       '<h1 style="font-size:1.6rem" id="tasks-intro-heading" tabindex="-1">Now for the tasks</h1>' +
       '<p>You\'ll get ' + plural(n, 'short task', 'short tasks') + '. Each one asks you to find something on a website, shown as a simple list of menu options.</p>' +
       '<ol class="steps">' +
-        '<li>Choose options to move through the menu until you reach the page where you\'d expect to find the answer.</li>' +
-        '<li>Select that page, then choose <strong>I\'d find my answer here</strong>.</li>' +
-        '<li>Took a wrong turn? Use the <strong>Back</strong> button above the list.</li>' +
+        '<li>Open sections of the menu with their arrows until you reach the page where you\'d expect to find the answer.</li>' +
+        '<li>Select that page, then choose <strong>I’d find it here</strong>.</li>' +
+        '<li>Took a wrong turn? Close that section and open another.</li>' +
       '</ol>' +
       '<p style="margin-bottom:18px">There\'s no time limit and no wrong answer. We\'re testing the menu, not you.</p>' +
       '<button type="button" class="btn btn-primary" id="tasks-start-btn">Start task 1 <span aria-hidden="true">→</span></button>' +
@@ -970,6 +1026,7 @@ function nextTask(){
   testSession.path = [STATE.study.tree.id];
   testSession.backtracks = 0;
   testSession.selectedLeafId = null;
+  testSession.open = {};
   testSession.clickLog = [{ id: STATE.study.tree.id, action: 'start' }];
   testSession.startedAt = performance.now();
   if(testSession.taskIndex > 0) announce('Answer saved.');
@@ -978,148 +1035,169 @@ function nextTask(){
 
 function currentNode(){ return findNode(STATE.study.tree, testSession.path[testSession.path.length-1]); }
 
-/* opts.focus: 'heading' | 'first' | 'back' | {id: nodeId}  — where keyboard focus goes after the
-   screen is rebuilt. Without this, every choice dropped focus to the page body. */
+/* The menu expands in place: a section's chevron opens it under itself and the other sections
+   stay in view. testSession.path is still the participant's current position (Home down to the
+   section they're in), so the click trail reads exactly as it did with the one-level-at-a-time
+   list: 'nav' into a section, 'back' (or 'jump', for a utility link) when they leave it for
+   another branch, 'select' when they confirm. Leaving a branch counts as a backtrack, so Direct
+   still means "went straight there". */
+function treeChain(id){
+  var s = STATE.study, ids = [];
+  (function walk(node, trail){
+    if(ids.length) return;
+    var here = trail.concat([node.id]);
+    if(node.id === id){ ids = here; return; }
+    (node.children || []).forEach(function(c){ walk(c, here); });
+  })(s.tree, []);
+  return ids.length ? ids : [s.tree.id];
+}
+// Move the current position to section `id` (Home included), logging the way there.
+function moveTo(id, leaveAction){
+  var to = treeChain(id), from = testSession.path, k = 0;
+  while(k < to.length && k < from.length && to[k] === from[k]) k++;
+  if(k < from.length){
+    testSession.backtracks++;
+    testSession.clickLog.push({ id: to[k-1], action: leaveAction || 'back' });
+  }
+  for(var i = k; i < to.length; i++) testSession.clickLog.push({ id: to[i], action: 'nav' });
+  testSession.path = to;
+}
+// Heading for a utility (header) link, or coming back from one, logs 'jump' as it always has.
+function leaveAction(id){
+  var s = STATE.study, top = function(x){ var c = treeChain(x); return c.length > 1 ? findNode(s.tree, c[1]) : null; };
+  var a = top(id), b = top(testSession.path[testSession.path.length-1]);
+  return (a && a.utility) || (b && b.utility) ? 'jump' : 'back';
+}
+function parentId(id){ var c = treeChain(id); return c.length > 1 ? c[c.length-2] : STATE.study.tree.id; }
+
+/* opts.focus: 'heading' | {id: nodeId}  — where keyboard focus goes after the screen is
+   rebuilt. Without this, every choice dropped focus to the page body. */
 function renderTaskScreen(opts){
   opts = opts || {};
   var root = document.getElementById('app');
   var s = STATE.study;
-  var t = s.tasks[testSession.taskIndex];
-  var node = currentNode();
-  var atRoot = testSession.path.length === 1;
+  var t = currentTask();
   var taskOf = 'Task ' + (testSession.taskIndex+1) + ' of ' + s.tasks.length;
   document.title = taskOf + ' – ' + s.title;
-  var dots = s.tasks.map(function(_,i){
-    var cls = i < testSession.taskIndex ? 'done' : (i === testSession.taskIndex ? 'current' : '');
-    return '<span class="dot ' + cls + '"></span>';
-  }).join('');
-  var crumbLabels = testSession.path.map(function(id){ return nodeLabel(s.tree, id); });
-  var crumbHtml = crumbLabels.map(function(l,i){ return (i===crumbLabels.length-1? '<b>'+esc(l)+'</b>' : esc(l)); })
-    .join('<span aria-hidden="true" style="opacity:.5"> › </span><span class="sr-only">, </span>');
-  // At the top level the utility links are left out of the main list; they get their own group below.
-  var kids = (node.children || []).filter(function(c){ return !(atRoot && c.utility); });
-  var utilities = (s.tree.children || []).filter(function(c){ return c.utility; });
+  var open = testSession.open || (testSession.open = {});
   var selectedId = testSession.selectedLeafId;
-  var kidsHtml = kids.length ? kids.map(function(c){
-    var hasKids = c.children && c.children.length;
-    if(hasKids) return '<li><button type="button" class="node-btn" data-nav="'+c.id+'" data-node="'+c.id+'"><span>'+esc(c.label)+'<span class="sr-only">, opens section</span></span><span class="chev" aria-hidden="true">›</span></button></li>';
-    var isSelected = c.id === selectedId;
-    return '<li><button type="button" class="node-btn'+(isSelected?' selected':'')+'" data-select="'+c.id+'" data-node="'+c.id+'" aria-pressed="'+(isSelected?'true':'false')+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" aria-hidden="true" style="color:var(--accent-strong)">✓</span>':'')+'</button></li>';
-  }).join('') : '';
-  var utilHtml = utilities.length ? '<nav class="utility" aria-label="Other links">' +
-      '<span class="utility-label" aria-hidden="true">Other links</span>' +
-      '<ul class="utility-list">' + utilities.map(function(c){
-        var hasKids = c.children && c.children.length;
-        if(hasKids) return '<li><button type="button" class="util-btn" data-util="'+c.id+'" data-node="'+c.id+'"><span>'+esc(c.label)+'<span class="sr-only">, opens section</span></span><span class="chev" aria-hidden="true">›</span></button></li>';
-        var isSelected = c.id === selectedId;
-        return '<li><button type="button" class="util-btn'+(isSelected?' selected':'')+'" data-util="'+c.id+'" data-node="'+c.id+'" aria-pressed="'+(isSelected?'true':'false')+'"><span>'+esc(c.label)+'</span>'+(isSelected?'<span class="chev" aria-hidden="true">✓</span>':'')+'</button></li>';
-      }).join('') + '</ul></nav>' : '';
+  var chevron = '<svg class="xt-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+  function rowsHtml(list, depth){
+    return list.map(function(c){
+      var hasKids = c.children && c.children.length;
+      if(hasKids){
+        var isOpen = !!open[c.id];
+        return '<li><button type="button" class="xt-row xt-section' + (depth === 0 ? ' xt-top' : '') + '" style="--d:' + depth + '" data-toggle="' + c.id + '" data-node="' + c.id + '" aria-expanded="' + isOpen + '">' +
+            chevron + '<span class="xt-label">' + esc(c.label) + '</span></button>' +
+          (isOpen ? '<ul class="xt-list" role="list">' + rowsHtml(c.children, depth + 1) + '</ul>' : '') + '</li>';
+      }
+      var isSel = c.id === selectedId;
+      return '<li><button type="button" class="xt-row xt-page' + (isSel ? ' selected' : '') + '" style="--d:' + depth + '" data-pick="' + c.id + '" data-node="' + c.id + '" aria-pressed="' + isSel + '">' +
+        '<span class="xt-spacer" aria-hidden="true"></span><span class="xt-label">' + esc(c.label) + '</span>' +
+        (isSel ? '<span class="xt-tag">Selected</span>' : '') + '</button></li>';
+    }).join('');
+  }
+  var main = (s.tree.children || []).filter(function(c){ return !c.utility; });
+  var utilities = (s.tree.children || []).filter(function(c){ return c.utility; });
+  var utilLeaves = utilities.filter(function(c){ return !(c.children && c.children.length); });
+  var utilSections = utilities.filter(function(c){ return c.children && c.children.length; });
+  var utilHtml = utilities.length ? '<div class="xt-util" role="group" aria-labelledby="xt-util-label">' +
+      '<span class="xt-util-label" id="xt-util-label">Other links</span>' +
+      utilLeaves.map(function(c){
+        var isSel = c.id === selectedId;
+        return '<button type="button" class="xt-chip' + (isSel ? ' selected' : '') + '" data-pick="' + c.id + '" data-node="' + c.id + '" aria-pressed="' + isSel + '">' + esc(c.label) + '</button>';
+      }).join('') +
+      (utilSections.length ? '<ul class="xt-list xt-util-tree" role="list">' + rowsHtml(utilSections, 0) + '</ul>' : '') +
+    '</div>' : '';
+  var picked = selectedId ? labelPath(s.tree, selectedId).split(' > ').join(' › ') : '';
 
   root.innerHTML =
-    '<div class="wrap">' +
-      '<div class="progress" aria-hidden="true">' + dots + '</div>' +
-      '<h1 class="task-heading" id="task-heading" tabindex="-1"><span class="task-label">' + taskOf + '</span><span class="task-text">' + esc(t.text) + '</span></h1>' +
-      '<div class="nav-links">' +
-        // Always shown so the layout doesn't jump; there's nothing to go back to at the top level.
-        '<button type="button" class="btn back-btn" id="back-btn"' + (atRoot ? ' disabled' : '') + '><span aria-hidden="true">← </span>Back</button>' +
+    '<div class="wrap xt-wrap">' +
+      '<section class="xt-task" aria-labelledby="task-heading">' +
+        '<div class="xt-task-top"><span class="xt-task-label">Your task</span><span class="xt-task-count">' + taskOf + '</span></div>' +
+        '<h1 class="xt-task-text" id="task-heading" tabindex="-1"><span class="sr-only">' + taskOf + ': </span>' + esc(t.text) + '</h1>' +
+      '</section>' +
+      '<div class="xt-menu">' +
+        '<ul class="xt-list xt-root" role="list" aria-label="Website menu">' + rowsHtml(main, 0) + '</ul>' +
+        utilHtml +
+        '<div class="xt-foot">' +
+          '<span class="xt-picked" id="xt-picked">' + (picked ? 'You picked <b>' + esc(picked) + '</b>' : 'Pick the page where you’d look') + '</span>' +
+          '<div class="xt-actions">' +
+            '<button type="button" class="btn" id="collapse-btn"' + (Object.keys(open).length ? '' : ' disabled') + '>Collapse all</button>' +
+            '<button type="button" class="btn btn-primary" id="confirm-btn" aria-disabled="' + (selectedId ? 'false' : 'true') + '" aria-describedby="xt-picked">I’d find it here</button>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
-      '<p class="crumbs"><span class="sr-only">You are in: </span>' + crumbHtml + '</p>' +
-      (kids.length ? '<ul class="node-list" aria-label="Options in ' + esc(node.label) + '">'+kidsHtml+'</ul>' : '<p style="font-style:italic">There\'s nothing more under here — use Back to try a different path.</p>') +
-      utilHtml +
-      '<div class="confirm-box">' +
-        '<button type="button" class="btn btn-primary" id="confirm-btn" aria-disabled="' + (selectedId?'false':'true') + '"><span aria-hidden="true">✓ </span>I\'d find my answer here</button>' +
-      '</div>' +
+      '<p class="xt-hint">Use the arrows to open or close a section. Everything you’ve opened stays in view.</p>' +
     '</div>';
 
-  // ---- put keyboard / screen reader focus somewhere sensible ----
-  var firstOpt = root.querySelector('.node-btn');
   var target = null;
   if(opts.focus === 'heading') target = document.getElementById('task-heading');
-  else if(opts.focus && opts.focus.id) target = root.querySelector('[data-node="'+opts.focus.id+'"]');
-  else if(opts.focus === 'first') target = firstOpt;
-  if(opts.focus && !target) target = firstOpt || (atRoot ? null : document.getElementById('back-btn')) || document.getElementById('task-heading');
+  else if(opts.focus && opts.focus.id) target = root.querySelector('[data-node="' + opts.focus.id + '"]');
+  if(opts.focus && !target) target = root.querySelector('.xt-row') || document.getElementById('task-heading');
   focusEl(target);
 
-  root.querySelectorAll('[data-nav]').forEach(function(b){
+  root.querySelectorAll('[data-toggle]').forEach(function(b){
     b.onclick = function(){
-      var id = b.getAttribute('data-nav');
-      testSession.path.push(id);
-      testSession.selectedLeafId = null;
-      testSession.clickLog.push({ id: id, action: 'nav' });
-      var opened = findNode(s.tree, id);
-      announce('Opened ' + opened.label + '. ' + plural((opened.children||[]).length, 'option', 'options') + '.');
-      renderTaskScreen({ focus: 'first' });
-    };
-  });
-  root.querySelectorAll('[data-select]').forEach(function(b){
-    b.onclick = function(){
-      var id = b.getAttribute('data-select');
-      // selecting only highlights the item and arms the confirm button —
-      // it does not submit the task by itself
-      testSession.selectedLeafId = (testSession.selectedLeafId === id) ? null : id;
-      announce(testSession.selectedLeafId
-        ? nodeLabel(s.tree, id) + ' selected. To submit it, choose “I\'d find my answer here.”'
-        : 'Selection cleared.');
+      var id = b.getAttribute('data-toggle');
+      var node = findNode(s.tree, id);
+      if(open[id]){
+        // Closing a section closes everything under it; if they were inside it, they've gone back out.
+        (function shut(n){ delete open[n.id]; (n.children || []).forEach(shut); })(node);
+        if(testSession.path.indexOf(id) !== -1) moveTo(parentId(id), leaveAction(id));
+        if(selectedId && treeChain(selectedId).indexOf(id) !== -1) testSession.selectedLeafId = null;
+        announce('Closed ' + node.label + '.');
+      } else {
+        open[id] = true;
+        moveTo(id, leaveAction(id));
+        announce('Opened ' + node.label + '. ' + plural(node.children.length, 'option', 'options') + ' below it.');
+      }
       renderTaskScreen({ focus: { id: id } });
     };
   });
-  // A utility link works from any level, like a site header. Choosing one from inside a section
-  // leaves that section, which counts like going back (the answer is no longer direct).
-  root.querySelectorAll('[data-util]').forEach(function(b){
+  root.querySelectorAll('[data-pick]').forEach(function(b){
     b.onclick = function(){
-      var id = b.getAttribute('data-util');
-      var u = findNode(s.tree, id);
-      var hasKids = u.children && u.children.length;
-      if(!hasKids && testSession.selectedLeafId === id){
+      var id = b.getAttribute('data-pick');
+      // Selecting only highlights the page and arms the confirm button; it doesn't submit.
+      if(testSession.selectedLeafId === id){
         testSession.selectedLeafId = null;
         announce('Selection cleared.');
-        renderTaskScreen({ focus: { id: id } });
-        return;
-      }
-      var here = testSession.path[testSession.path.length-1];
-      if(here !== s.tree.id && here !== id){
-        testSession.backtracks++;
-        testSession.clickLog.push({ id: s.tree.id, action: 'jump' });
-      }
-      testSession.path = [s.tree.id];
-      testSession.selectedLeafId = null;
-      if(hasKids){
-        testSession.path.push(id);
-        testSession.clickLog.push({ id: id, action: 'nav' });
-        announce('Opened ' + u.label + '. ' + plural(u.children.length, 'option', 'options') + '.');
-        renderTaskScreen({ focus: 'first' });
       } else {
+        var node = findNode(s.tree, id);
+        moveTo(parentId(id), leaveAction(id));
         testSession.selectedLeafId = id;
-        announce(u.label + ' selected. To submit it, choose “I\'d find my answer here.”');
-        renderTaskScreen({ focus: { id: id } });
+        announce(node.label + ' selected. To submit it, choose “I’d find it here.”');
       }
+      renderTaskScreen({ focus: { id: id } });
     };
   });
-  var backBtn = document.getElementById('back-btn');
-  if(backBtn && !atRoot) backBtn.onclick = function(){
-    var leaving = testSession.path.pop();
-    testSession.backtracks++;
+  var collapseBtn = document.getElementById('collapse-btn');
+  if(collapseBtn) collapseBtn.onclick = function(){
+    testSession.open = {};
     testSession.selectedLeafId = null;
-    testSession.clickLog.push({ id: testSession.path[testSession.path.length-1], action: 'back' });
-    announce('Back to ' + nodeLabel(s.tree, testSession.path[testSession.path.length-1]) + '.');
-    renderTaskScreen({ focus: { id: leaving } }); // land on the section you just left
+    if(testSession.path.length > 1) moveTo(s.tree.id, 'back');
+    announce('All sections closed.');
+    renderTaskScreen({ focus: 'heading' });
   };
   var confirmBtn = document.getElementById('confirm-btn');
   if(confirmBtn) confirmBtn.onclick = function(){
-    if(!testSession.selectedLeafId){ announce('Select a page first, then confirm it as your answer.'); return; }
-    testSession.clickLog.push({ id: testSession.selectedLeafId, action: 'select' });
-    recordAnswer(testSession.selectedLeafId, false);
+    var leaf = testSession.selectedLeafId;
+    if(!leaf){ announce('Select a page first, then confirm it as your answer.'); return; }
+    // They may have opened another section after picking this page: going back to it is a backtrack.
+    if(parentId(leaf) !== testSession.path[testSession.path.length-1]) moveTo(parentId(leaf), leaveAction(leaf));
+    testSession.clickLog.push({ id: leaf, action: 'select' });
+    recordAnswer(leaf, false);
   };
 }
 
 function recordAnswer(destId, skipped){
   var s = STATE.study;
-  var t = s.tasks[testSession.taskIndex];
+  var t = currentTask();
   var elapsed = Math.round(performance.now() - testSession.startedAt);
   var direct = testSession.backtracks === 0;
   var pathLabels = testSession.clickLog.map(function(e){ return nodeLabel(s.tree, e.id); });
   testSession.answers.push({
-    taskId: t.id, taskText: t.text, destId: destId,
+    taskId: t.id, taskText: t.text, position: testSession.taskIndex + 1, destId: destId,
     destLabel: (skipped || destId==null) ? '' : nodeLabel(s.tree, destId),
     landedPath: (skipped || destId==null) ? '' : labelPath(s.tree, destId),
     skipped: skipped, direct: direct,
@@ -1177,7 +1255,7 @@ function renderTestDone(){
 function sessionFormBody(rec){
   var rows = rec.answers.map(function(a){
     return {
-      task_id: a.taskId, task: a.taskText,
+      task_id: a.taskId, task: a.taskText, position: a.position,
       landed_on: a.destLabel || '',
       landed_path: a.landedPath || '',
       direct: a.direct ? 'yes' : 'no',
@@ -1500,6 +1578,7 @@ function setupDraftFrom(rec, tasks, qs, invites){
     client: setupStr(f['Client']), title: setupStr(f['Participant title']), intro: setupStr(f['Intro']),
     thankYou: setupStr(f['Thank-you message']), screenOut: setupStr(f['Screen-out message']), notes: setupStr(f['Notes']),
     repeat: setupSelectName(f['Repeat protection']) || 'Open link', panelParam: setupStr(f['Panel ID parameter']),
+    shuffle: !!f['Shuffle task order'],
     testUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) : setupStr(f['Test URL']),
     adminUrl: CONFIG.hosted ? hostedTestUrl(f['Slug']) + '&admin=' + encodeURIComponent(rec.id.replace(/^rec/, '')) : setupStr(f['Admin URL']),
     responses: f['Responses'] || 0,
@@ -1528,7 +1607,7 @@ function setupSnapshot(d){
   var keyPath = {};
   setupAllNodes(d).forEach(function(x){ keyPath[x.node.k] = x.path; });
   return JSON.stringify({
-    t: [d.name, d.slug, d.status, d.client, d.title, d.intro, d.thankYou, d.screenOut, d.notes, d.repeat, d.panelParam, setupOutline(d.tree), setupOutline(d.utility)],
+    t: [d.name, d.slug, d.status, d.client, d.title, d.intro, d.thankYou, d.screenOut, d.notes, d.repeat, d.panelParam, setupOutline(d.tree), setupOutline(d.utility), !!d.shuffle],
     tasks: d.tasks.map(function(t){ return [t.rec, t.text, t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n')]; }),
     qs: d.questions.map(function(q){ return [q.rec, q.text, q.type, q.section, q.options.join('\n'), q.screenOut.join('\n')]; }),
     inv: d.invites.map(function(v){ return [v.rec, v.invitee]; })
@@ -1555,7 +1634,7 @@ function setupOpen(slugOrId){
     .then(setupRender);
 }
 function setupManagedFields(f){
-  return ['Name', 'Slug', 'Status', 'Client', 'Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Notes', 'Repeat protection', 'Panel ID parameter', 'Tree', 'Utility links']
+  return ['Name', 'Slug', 'Status', 'Client', 'Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Notes', 'Repeat protection', 'Panel ID parameter', 'Tree', 'Utility links', 'Shuffle task order']
     .map(function(k){ return setupSelectName(f[k]); }).concat([(f['Tasks'] || []).slice().sort().join(','), (f['Screener'] || []).slice().sort().join(',')]);
 }
 
@@ -1625,6 +1704,8 @@ function setupSave(){
         'Repeat protection': d.repeat, 'Panel ID parameter': d.panelParam.trim(),
         'Tree': setupOutline(d.tree), 'Utility links': setupOutline(d.utility)
       };
+      // Only sent when changed, so bases made before this field existed still save.
+      if(!!(rec.fields || {})['Shuffle task order'] !== !!d.shuffle) testFields['Shuffle task order'] = !!d.shuffle;
       var taskRows = d.tasks.map(function(t, i){
         return { rec: t.rec, fields: { 'Task': t.text.trim(), 'Order': i + 1, 'Correct answers': t.answers.map(function(k){ return keyPath[k]; }).concat(t.missing).join('\n'), 'Test': [d.id] } };
       });
@@ -1746,6 +1827,7 @@ function setupCreate(form){
     ['Participant title', 'Intro', 'Thank-you message', 'Screen-out message', 'Tree', 'Utility links', 'Repeat protection', 'Panel ID parameter'].forEach(function(k){
       if(f[k]) base[k] = setupSelectName(f[k]);
     });
+    if(f['Shuffle task order']) base['Shuffle task order'] = true;
     if(!base['Client'] && f['Client']) base['Client'] = f['Client'];
     return Promise.all([setupFetchIds(SETUP_T.tasks, f['Tasks']), setupFetchIds(SETUP_T.screener, f['Screener'])]);
   }) : Promise.resolve([[], []]);
@@ -1783,6 +1865,7 @@ function setupBuildStudy(d){
     tree: tree, tasks: d.tasks.map(function(t, i){ return { id: t.rec || ('draft' + i), text: t.text }; }),
     screener: d.questions.map(function(q, i){ return { id: q.rec || ('q' + i), text: q.text, type: typeMap[q.type] || 'one', section: secMap[q.section] || 'about', options: q.type === 'Short answer' ? [] : q.options, screenOut: q.section === 'Qualifying' ? q.screenOut : [] }; })
       .sort(function(a, b){ return order[a.section] - order[b.section]; }),
+    shuffleTasks: !!d.shuffle && d.tasks.length > 2,
     repeatProtection: { mode: 'open' }
   };
 }
@@ -2057,7 +2140,11 @@ function setupPickerHtml(d, taskIndex){
     rows(d.tree, []) + (d.utility.length ? '<div class="su-pick-util">Utility links</div>' + rows(d.utility, []) : '') + '</div>';
 }
 function setupTasksHtml(d){
-  return setupLiveWarn(d) + '<div class="su-tasks">' + d.tasks.map(function(t, i){
+  var n = d.tasks.length;
+  return setupLiveWarn(d) +
+    '<div class="card su-card su-shuffle"><label class="su-switch"><input type="checkbox" id="su-shuffle" data-su-shuffle' + (d.shuffle ? ' checked' : '') + '> <span><strong>Shuffle task order</strong> for each participant</span></label>' +
+    '<p class="hint">' + (n > 2 ? 'Task 1 stays first for everyone as a warm-up. Tasks 2–' + n + ' come in a different random order for each person, so no task is always seen last, when people are tired. Results still report each task under its number here.' : 'Needs at least 3 tasks: task 1 stays first and the rest are shuffled.') + '</p></div>' +
+    '<div class="su-tasks">' + d.tasks.map(function(t, i){
     var ans = t.answers.map(function(k){ var x = setupFindKey(d, k); return x ? { k: k, path: x.path, section: x.node.children.length > 0 } : null; }).filter(Boolean);
     return '<div class="card su-card su-task">' +
       '<div class="su-task-head"><span class="su-num">Task ' + (i + 1) + '</span><span class="su-node-tools">' +
@@ -2193,6 +2280,7 @@ function setupWire(root){
     d[k] = k === 'slug' ? el.value.trim().toLowerCase() : el.value;
     setupSyncSavebar();
   });
+  on('[data-su-shuffle]', 'change', function(el){ d.shuffle = el.checked; setupSyncSavebar(); });
   on('select[data-su-field]', 'change', function(el){ d[el.getAttribute('data-su-field')] = el.value; setupRerenderKeep('#' + el.id); });
 
   // sitemap
@@ -2587,7 +2675,7 @@ function taskBreakdownHtml(row, tree, rows, idx, opts){
       (!opts.compact && openKey && OUTCOME_KEYS[openKey] ? breakdownResponsesHtml(row, rows, openKey) : '') +
       ciBarHtml('Success', c.succPct, succCI, 'var(--success)') +
       ciBarHtml('Directness', c.directPct, dirCI, 'var(--direct-c)') +
-      (opts.compact ? '' : '<div class="breakdown-foot">Direct = got there without clicking Back. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>') +
+      (opts.compact ? '' : '<div class="breakdown-foot">Direct = went straight there without leaving a section for another. Indirect = backtracked at least once along the way, right or wrong answer either way. Whiskers show a 95% confidence range for this sample size.</div>') +
     '</div>'
   );
 }
@@ -3719,10 +3807,10 @@ function questionColumns(){
 function slugFile(kind){ return (STATE.study.slug || 'tree-test') + '-' + kind + '.csv'; }
 function exportTaskRows(rows, tasks){
   var qcols = questionColumns();
-  var head = ['Session ID','Submitted','Respondent','Task number','Task','Outcome','Success (1/0)','Direct (1/0)','Gave up','Time (s)','Backtracks','Landed on','Landed path','Click path','Possible repeat'].concat(qcols.map(function(c){ return c.head; }));
+  var head = ['Session ID','Submitted','Respondent','Task number','Shown as task','Task','Outcome','Success (1/0)','Direct (1/0)','Gave up','Time (s)','Backtracks','Landed on','Landed path','Click path','Possible repeat'].concat(qcols.map(function(c){ return c.head; }));
   var body = rows.map(function(r){
     var ti = -1; tasks.forEach(function(t, i){ if(rowIsTask(r, t)) ti = i; });
-    return [r.session_id, r.timestamp, r.respondent, ti + 1 || '', r.task, classifyOutcome(r).label,
+    return [r.session_id, r.timestamp, r.respondent, ti + 1 || '', r.position || '', r.task, classifyOutcome(r).label,
       r.correct === 'yes' ? 1 : 0, isDirectRow(r) ? 1 : 0, r.skipped === 'yes' ? 'yes' : 'no',
       r.time_seconds, r.backtracks, r.landed_on, r.landed_path, r.path, r.flagged || '']
       .concat(qcols.map(function(c){ return c.val(r.screener); }));
@@ -3732,13 +3820,16 @@ function exportTaskRows(rows, tasks){
 function exportRespondents(rows, tasks){
   var qcols = questionColumns();
   var g = groupRowsBySession(rows);
-  var head = ['Session ID','Submitted','Respondent','Tasks answered','Successes','Success rate (%)','Directness (%)','Total time (s)']
+  var head = ['Session ID','Submitted','Respondent','Tasks answered','Successes','Success rate (%)','Directness (%)','Total time (s)','Task order shown']
     .concat(tasks.map(function(t, i){ return 'Task ' + (i + 1) + ' outcome'; }))
     .concat(qcols.map(function(c){ return c.head; }));
   var body = g.order.map(function(sid){
     var rs = g.groups[sid], c = classifyRows(rs);
     var total = Math.round(rs.reduce(function(t, r){ return t + Number(r.time_seconds || 0); }, 0) * 10) / 10;
-    return [sid, rs[0].timestamp, rs[0].respondent, rs.length, c.succTotal, c.succPct, c.directPct, total]
+    // Task order shown: the Setup task numbers in the order this person saw them (blank for older sessions).
+    var shown = rs.every(function(r){ return r.position; }) ? rs.slice().sort(function(a, b){ return a.position - b.position; })
+      .map(function(r){ var n = ''; tasks.forEach(function(t, i){ if(rowIsTask(r, t)) n = i + 1; }); return n; }).join(' ') : '';
+    return [sid, rs[0].timestamp, rs[0].respondent, rs.length, c.succTotal, c.succPct, c.directPct, total, shown]
       .concat(tasks.map(function(t){ var r = rs.filter(function(x){ return rowIsTask(x, t); })[0]; return r ? classifyOutcome(r).label : ''; }))
       .concat(qcols.map(function(col){ return col.val(rs[0].screener); }));
   });

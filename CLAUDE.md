@@ -10,7 +10,7 @@ People follow its **How to** table; this file is the same process for an agent.
 
 | Table | ID | What it holds |
 | --- | --- | --- |
-| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Screen-out message, Tree, Utility links, Repeat protection, Panel ID parameter; formulas Test URL, Admin code, Admin URL |
+| Tests | `tblGueFjb2sIQUIB4` | Slug, Status (Draft/Live/Closed), title, intro, thank-you, Screen-out message, Tree, Utility links, Repeat protection, Panel ID parameter, Shuffle task order; formulas Test URL, Admin code, Admin URL |
 | Tasks | `tbl5DuZiZ9nv7Yv8a` | Linked Test, Order, Task wording, Correct answers (one `A > B > C` path per line), Team notes |
 | Invites | `tblkA0T2iJHifghoL` | Linked Test, Invitee; formulas Token, Invite link |
 | Screener | `tblzTTrs13RCEzCJq` | Participant questions: linked Test, Order, Section (Qualifying / About you / After the tasks), Question, Answer type (Pick one / Pick any / Short answer), Options and Screen out (one per line) |
@@ -76,3 +76,8 @@ flags repeats (same browser ID, invite token or panel ID on the same test). It n
   the main list and shows them as a smaller "Other links" group on every level; choosing one
   from inside a section resets the path to Home, logs `jump` and counts as a backtrack. Click
   paths draw them small and faded at the bottom. Footer links never go in a tree test.
+- Shuffle task order (Tests checkbox, also on Setup's Tasks tab): publish adds `shuffleTasks: true`
+  when there are 3+ tasks. Each participant then keeps task 1 first and gets the rest in random
+  order; each answer row saves `position` (where it was shown). Results still key on task record
+  IDs; the CSV exports add "Shown as task" and "Task order shown". Setup writes the field only
+  when it changes, so client bases without the field still save.

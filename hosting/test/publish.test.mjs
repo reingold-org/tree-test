@@ -57,3 +57,15 @@ test('buildAll keeps answers out of the public file and returns them as secret d
   assert.equal(b.secret.testRecordId, 'recTEST0000000001');
   assert.deepEqual(b.secret.inviteRecords, { INVT0000000001: 'recINVT0000000001' });
 });
+
+test('Shuffle task order is published only when ticked and there are at least 3 tasks', async () => {
+  const dump = sampleDump();
+  let [b] = (await buildAll(dump, sha)).built;
+  assert.equal(b.out.shuffleTasks, undefined);
+  dump.tests[0].fields['Shuffle task order'] = true;
+  [b] = (await buildAll(dump, sha)).built;
+  assert.equal(b.out.shuffleTasks, undefined, 'two tasks: nothing to shuffle once task 1 is fixed');
+  dump.tasks.push({ id: 'recTASK0000000003', fields: { Test: ['recTEST0000000001'], Order: 3, Task: 'Contact us', 'Correct answers': 'About > Contact' } });
+  [b] = (await buildAll(dump, sha)).built;
+  assert.equal(b.out.shuffleTasks, true);
+});
