@@ -17,7 +17,10 @@
     "DISPATCH_NAMESPACE": "tree-test",
     "CF_ACCOUNT_ID": "REPLACE_ME",
     "ACCESS_TEAM_DOMAIN": "REPLACE_ME.cloudflareaccess.com",
-    "ACCESS_AUD": "REPLACE_ME_ADMIN_ACCESS_AUD"
+    "ACCESS_AUD": "REPLACE_ME_ADMIN_ACCESS_AUD",
+    "AUTO_UPDATE_CLIENTS": "true"
   },
+  // Every 5 minutes: move clients still on older code onto this deploy (see AUTO_UPDATE_CLIENTS).
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
 }

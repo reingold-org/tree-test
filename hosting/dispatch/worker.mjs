@@ -11,13 +11,14 @@
 //   ACCESS_TEAM_DOMAIN   e.g. "reingold.cloudflareaccess.com"
 //   ACCESS_AUD           audience tag of the Access app that guards ADMIN_HOST
 //   CF_ACCOUNT_ID, DISPATCH_NAMESPACE, CF_API_TOKEN (secret)   see cloudflare.mjs
+//   AUTO_UPDATE_CLIENTS  "true": the cron trigger moves clients onto new code by itself
 
 import ADMIN_PAGE from './admin.html';
 import { accessIdentity } from '../client/access.mjs';
 import { CLIENT_VERSION } from './cloudflare.mjs';
 import {
   clientFromHost, getClient, listClients, publicView, provisionClient, setPaused,
-  redeployClient, updateClient, deleteClient, InputError
+  redeployClient, updateClient, updateAllClients, deleteClient, InputError
 } from './clients.mjs';
 
 export default {
@@ -26,6 +27,18 @@ export default {
     const host = url.hostname.toLowerCase();
     if (host === String(env.ADMIN_HOST).toLowerCase()) return admin(request, env, url);
     return dispatch(request, env, host);
+  },
+
+  // Cron trigger (wrangler.jsonc "triggers"). With AUTO_UPDATE_CLIENTS = "true", clients still on
+  // older code are updated a few minutes after the dispatch Worker is deployed. Nothing to do
+  // otherwise, so most runs only list the registry.
+  async scheduled(event, env, ctx) {
+    if (String(env.AUTO_UPDATE_CLIENTS || '') !== 'true') return;
+    ctx.waitUntil(updateAllClients(env).then(results => {
+      if (results.length) console.log('Auto-updated clients to ' + CLIENT_VERSION, JSON.stringify(results));
+      const bad = results.filter(r => !r.ok);
+      if (bad.length) console.error('Some client updates failed', JSON.stringify(bad));
+    }));
   }
 };
 
@@ -83,13 +96,7 @@ async function admin(request, env, url) {
       if (request.method === 'POST') return json({ client: publicView(await provisionClient(env, body, who.email), env) }, 201);
     }
     if (parts[1] === 'clients' && parts[2] === '_update-all' && request.method === 'POST') {
-      const results = [];
-      for (const c of await listClients(env)) {
-        if (!['active', 'paused'].includes(c.status) || c.version === CLIENT_VERSION) continue;
-        try { await redeployClient(env, c.slug); results.push({ slug: c.slug, ok: true }); }
-        catch (err) { results.push({ slug: c.slug, ok: false, error: err.message }); }
-      }
-      return json({ results });
+      return json({ results: await updateAllClients(env) });
     }
     if (parts[1] === 'clients' && parts[2]) {
       const slug = parts[2];
